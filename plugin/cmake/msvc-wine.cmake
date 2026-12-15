@@ -1,0 +1,10 @@
+# Real MSVC under Wine (https://github.com/mstorsjo/msvc-wine). Set MSVC_PATH, e.g. $HOME/msvc/bin/x64
+if(NOT DEFINED ENV{MSVC_PATH})
+    message(FATAL_ERROR "Set MSVC_PATH (e.g. $HOME/msvc/bin/x64)")
+endif()
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_C_COMPILER $ENV{MSVC_PATH}/cl)
+set(CMAKE_CXX_COMPILER $ENV{MSVC_PATH}/cl)
+set(CMAKE_LINKER $ENV{MSVC_PATH}/link)
+set(CMAKE_RC_COMPILER $ENV{MSVC_PATH}/rc)
+set(CMAKE_MT $ENV{MSVC_PATH}/mt)

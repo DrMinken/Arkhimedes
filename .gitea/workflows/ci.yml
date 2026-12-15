@@ -1,0 +1,58 @@
+# Gitea Actions: tests on every push; on a "v*" tag also builds LivePositions.dll and publishes a release.
+# Plain ubuntu container + manual clone, so it works on a default act_runner (label ubuntu-latest).
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    steps:
+      - name: Get code
+        run: |
+          apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git python3 ca-certificates >/dev/null
+          git clone -q "${GITHUB_SERVER_URL/:\/\//://x-access-token:${{ secrets.GITHUB_TOKEN }}@}/${GITHUB_REPOSITORY}.git" src
+          git -C src checkout -q "$GITHUB_SHA"
+      - name: Unit tests
+        run: cd src && python3 -m unittest discover -s tests -v
+      - name: Shell syntax
+        run: cd src && bash -n install.sh && bash -n plugin/ci-build.sh
+
+  plugin:
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    steps:
+      - name: Tools and code
+        run: |
+          apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl unzip zip python3 ca-certificates wine64 msitools cmake ninja-build nodejs >/dev/null
+          git clone -q "${GITHUB_SERVER_URL/:\/\//://x-access-token:${{ secrets.GITHUB_TOKEN }}@}/${GITHUB_REPOSITORY}.git" src
+          git -C src checkout -q "$GITHUB_SHA"
+      - name: Cache MSVC (~2 GB download from Microsoft)
+        uses: actions/cache@v4
+        with:
+          path: src/plugin/deps/msvc
+          key: msvc-${{ hashFiles('src/plugin/ci-build.sh') }}
+      - name: Build LivePositions.dll (MSVC under Wine)
+        run: cd src/plugin && ./ci-build.sh
+      - name: Package
+        run: |
+          cd src/plugin/dist && zip -qr ../../../LivePositions.zip LivePositions
+          ls -l ../../../LivePositions.zip
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          api="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY"; tag="${GITHUB_REF#refs/tags/}"
+          id=$(curl -fsS -H "Authorization: token $TOKEN" "$api/releases/tags/$tag" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])' 2>/dev/null || true)
+          if [ -z "$id" ]; then
+            id=$(curl -fsS -X POST -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' \
+              -d "{\"tag_name\":\"$tag\",\"name\":\"Arkhimedes $tag\",\"body\":\"LivePositions.zip: unzip into ShooterGame/Binaries/Win64/ArkApi/Plugins/ (or let install.sh do it).\"}" \
+              "$api/releases" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')
+          fi
+          curl -fsS -X POST -H "Authorization: token $TOKEN" -F "attachment=@LivePositions.zip" "$api/releases/$id/assets?name=LivePositions.zip" >/dev/null
+          echo "published $tag"

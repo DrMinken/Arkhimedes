@@ -1,0 +1,7 @@
+{
+	"FullName": "LivePositions",
+	"Description": "Writes online player positions to live.json for the Arkhimedes web map",
+	"Version": 1.1,
+	"MinApiVersion": 2.11,
+	"Dependencies": []
+}

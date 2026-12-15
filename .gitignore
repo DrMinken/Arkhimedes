@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local data and credentials
+*.db
+*.db-*
+config/server.json
+config/agent-*.json
+
+# Local ARK map assets (copy into the configured maps directory instead)
+*.ark.png
+
+# Plugin build dependencies and outputs
+plugin/deps/
+plugin/build*/
+plugin/dist/
+plugin/*.zip
+
+# Editor and OS files
+.DS_Store
+.vscode/

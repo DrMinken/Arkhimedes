@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arkhimedes</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><defs><linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22><stop offset=%220%22 stop-color=%22%232ee6a8%22/><stop offset=%221%22 stop-color=%22%2322c3ee%22/></linearGradient></defs><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22url(%23g)%22/><g transform=%22translate(4.57 4.57) scale(2.286)%22 fill=%22none%22 stroke=%22%2304110c%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><path stroke-width=%222.3%22 d=%22M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6%22/><path stroke-width=%221.3%22 opacity=%22.75%22 d=%22M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2%22/></g></svg>">
+<style>
+:root{--bg:#060a0f;--card:rgba(255,255,255,.035);--card2:rgba(255,255,255,.06);--line:rgba(255,255,255,.075);--fg:#e8f1ee;--dim:#8a9ba0;--acc:#2ee6a8;--acc2:#22c3ee;--blue:#7aa8ff;--red:#ff6470;--gold:#ffc850;--violet:#b48cff;
+  --grad:linear-gradient(135deg,var(--acc),var(--acc2));--rad:16px;--shadow:0 10px 30px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04)}
+*{box-sizing:border-box}html{scrollbar-color:#24323a transparent}
+body{margin:0;min-height:100vh;color:var(--fg);font:14px/1.5 "Inter","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(1200px 600px at 10% -10%,rgba(46,230,168,.10),transparent 60%),radial-gradient(900px 600px at 100% 0%,rgba(122,104,255,.10),transparent 60%),radial-gradient(800px 500px at 50% 110%,rgba(34,195,238,.06),transparent 60%),var(--bg);background-attachment:fixed}
+::selection{background:rgba(46,230,168,.3)}
+header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 28px;background:rgba(6,10,15,.72);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+header h1{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;margin:0 8px 0 0;letter-spacing:.14em}
+header h1 .logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 20px -6px rgba(46,230,168,.6)}
+header h1 .logo svg{width:26px;height:26px;color:#04110c}
+.ver{align-self:center;margin-left:8px;padding:1px 7px;border:1px solid rgba(46,230,168,.35);border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--dim);background:rgba(46,230,168,.06);white-space:nowrap}
+.wm{font-weight:400;letter-spacing:.2em;color:var(--fg)}.wm b{font-weight:900;letter-spacing:.14em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+header .sub{color:var(--dim);font-size:12px;display:flex;align-items:center;gap:6px}
+header .sub:empty{display:none}
+#upd::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(46,230,168,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(46,230,168,0)}100%{box-shadow:0 0 0 0 rgba(46,230,168,0)}}
+#since{margin-left:auto}
+select,button{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+select:hover,button:hover{border-color:rgba(46,230,168,.45);background:rgba(46,230,168,.08)}
+button:active{transform:scale(.97)}
+select option{background:#0d1418}
+nav{position:sticky;top:59px;z-index:19;display:flex;gap:4px;margin:16px 28px 0;padding:5px;flex-wrap:wrap;width:fit-content;max-width:calc(100% - 56px);background:rgba(10,16,22,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+nav button{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--dim);border-radius:10px;padding:8px 14px;font-weight:500}
+nav button svg{width:16px;height:16px;opacity:.8}
+nav button:hover{background:rgba(255,255,255,.05);color:var(--fg)}
+nav button.on{background:var(--grad);color:#04110c;font-weight:650;box-shadow:0 6px 18px -6px rgba(46,230,168,.55)}
+nav button.on svg{opacity:1}
+main{padding:20px 28px 48px;max-width:1700px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.tile{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px 16px 13px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.14)}
+.tile::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:var(--tc,var(--acc));opacity:.09;filter:blur(6px)}
+.tile .ti{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--tc,var(--acc));background:color-mix(in srgb,var(--tc,var(--acc)) 14%,transparent)}
+.tile .ti svg{width:16px;height:16px}
+.tile b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:2px;padding-right:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile small{display:block;color:var(--dim);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.card h2{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;margin:0 0 14px;color:var(--fg);letter-spacing:.08em;text-transform:uppercase}
+.card h2::before{content:"";width:4px;height:16px;border-radius:4px;background:var(--grad)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.cols>.card{margin-bottom:0}.cols+.card,.cols+.cols{margin-top:16px}
+.cols .muted:not(p){font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:11px;margin:4px 0 6px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr:not(:first-child):hover td{background:rgba(255,255,255,.03)}
+th{position:sticky;top:0;color:var(--dim);font-weight:600;font-size:11px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;user-select:none;background:rgba(255,255,255,.025)}
+th:first-child{border-top-left-radius:10px}th:last-child{border-top-right-radius:10px}
+th:hover{color:var(--fg)}
+td.n,th.n{text-align:right}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#3a4a4e;vertical-align:1px}
+.dot.on{background:var(--acc);box-shadow:0 0 0 3px rgba(46,230,168,.18),0 0 10px rgba(46,230,168,.7)}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0}
+.bar span:first-child{width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar span:last-child{font-weight:650;font-size:13px;min-width:24px}
+.bar i{display:block;height:10px;background:var(--grad);border-radius:99px;box-shadow:0 0 12px -2px rgba(46,230,168,.5)}
+.bar.red i{background:linear-gradient(90deg,#ff8a5c,var(--red));box-shadow:0 0 12px -2px rgba(255,100,112,.5)}
+.bar.craft i{background:linear-gradient(90deg,var(--violet),#ff7ad9);box-shadow:0 0 12px -2px rgba(180,140,255,.5)}
+.bar.craft{padding:6px 8px;margin:4px -8px;border-radius:12px;transition:background .15s}.bar.craft:hover{background:rgba(255,255,255,.04)}
+.bar.craft .item-icon{width:34px;height:34px;box-sizing:border-box;padding:6px;margin-right:10px;vertical-align:middle;background:rgba(180,140,255,.12);color:var(--violet);border:1px solid var(--line);border-radius:10px;object-fit:contain}
+.bar.craft .item-icon.real{width:44px;height:44px;padding:4px;background:radial-gradient(circle at 50% 35%,#fffdf6,#e3dbc5);border-color:rgba(255,255,255,.25);box-shadow:0 4px 12px -4px rgba(0,0,0,.6)}
+img.ii{width:22px;height:22px;vertical-align:-6px;margin:0 4px;object-fit:contain;background:#f4f0e4;border-radius:6px;padding:1px}
+.bar.craft span:first-child{flex:0 0 min(220px,55%);min-width:0;display:flex;align-items:center}.bar.craft i{min-width:0}
+.chip{display:inline-flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:3px 11px;margin:3px 4px 3px 0;font-size:12px;font-weight:500}
+.chip.lost{color:var(--red);border-color:rgba(255,100,112,.3);background:rgba(255,100,112,.08)}
+.plink{display:inline;padding:0;background:transparent;border:0;border-radius:0;color:var(--acc);font:inherit;text-align:inherit;cursor:pointer}
+.plink:hover{background:transparent;border-color:transparent;text-decoration:underline;transform:none}
+.profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.profile-head h2{margin:0 0 4px;font-size:22px}
+.profile-head p{margin:0}
+.award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.award-card{min-width:0;padding:14px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px}
+.award-card h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px}
+.award-card h3 svg{width:17px;height:17px;color:var(--gold)}
+.award-card h3 .badge-pill svg{color:var(--bc)}
+.award-card p{margin:0 0 10px;color:var(--dim);font-size:12px}
+.award-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid var(--line)}
+.award-row b{margin-left:auto;font-size:12px}
+.award-rank{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(255,200,80,.12);color:var(--gold);font-size:11px;font-weight:800}
+.badge-list{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.char-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}.char-lvl{font-size:30px;font-weight:800;color:var(--gold);line-height:1}.char-lvl small{display:block;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:.08em}
+.xpbar{flex:1;min-width:180px}.xpbar i,.stat i{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}.xpbar i b,.stat i b{display:block;height:100%;background:var(--gold);border-radius:9px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 18px}.stat{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+.stat .si{font-size:15px;text-align:center}.stat .sv{font-variant-numeric:tabular-nums;font-weight:600}.stat i{grid-column:2/4;margin-top:0}.stat i b{background:var(--acc)}.stat .pts{font-size:11px;color:var(--gold);font-weight:700;margin-left:6px}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.gitem{display:flex;gap:10px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-left:3px solid var(--qc,var(--dim));border-radius:10px;background:rgba(255,255,255,.025)}
+.gitem .item-icon{width:34px;height:34px}.gitem b{display:block;font-size:13px}.gitem small{color:var(--dim);font-size:11px}.gitem .q{color:var(--qc)}
+.badge-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--bc) 45%,transparent);border-radius:10px;background:color-mix(in srgb,var(--bc) 10%,transparent);color:var(--fg);font-size:12px;font-weight:650}
+.badge-pill svg{width:15px;height:15px;color:var(--bc)}
+.badge-holder{display:flex;flex-wrap:wrap;gap:5px}
+.badge-holder .chip{margin:0;padding:2px 8px}
+.feed div{position:relative;display:flex;align-items:center;gap:12px;padding:9px 4px 9px 30px;border-bottom:1px solid var(--line);font-size:13px}
+.feed div:last-child{border-bottom:0}
+.feed div::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--line)}
+.feed div::after{content:"";position:absolute;left:5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--fc,var(--dim));box-shadow:0 0 0 3px var(--bg),0 0 10px var(--fc,transparent)}
+.feed div.f-tame{--fc:var(--acc)}.feed div.f-lost,.feed div.f-death,.feed div.f-kill{--fc:var(--red)}.feed div.f-join{--fc:var(--blue)}.feed div.f-tribe_log{--fc:var(--gold)}.feed div.f-craft{--fc:var(--violet)}
+.feed time{flex:0 0 96px;color:var(--dim);font-size:12px}
+.tame{color:var(--acc)}.lost,.death,.kill{color:var(--red)}.join{color:var(--blue)}.leave{color:var(--dim)}.tribe_log{color:var(--gold)}.craft{color:#cdb2ff}
+canvas{width:100%;height:300px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;color:var(--dim);font-size:12px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:4px;border-radius:2px}
+.muted{color:var(--dim);font-size:12px}
+.mapgrid{display:grid;grid-template-columns:1fr 280px;gap:16px}
+@media(max-width:900px){.mapgrid{grid-template-columns:1fr}}
+.mapwrap{position:relative;background:#0a1418;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;height:calc(100vh - 170px);min-height:420px;box-shadow:var(--shadow)}
+.mapwrap canvas{width:100%;height:100%;cursor:grab;touch-action:none}.mapwrap canvas.drag{cursor:grabbing}.mapwrap canvas.edit{cursor:crosshair}
+.mapctl{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:38px;height:38px;padding:0;font-size:18px;cursor:pointer;background:rgba(8,14,20,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px;box-shadow:0 6px 16px -6px rgba(0,0,0,.7)}
+#mtip{position:absolute;pointer-events:none;background:rgba(8,14,20,.92);backdrop-filter:blur(10px);border:1px solid rgba(46,230,168,.5);border-radius:12px;padding:8px 11px;font-size:12px;display:none;white-space:nowrap;z-index:2;box-shadow:0 10px 24px -8px rgba(0,0,0,.8)}
+#mstat{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(6,10,15,.9) 40%);padding:14px 14px 7px;font-size:12px;color:var(--dim)}
+.layers{position:sticky;top:130px;align-self:start;max-height:calc(100vh - 170px);overflow:auto}
+.layers label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-size:13px}
+.layers input[type=checkbox]{accent-color:var(--acc);width:15px;height:15px}
+.ks-grid{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px;align-items:center;column-gap:12px}
+.ks-grid>div{padding:9px 0;border-bottom:1px solid var(--line)}.ks-grid .hd{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.ks-grid .c{text-align:center}.ks-grid small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.ks-grid input,.ks-opt input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;cursor:pointer}
+.ks-opt label{display:flex;align-items:center;gap:10px;padding:8px 0;cursor:pointer}.ks-opt input[type=number]{width:70px;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
+.ks-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}.ks-bar .pri{background:var(--acc);color:#04130d;border-color:var(--acc);font-weight:700}
+.plist div{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;cursor:pointer;transition:background .15s}.plist div:hover{background:rgba(255,255,255,.06)}
+.plist div .muted{margin-left:auto;font-size:11px}.plist .off{opacity:.6}.plist .on .muted{color:var(--acc)}
+.layers .sw{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid rgba(255,255,255,.3)}
+.layers h3{font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin:16px 0 6px;font-weight:600}
+.layers input[type=text],.layers select{width:100%;margin:3px 0;background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:border-color .2s,transform .2s,box-shadow .2s}
+.dcard:hover{border-color:rgba(46,230,168,.5);transform:translateY(-4px);box-shadow:0 18px 40px -16px rgba(46,230,168,.35)}.dcard.on{border-color:var(--acc)}
+.dimg{position:relative;height:170px;background:radial-gradient(circle at 50% 45%,rgba(46,230,168,.16),transparent 65%),linear-gradient(180deg,#0f1c22,#0a1217);display:flex;align-items:center;justify-content:center}
+.dimg img.big{max-width:92%;max-height:160px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55));transition:transform .3s}
+.dcard:hover .dimg img.big{transform:scale(1.05)}
+.dimg img.ico{position:absolute;left:10px;bottom:10px;width:44px;height:44px;background:#f4f0e4;border:2px solid rgba(255,255,255,.6);border-radius:12px;padding:3px;box-shadow:0 6px 14px -4px rgba(0,0,0,.7)}
+.dimg .cnt{position:absolute;right:10px;top:10px;background:rgba(6,10,15,.75);backdrop-filter:blur(8px);border:1px solid rgba(46,230,168,.6);color:var(--acc);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.dbody{padding:12px 15px 14px}.dbody h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 8px}
+.dfull{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:22px}@media(max-width:800px){.dfull{grid-template-columns:1fr}}
+.dfull .dimg{height:280px;border-radius:14px}.dfull .dimg img.big{max-height:270px}
+img.si{width:20px;height:20px;vertical-align:-5px;margin-right:5px;background:#f4f0e4;border-radius:50%;padding:1px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
+
+
+/* ---------- kiosk / newsroom ---------- */
+.kbtn{margin-left:8px;display:flex;align-items:center;gap:6px}.kbtn svg{width:15px;height:15px}
+body.kiosk{overflow:hidden}body.kiosk header,body.kiosk nav{display:none}body.kiosk main{padding:0;max-width:none;animation:none}
+#kiosk{position:relative;height:100vh;display:grid;grid-template-columns:1fr minmax(300px,24vw);grid-template-rows:auto 1fr auto;gap:12px;padding:12px;overflow:hidden}
+.k-top{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:8px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.k-top h1{display:flex;align-items:center;gap:10px;margin:0;font-size:20px;font-weight:800;letter-spacing:.14em}
+.k-top h1 .logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center}.k-top h1 .logo svg{width:26px;height:26px;color:#04110c}
+.k-onair{display:flex;align-items:center;gap:7px;background:#e3203a;color:#fff;font-weight:800;font-size:12px;letter-spacing:.15em;padding:4px 10px;border-radius:6px;cursor:pointer;box-shadow:0 0 18px rgba(227,32,58,.55)}
+.k-onair::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.k-top .k-srv{color:var(--dim);font-size:13px}.k-island{color:var(--acc);font-size:12px;font-weight:700;white-space:nowrap}
+.mclock,.k-island{display:inline-flex;align-items:center;gap:6px}.mclock[hidden],.k-island[hidden]{display:none}.mclock .ic,.k-island .ic{font-size:15px;line-height:1}.mclock .sep,.k-island .sep{width:1px;height:14px;background:currentColor;opacity:.3;margin:0 4px}
+.mclock{position:absolute;top:10px;right:10px;padding:6px 12px;border-radius:999px;background:rgba(8,16,22,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12);color:#e8f2ef;font-size:12px;pointer-events:none}.mclock b{font-size:14px;letter-spacing:.03em}.mclock span:not(.ic){color:var(--dim)}
+.k-clock{margin-left:auto;font-size:26px;font-weight:700;letter-spacing:.04em}.k-date{color:var(--dim);font-size:12px;text-align:right;line-height:1.2}
+.k-map{height:auto!important;min-height:0!important}
+#kiosk #mstat,#kiosk .mapctl{display:none}
+.k-side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden}
+.k-side .card{margin:0;padding:14px 16px}.k-side .card h2{margin-bottom:10px;font-size:12px}
+.k-pl{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.k-pl:last-child{border-bottom:0}
+.k-av{position:relative;flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;color:#04110c}
+.k-av img{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:#f4f0e4;border:2px solid var(--bg)}
+.k-pl b{display:block;font-size:15px}.k-pl small{color:var(--dim);font-size:12px}
+.k-health{display:flex;align-items:center;gap:14px}
+.k-ring{--p:100;--c:var(--acc);flex:0 0 86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.07) 0);position:relative}
+.k-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:#0b1116}
+.k-ring span{position:relative;text-align:center;font-size:22px;font-weight:800;line-height:1}.k-ring small{display:block;font-size:10px;color:var(--dim);font-weight:600;letter-spacing:.1em}
+.k-hl{flex:1;display:grid;gap:4px;font-size:13px}.k-hl div{display:flex;justify-content:space-between}.k-hl b{font-weight:700}
+.k-today{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.k-today div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.k-today b{display:block;font-size:24px;font-weight:800;line-height:1.1}.k-today small{color:var(--dim);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+.k-fact{position:relative;flex:1;min-height:120px;overflow:hidden}
+.k-fact .f{position:absolute;inset:48px 16px auto;display:flex;gap:12px;align-items:center;animation:factIn .6s ease}
+.k-fact img{width:96px;height:96px;object-fit:contain;flex:0 0 96px;border-radius:12px;background:#f4f0e4;padding:4px}
+.k-fact p{margin:0;font-size:18px;line-height:1.35}.k-fact p b{color:var(--acc)}
+@keyframes factIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.k-ticker{grid-column:1/-1;display:flex;align-items:stretch;height:46px;background:#0b1116;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.k-lbl{flex:0 0 auto;display:flex;align-items:center;padding:0 18px;background:linear-gradient(135deg,#e3203a,#ff6a3d);font-weight:900;letter-spacing:.18em;font-size:14px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);padding-right:30px}
+.k-roll{flex:1;overflow:hidden;position:relative;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+#kroll{position:absolute;white-space:nowrap;height:100%;display:flex;align-items:center;animation:roll var(--dur,60s) linear infinite}
+#kroll span.e{display:inline-flex;align-items:center;gap:6px;margin-right:46px;font-size:15px}
+#kroll span.e::before{content:"◆";color:var(--fc,var(--dim));font-size:11px}
+#kroll time{color:var(--dim);font-size:13px}
+@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* breaking-news overlay */
+#kwipe{position:absolute;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+#kwipe i{position:absolute;top:-20%;bottom:-20%;width:60%;left:-80%;transform:skewX(-18deg)}
+#kwipe.go i{animation:wipe 1.1s cubic-bezier(.7,0,.3,1) forwards}
+#kwipe i:nth-child(1){background:#ffc850;animation-delay:0s}#kwipe i:nth-child(2){background:#e3203a;animation-delay:.09s}#kwipe i:nth-child(3){background:#0b1116;animation-delay:.18s}
+@keyframes wipe{0%{left:-80%}100%{left:160%}}
+#knews{position:absolute;left:24px;right:calc(max(300px,24vw) + 36px);bottom:76px;z-index:40;pointer-events:none}
+.kn{transform:translateY(140%);opacity:0;filter:drop-shadow(0 20px 40px rgba(0,0,0,.7))}
+.kn.in{animation:knIn .8s cubic-bezier(.2,1.3,.4,1) .35s forwards}.kn.out{animation:knOut .6s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes knIn{from{transform:translateY(140%);opacity:0}to{transform:none;opacity:1}}
+@keyframes knOut{from{transform:none;opacity:1}to{transform:translateY(160%);opacity:0}}
+.kn-tag{display:inline-flex;align-items:center;gap:10px;background:var(--kc,#e3203a);color:#fff;font-weight:900;font-size:22px;letter-spacing:.16em;padding:8px 22px 8px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);padding-right:36px}
+.kn-tag::before{content:"";width:12px;height:12px;border-radius:50%;background:#fff;animation:blink .8s infinite}
+.kn.in .kn-tag{animation:tagIn .5s .8s both}@keyframes tagIn{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}}
+.kn-body{display:flex;align-items:center;gap:20px;background:linear-gradient(100deg,rgba(255,255,255,.97),rgba(235,240,245,.95));color:#0b1116;padding:16px 26px 16px 16px;border-left:8px solid var(--kc,#e3203a);position:relative;overflow:hidden}
+.kn-body::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.8) 50%,transparent 70%);transform:translateX(-100%)}
+.kn.in .kn-body::after{animation:shine 1.2s 1.2s}@keyframes shine{to{transform:translateX(100%)}}
+.kn-img{flex:0 0 auto;width:170px;height:110px;display:grid;place-items:center;background:#0b1116;border-radius:10px;overflow:hidden}
+.kn-img img{max-width:100%;max-height:100%;object-fit:contain}.kn-img.icon img{width:84px;height:84px;background:#f4f0e4;border-radius:12px;padding:6px}
+.kn-img svg{width:64px;height:64px;color:var(--kc)}
+.kn h1{margin:0;font-size:clamp(24px,2.6vw,44px);font-weight:900;line-height:1.05;letter-spacing:-.01em;text-transform:uppercase}
+.kn p{margin:6px 0 0;font-size:clamp(14px,1.2vw,20px);color:#3a4650;font-weight:500}
+.kn h1,.kn p{animation:txtIn .5s both}.kn.in h1{animation-delay:.9s}.kn.in p{animation-delay:1.1s}
+@keyframes txtIn{from{opacity:0;transform:translateY(12px)}}
+.kn-bar{height:5px;background:var(--kc);transform-origin:left;animation:none}.kn.in .kn-bar{animation:timer var(--show,9s) linear forwards}@keyframes timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+@media(max-width:700px){header,main{padding-left:14px;padding-right:14px}nav{margin:12px 14px 0;max-width:calc(100% - 28px)}nav button span{display:none}#since{display:none}}
+</style></head><body>
+<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst"></select><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button></header>
+<nav id="tabs"></nav>
+<main id="main"><p class="muted">Loading…</p></main>
+<script>
+const TABS=[['overview','Overview','home'],['map','Map','map'],['resources','Resources','resource'],['dinos','Dinos','paw'],['breeding','Breeding','dna'],['daily','Daily','clock'],['server','Server','server'],['tribes','Tribes','flag'],['players','Players','users'],['awards','Awards','star'],['tames','Tames & losses','heart'],['crafting','Crafting','hammer'],['feed','Activity','pulse'],['kiosksetup','Kiosk setup','tv']];
+let TAB='overview', PROFILE='', D=null, SORT={};
+function routeFromHash(){ const h=location.hash.slice(1);
+  if(h.startsWith('player/')){ TAB='profile'; try{PROFILE=decodeURIComponent(h.slice(7));}catch{PROFILE=h.slice(7);} }
+  else{ TAB=h||'overview'; PROFILE=''; } }
+routeFromHash();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm=t=>t?new Date(t*1000).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'–';
+const dur=s=>{if(!s)return '0m';const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'m':m+'m'};
+const ago=t=>{if(!t)return '–';const s=Math.floor(Date.now()/1000)-t;return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'};
+const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const IC={home:'M3 11 12 4l9 7v9h-6v-6H9v6H3Z',map:'m9 4-6 3v13l6-3 6 3 6-3V4l-6 3-6-3Zm0 0v13m6-10v13',paw:'M7 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM10 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm4 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-2 5c-3 0-6 4-6 6.5S8 21 12 19c4 2 6 0 6-.5S15 12 12 12Z',
+  server:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',flag:'M5 21V4m0 0h11l-2 4 2 4H5',users:'M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 9v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+  heart:'M20.8 5.6a5 5 0 0 0-7.6 0L12 6.9l-1.2-1.3a5 5 0 0 0-7.6 6.6L12 21l8.8-8.8a5 5 0 0 0 0-6.6Z',hammer:'m15 12-8.4 8.4a2.1 2.1 0 0 1-3-3L12 9m6 6 4-4-5-5-3-1-2 2 1 3Z',pulse:'M22 12h-4l-3 9L9 3l-3 9H2',
+  skull:'M12 2a8 8 0 0 0-8 8c0 3 1.5 5 3 6v3h10v-3c1.5-1 3-3 3-6a8 8 0 0 0-8-8ZM9 13h.01M15 13h.01M10 19v2m4-2v2',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-16v6l4 2',
+  save:'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2ZM17 21v-8H7v8M7 3v5h8',zap:'M13 2 3 14h9l-1 8 10-12h-9Z',home2:'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6',star:'m12 2 3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9Z',dna:'M4 4c8 0 8 16 16 16M20 4C12 4 12 20 4 20M7 7h10M7 17h10',
+  resource:'M3 20 9 6l4 9 3-5 5 10H3Z',tv:'M3 5h18v12H3zM8 21h8M12 17v4'};
+const TILE_IC=[[/best/i,'star','#ffc850'],[/online|members/i,'users',''],[/players? seen|tribes/i,'flag','#7aa8ff'],[/lost|starved/i,'heart','#ff6470'],[/death/i,'skull','#ff6470'],[/tame|alive|dinos/i,'paw',''],[/species/i,'dna','#b48cff'],[/best/i,'star','#ffc850'],
+  [/fps/i,'pulse',''],[/frame|time|last activity/i,'clock','#7aa8ff'],[/spike/i,'zap','#ffc850'],[/save/i,'save','#ffc850'],[/structure/i,'home2','#b48cff']];
+const tile=(v,l)=>{ const m=TILE_IC.find(([r])=>r.test(l)); return `<div class="tile"${m&&m[2]?` style="--tc:${m[2]}"`:''}>${m?`<span class="ti">${svg(IC[m[1]])}</span>`:''}<b title="${esc(v??'–')}">${esc(v??'–')}</b><small>${esc(l)}</small></div>`; };
+const ACHIEVEMENTS=[
+  {key:'tames',need:1,title:'First Friend',desc:'Tame your first creature.',goal:'1 tame',icon:'paw',color:'#2ee6a8'},
+  {key:'tames',need:10,title:'Ranch Hand',desc:'Tame 10 creatures.',goal:'10 tames',icon:'paw',color:'#72d9a8'},
+  {key:'dino_kills',need:25,title:'Dino Slayer',desc:'Record 25 player-attributed dino kills.',goal:'25 dino kills',icon:'skull',color:'#ffc850'},
+  {key:'dino_kills',need:100,title:'Apex Hunter',desc:'Record 100 player-attributed dino kills.',goal:'100 dino kills',icon:'skull',color:'#ff9d4d'},
+  {key:'crafted',need:100,title:'Master Crafter',desc:'Craft 100 items.',goal:'100 items',icon:'hammer',color:'#b48cff'},
+  {key:'playtime',need:86400,title:'Island Resident',desc:'Spend 24 hours on the island.',goal:'24 hours',icon:'clock',color:'#7aa8ff'},
+  {key:'deaths',need:10,title:'Respawn Regular',desc:'Reach 10 recorded deaths.',goal:'10 deaths',icon:'heart',color:'#ff6470'},
+  {key:'player_kills',need:1,title:'First Blood',desc:'Record your first player-versus-player kill.',goal:'1 player kill',icon:'users',color:'#ff6470'}
+];
+const earnedBadges=p=>ACHIEVEMENTS.filter(a=>(p[a.key]||0)>=a.need);
+const badgePill=a=>`<span class="badge-pill" style="--bc:${a.color}" title="${esc(a.desc)}">${svg(IC[a.icon])}${esc(a.title)}</span>`;
+const HALLS=[
+  {group:'fame',title:'Dino Hunter',desc:'Most player-attributed creature kills.',key:'dino_kills',unit:'dino kills',icon:'paw'},
+  {group:'fame',title:'Top Tamer',desc:'Most creatures tamed.',key:'tames',unit:'tames',icon:'heart'},
+  {group:'fame',title:'Master Crafter',desc:'Most crafted items recorded.',key:'crafted',unit:'items',icon:'hammer'},
+  {group:'fame',title:'Island Veteran',desc:'Most time spent on the island.',value:p=>p.playtime/3600,format:v=>v.toFixed(1),unit:'hours',icon:'clock'},
+  {group:'fame',title:'Player Hunter',desc:'Most player kills recorded.',key:'player_kills',unit:'player kills',icon:'users'},
+  {group:'shame',title:'Respawn Royalty',desc:'Most recorded deaths.',key:'deaths',unit:'deaths',icon:'skull'},
+  {group:'shame',title:'Trouble Magnet',desc:'Most deaths per hour (minimum 1 hour played).',value:p=>p.playtime>=3600?p.deaths/(p.playtime/3600):0,format:v=>v.toFixed(2),unit:'deaths/hour',icon:'zap'}
+];
+function bars(list,cls='',icon=()=> ''){ if(!list.length) return '<p class="muted">Nothing recorded yet.</p>';
+  const max=Math.max(...list.map(x=>x[1])); return list.map(([k,v])=>`<div class="bar ${cls}"><span title="${esc(k)}">${icon(k)}${esc(k)}</span><i style="width:${Math.max(4,v/max*60)}%"></i><span>${v}</span></div>`).join(''); }
+const CRAFT_ICONS=[
+  [/\bcrossbow\b/i,'M2 5c3 4 6 6 10 6s7-2 10-6L12 8Z M12 21V3m-3 3 3-3 3 3'],
+  [/\b(bow|arrow|bolt)\b/i,'M6 3c15 3 15 15 0 18l3-9Z M2 12h19m-3-3 3 3-3 3'],
+  [/\b(pick|pickaxe|hatchet|axe|sickle|hammer)\b/i,'m5 21 12-15M4 7c5-4 11-5 16 1'],
+  [/\b(torch|campfire)\b/i,'M12 21v-7m0 0c-7-1-5-6-2-8 0 2 2 3 2 3-1-3 2-5 2-7 4 6 5 11-2 12Z'],
+  [/\b(shirt|boots|gloves|helmet|armor|leggings|gauntlets)\b/i,'m8 4-6 4 3 5 3-2v9h8v-9l3 2 3-5-6-4c-1 3-7 3-8 0Z'],
+  [/\b(wall|foundation|ceiling|roof|door|window|pillar)\b/i,'M3 4h18v16H3zM3 9h18M3 15h18M8 4v5m8 0v6m-8 0v5']
+];
+function craftIcon(name){
+  return `<img class="item-icon real" src="img/item?name=${encodeURIComponent(name)}" alt="" loading="lazy" onerror="this.outerHTML=this.dataset.fb" data-fb="${esc(craftSvg(name))}">`;
+}
+function craftSvg(name){
+  const shape=CRAFT_ICONS.find(([match])=>match.test(name))?.[1]||'m3 7 9-4 9 4v10l-9 4-9-4Z M3 7l9 4 9-4m-9 4v10M8 5l9 4';
+  return `<svg class="item-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${shape}"/></svg>`;
+}
+function table(id,cols,rows){
+  const s=SORT[id]; if(s){ rows=[...rows].sort((a,b)=>{const x=a[s.k],y=b[s.k];return (x>y?1:x<y?-1:0)*s.d;}); }
+  return `<table><tr>${cols.map(c=>`<th class="${c.n?'n':''}" onclick="sortBy('${id}','${c.k}')">${esc(c.h)}</th>`).join('')}</tr>${
+    rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.n?'n':''}">${c.f?c.f(r):esc(r[c.k])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="muted">No data yet.</td></tr>`}</table>`;
+}
+function sortBy(id,k){ const s=SORT[id]; SORT[id]={k,d:s&&s.k===k?-s.d:-1}; render(); }
+// ---------- species pictures and info (fetched from the ARK wiki by the stats server and cached there) ----------
+const SPC={}, DX={open:''};
+const sImg=(n,kind)=>'img/species?name='+encodeURIComponent(n)+(kind?'&kind='+kind:'');
+const sIcon=n=>n?`<img class="si" src="${sImg(n)}" alt="" loading="lazy" onerror="this.remove()">`:'';
+function spInfo(n){ if(n in SPC) return SPC[n]; SPC[n]=null;
+  fetch('api/species?name='+encodeURIComponent(n)).then(r=>r.ok?r.json():null).then(j=>{ SPC[n]=j||{}; if(TAB==='dinos') render(); }).catch(()=>{}); return null; }
+const ICONS={};
+function iconImg(n){ if(!n) return null; let im=ICONS[n]; if(!im){ im=ICONS[n]=new Image(); im.onload=()=>isMap()&&drawMap(); im.onerror=()=>{im.bad=true;}; im.src=sImg(n); }
+  return im.complete&&im.naturalWidth&&!im.bad?im:null; }
+// round badge with the species icon, ringed in the tribe colour (falls back to a plain square if the wiki has no icon)
+function dinoBadge(c,x,y,r,sp,col){ const im=iconImg(sp);
+  if(!im){ c.fillStyle=col; c.strokeStyle='#071012'; c.lineWidth=1.2; c.fillRect(x-3.5,y-3.5,7,7); c.strokeRect(x-3.5,y-3.5,7,7); return 6; }
+  c.fillStyle='rgba(0,0,0,.35)'; c.beginPath(); c.arc(x+1,y+2,r+1.5,0,7); c.fill();
+  c.fillStyle='#f4f0e4'; c.strokeStyle=col; c.lineWidth=3; c.beginPath(); c.arc(x,y,r,0,7); c.fill(); c.stroke();
+  c.save(); c.beginPath(); c.arc(x,y,r-1.5,0,7); c.clip();
+  const k=(r*1.6)/Math.max(im.naturalWidth,im.naturalHeight); c.drawImage(im,x-im.naturalWidth*k/2,y-im.naturalHeight*k/2,im.naturalWidth*k,im.naturalHeight*k); c.restore(); return r; }
+function dexData(){ const W=D.world||{}, S=D.species||{}, out={};
+  const g=n=>out[n]||(out[n]={name:n,alive:[],tamed:0,lost:0,starved:0,max_level:0,killers:[],tames:[]});
+  for(const [n,v] of Object.entries(S)) Object.assign(g(n),v,{alive:[]});
+  for(const d of W.dinos||[]) g(d.species).alive.push(d);
+  for(const p of effPlayers()) if(p.riding) g(p.riding);
+  for(const sp of Object.values(out)){ const by={}; sp.list=[];
+    for(const t of sp.tames){ const r={...t,status:t.lost?'lost':'unknown'}; by[t.tribe+'|'+t.name]=r; sp.list.push(r); }
+    for(const d of sp.alive){ const r=by[d.tribe+'|'+d.name]; if(r) Object.assign(r,{status:'alive',x:d.x,y:d.y}); else sp.list.push({name:d.name,tribe:d.tribe,status:'alive',x:d.x,y:d.y}); }
+    for(const p of effPlayers()) if(p.riding===sp.name){ const r=sp.list.find(x=>x.name===(p.riding_name||p.riding)&&x.status!=='lost'); if(r) r.rider=p.name; else sp.list.push({name:p.riding_name||p.riding,tribe:p.tribe,status:'alive',rider:p.name,x:p.x,y:p.y}); }
+    sp.list.sort((a,b)=>(a.status==='lost')-(b.status==='lost')||(b.level||0)-(a.level||0)); }
+  return Object.values(out).sort((a,b)=>b.alive.length-a.alive.length||b.tamed-a.tamed||a.name.localeCompare(b.name)); }
+function dexTab(m){ const L=dexData(); if(!L.length){ m.innerHTML='<div class="card"><p class="muted">No tamed dinos seen yet.</p></div>'; return; }
+  if(DX.open&&!L.some(s=>s.name===DX.open)) DX.open='';
+  const alive=L.reduce((a,s)=>a+s.alive.length,0), lost=L.reduce((a,s)=>a+s.lost,0), tamed=L.reduce((a,s)=>a+s.tamed,0);
+  const top=L.filter(s=>s.max_level).sort((a,b)=>b.max_level-a.max_level)[0];
+  let h=`<div class="grid">${tile(alive,'Tamed dinos alive')+tile(L.length,'Species')+tile(tamed,'Tamed (logged)')+tile(lost,'Lost')+tile(top?'Lvl '+top.max_level:'–',top?'Best tame – '+top.name:'Best tame')}</div>`;
+  if(DX.open) h+=dexDetail(L.find(s=>s.name===DX.open));
+  h+=`<div class="dex">${L.map(sp=>{ const i=spInfo(sp.name);
+    return `<div class="dcard ${sp.name===DX.open?'on':''}" onclick="dexOpen(this.dataset.n)" data-n="${esc(sp.name)}">
+      <div class="dimg"><img class="big" src="${sImg(sp.name,'dossier')}" alt="" loading="lazy" onerror="this.remove()"><img class="ico" src="${sImg(sp.name)}" alt="" loading="lazy" onerror="this.remove()">
+      ${sp.alive.length?`<span class="cnt">${sp.alive.length} alive</span>`:''}</div>
+      <div class="dbody"><h3>${esc(sp.name)}</h3><p class="muted desc">${i&&i.description?esc(i.description):i?'':'…'}</p>
+      ${sp.tamed?`<span class="chip">${sp.tamed} tamed</span>`:''}${sp.lost?`<span class="chip lost">${sp.lost} lost</span>`:''}${sp.max_level?`<span class="chip">best Lvl ${sp.max_level}</span>`:''}</div></div>`; }).join('')}</div>`;
+  m.innerHTML=h; }
+function dexDetail(sp){ const i=spInfo(sp.name)||{};
+  const st=r=>r.status==='lost'?`<span class="lost">lost ${r.killer?'to '+esc(r.killer):''} ${ago(r.lost)}</span>`
+    :r.status==='alive'?`<span class="tame">alive</span>${r.rider?' · ridden by '+esc(r.rider):''}${r.x!=null?` · GPS ${fmtG(...gps(r.x,r.y))} <button onclick="event.stopPropagation();showOnMap(${r.x},${r.y})">show on map</button>`:''}`
+    :'<span class="muted">not in last save</span>';
+  return `<div class="card"><div class="dfull"><div><div class="dimg"><img class="big" src="${sImg(sp.name,'dossier')}" alt="" onerror="this.remove()"><img class="ico" src="${sImg(sp.name)}" alt="" onerror="this.remove()"></div>
+    ${i.url?`<p><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)} on the ARK wiki ↗</a></p>`:''}</div>
+    <div><h2>${esc(sp.name)}</h2><p>${esc(i.description||'')}</p>
+    <div class="grid">${tile(sp.alive.length,'Alive now')+tile(sp.tamed,'Tamed')+tile(sp.lost,'Lost')+tile(sp.starved,'Starved')+tile(sp.max_level?'Lvl '+sp.max_level:'–','Best tame')}</div>
+    ${sp.killers.length?`<h2>What kills them</h2>${bars(sp.killers,'red')}`:''}
+    <button onclick="dexOpen('')">Close</button></div></div>
+    <h2 style="margin-top:14px">Individuals</h2><table><tr><th>Name</th><th>Tribe</th><th class="n">Level at tame</th><th>Tamed</th><th>Status</th></tr>
+    ${sp.list.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.tribe)}</td><td class="n">${r.level??'–'}</td><td>${r.t?tm(r.t)+(r.player?' by '+esc(r.player):''):'–'}</td><td>${st(r)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">None</td></tr>'}</table></div>`; }
+function dexOpen(n){ DX.open=DX.open===n?'':n; render(); if(DX.open) scrollTo({top:0,behavior:'smooth'}); }
+function showOnMap(x,y){ go('map'); setTimeout(()=>{ const cv=document.getElementById('map'), C=cal(); if(!cv||!MS.mv) return;
+  MS.mv.k=MS.mv.fit*20; MS.mv.ox=cv.clientWidth/2-(x-C.min)*MS.mv.k; MS.mv.oy=cv.clientHeight/2-(y-C.ymin)*MS.mv.k; MS.flash={x,y,t:performance.now()}; drawMap(); kick(); },50); }
+function feedLine(e){
+  const who=playerLink(e.player||e.name||''), tr=e.tribe?` <span class="muted">(${esc(e.tribe)})</span>`:'';
+  const v=e.victim||{};
+  const txt={tame:()=>`${sIcon(e.species)}${who}${tr} tamed <b>${esc(e.dino)}</b> – Lvl ${e.level} ${esc(e.species)}`,
+    tame_lost:()=>`${sIcon(e.species)}${tr} lost <b>${esc(e.dino)}</b> – Lvl ${e.level} ${esc(e.species)}${e.killer?' to '+playerLink(e.killer):' ('+(e.cause&&e.cause!=='killed'?esc(e.cause):'cause unknown')+')'}`,
+    death:()=>`${who}${tr} died${e.killer?' – killed by '+playerLink(e.killer):''}`,
+    kill:()=>v.kind==='player'?`${playerLink(v.name||'Survivor')}${v.tribe?` <span class="muted">(${esc(v.tribe)})</span>`:''} died – killed by ${killerLink(e)}`:
+      v.kind==='tame'?`${sIcon(v.species)}${esc(v.tribe||'')} lost <b>${esc(v.name||v.species||'Tame')}</b> – Lvl ${v.level??'–'} ${esc(v.species||'unknown')} to ${killerLink(e)}`:
+      `${killerLink(e)} killed ${sIcon(v.species)}<b>${esc(v.species||v.name||'creature')}</b>${v.level?` – Lvl ${v.level}`:''}`,
+    build:()=>`${who} built <b>${esc(e.structure||'a structure')}</b>${tr}`,
+    destroyed:()=>`<b>${esc(e.structure||'A structure')}</b>${tr} was destroyed${e.killer?.name?' by '+killerLink(e):''}`,
+    birth:()=>`${sIcon(e.species)}<b>${esc(e.dino||e.species||'A baby dino')}</b>${tr} was born`,
+    gestation:()=>`${sIcon(e.species)}<b>${esc(e.dino||e.species||'A dino')}</b>${tr} began gestation`,
+    join:()=>`${who} joined`, leave:()=>`${who} left`,
+    tribe_log:()=>`${tr} ${esc(e.text)}`, craft:()=>`${who} crafted ${e.qty||1}× <img class="ii" src="img/item?name=${encodeURIComponent(e.item||'')}" alt="" loading="lazy" onerror="this.remove()">${esc(e.item)}`}[e.type];
+  const cls=e.type==='tame_lost'?'lost':e.type;
+  return `<div class="f-${cls}"><time>${tm(e.t)}</time><span class="${cls}">${txt?txt():esc(e.type)}</span></div>`;
+}
+function chart(cv){
+  const P=D.perf; if(!P.length) return; const dpr=devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  cv.width=W*dpr; cv.height=H*dpr; const c=cv.getContext('2d'); c.scale(dpr,dpr); c.font='11px monospace';
+  const L=34,R=44,T=10,B=20,w=W-L-R,h=H-T-B,t0=P[0].t,t1=P[P.length-1].t||t0+1;
+  const X=t=>L+(t-t0)/Math.max(1,t1-t0)*w, yF=v=>T+h-Math.min(1,v/35)*h, yM=v=>T+h-Math.min(1,v/66)*h;
+  c.fillStyle='rgba(255,255,255,.02)'; c.fillRect(L,T,w,h);
+  c.textBaseline='middle'; [0,10,20,30].forEach(v=>{c.strokeStyle='rgba(255,255,255,.06)';c.beginPath();c.moveTo(L,yF(v));c.lineTo(L+w,yF(v));c.stroke();c.fillStyle='#2ee6a8';c.textAlign='right';c.fillText(v,L-4,yF(v));});
+  [0,33,66].forEach(v=>{c.fillStyle='#7aa8ff';c.textAlign='left';c.fillText(v+'ms',L+w+4,yM(v));});
+  P.forEach(p=>{ if((p.gtmax||0)>=250){c.fillStyle=`rgba(255,100,112,${.25+.5*Math.min(1,p.gtmax/1000)})`;c.fillRect(X(p.t)-1.5,T,3,h);} });
+  D.saves.forEach(s=>{c.fillStyle='#ffc850';c.fillRect(X(s.t)-1.5,T,3,5);});
+  c.setLineDash([5,4]);c.strokeStyle='rgba(255,200,80,.5)';c.beginPath();c.moveTo(L,yM(33));c.lineTo(L+w,yM(33));c.stroke();c.setLineDash([]);
+  const line=(k,y,col,fill)=>{c.beginPath();P.forEach((p,i)=>{const v=p[k]||0;i?c.lineTo(X(p.t),y(v)):c.moveTo(X(p.t),y(v));});
+    if(fill){c.save();c.lineTo(X(t1),T+h);c.lineTo(X(t0),T+h);c.closePath();const g=c.createLinearGradient(0,T,0,T+h);g.addColorStop(0,fill);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fill();c.restore();
+      c.beginPath();P.forEach((p,i)=>{const v=p[k]||0;i?c.lineTo(X(p.t),y(v)):c.moveTo(X(p.t),y(v));});}
+    c.strokeStyle=col;c.lineWidth=2;c.lineJoin='round';c.shadowColor=col;c.shadowBlur=6;c.stroke();c.shadowBlur=0;};
+  line('gt',yM,'#7aa8ff'); line('fps',yF,'#2ee6a8','rgba(46,230,168,.28)');
+  c.fillStyle='#8a9ba0';c.textAlign='center';c.textBaseline='top';
+  for(let i=0;i<=6;i++){const t=t0+(t1-t0)*i/6;c.fillText(new Date(t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}),X(t),T+h+4);}
+}
+function populationChart(cv){
+  const P=D.perf.filter(p=>Number.isFinite(p.npc)); if(!P.length) return;
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight; cv.width=W*dpr;cv.height=H*dpr;
+  const c=cv.getContext('2d');c.scale(dpr,dpr);c.font='11px monospace';
+  const L=44,R=12,T=10,B=22,w=W-L-R,h=H-T-B,t0=P[0].t,t1=P[P.length-1].t||t0+1;
+  const lo=Math.min(...P.map(p=>p.npc)),hi=Math.max(...P.map(p=>p.npc)),pad=Math.max(10,(hi-lo)*.12);
+  const min=Math.max(0,lo-pad),max=Math.max(min+1,hi+pad),X=t=>L+(t-t0)/Math.max(1,t1-t0)*w,Y=v=>T+h-(v-min)/(max-min)*h;
+  c.fillStyle='rgba(255,255,255,.02)';c.fillRect(L,T,w,h);c.textBaseline='middle';c.textAlign='right';
+  for(let i=0;i<=3;i++){const v=min+(max-min)*i/3,y=Y(v);c.strokeStyle='rgba(255,255,255,.06)';c.beginPath();c.moveTo(L,y);c.lineTo(L+w,y);c.stroke();c.fillStyle='#8a9ba0';c.fillText(Math.round(v).toLocaleString(),L-5,y);}
+  c.beginPath();P.forEach((p,i)=>i?c.lineTo(X(p.t),Y(p.npc)):c.moveTo(X(p.t),Y(p.npc)));
+  c.strokeStyle='#b48cff';c.lineWidth=2;c.lineJoin='round';c.stroke();
+  c.fillStyle='#8a9ba0';c.textAlign='center';c.textBaseline='top';
+  for(let i=0;i<=6;i++){const t=t0+(t1-t0)*i/6;c.fillText(new Date(t*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}),X(t),T+h+4);}
+}
+function playerLink(name,label=name){ const p=(D?.players||[]).find(q=>q.name===name||q.platform===name);
+  return p?`<button type="button" class="plink" data-profile="${esc(p.name)}">${esc(label)}</button>`:esc(label); }
+function killerLink(e){ const k=e.killer||{}, name=e.killer_label||k.name||k.species||'unknown';
+  return k.kind==='player'?playerLink(k.name,name):esc(name); }
+function hallCard(def){
+  const rows=D.players.map(p=>({p,value:def.value?def.value(p):Number(p[def.key]||0)}))
+    .filter(r=>Number.isFinite(r.value)&&r.value>0)
+    .sort((a,b)=>b.value-a.value||a.p.name.localeCompare(b.p.name)).slice(0,3);
+  return `<article class="award-card"><h3>${svg(IC[def.icon])}${esc(def.title)}</h3><p>${esc(def.desc)}</p>
+    ${rows.map((r,i)=>`<div class="award-row"><span class="award-rank">${i+1}</span>${playerLink(r.p.name)}<b>${def.format?def.format(r.value):Math.round(r.value)} ${esc(def.unit)}</b></div>`).join('')||'<p class="muted">No qualifying stats yet.</p>'}</article>`;
+}
+function awardsTab(m){
+  const earned= D.players.reduce((n,p)=>n+earnedBadges(p).length,0);
+  m.innerHTML=`<div class="grid">${tile(earned,'Badges earned')+tile(D.players.filter(p=>earnedBadges(p).length).length,'Players with badges')}</div>
+    <div class="card"><h2>Hall of Fame</h2><p class="muted">Island legends, ranked by recorded stats.</p><div class="award-grid">${HALLS.filter(h=>h.group==='fame').map(hallCard).join('')}</div></div>
+    <div class="card"><h2>Hall of Shame</h2><p class="muted">The island remembers every unfortunate respawn.</p><div class="award-grid">${HALLS.filter(h=>h.group==='shame').map(hallCard).join('')}</div></div>
+    <div class="card"><h2>Achievement badges</h2><p class="muted">Earned from tracked stats since the tracking date shown above.</p><div class="award-grid">${ACHIEVEMENTS.map(a=>{
+      const holders=D.players.filter(p=>(p[a.key]||0)>=a.need);
+      return `<article class="award-card"><h3>${badgePill(a)}</h3><p>${esc(a.desc)} <span class="muted">Goal: ${esc(a.goal)}.</span></p>
+        <div class="badge-holder">${holders.map(p=>`<span class="chip">${playerLink(p.name)}</span>`).join('')||'<span class="muted">Not earned yet</span>'}</div></article>`;
+    }).join('')}</div></div>`;
+}
+const STAT_DEF=[['health','Health','➕'],['stamina','Stamina','⚡'],['oxygen','Oxygen','🫧'],['food','Food','🍖'],['water','Water','💧'],['weight','Weight','🎒'],['melee','Melee damage','👊','%'],['crafting','Crafting skill','🛠️','%'],['fortitude','Fortitude','🛡️','v'],['speed','Movement speed','👟','%'],['torpidity','Torpidity','💤']];
+const QUALITY=[['Primitive','#9aa5b1'],['Ramshackle','#5fd068'],['Apprentice','#4aa3ff'],['Journeyman','#b57cff'],['Mastercraft','#ffd34d'],['Ascendant','#45e0e0']];
+const SLOT={0:'Hat',1:'Chest',2:'Legs',3:'Boots',4:'Gloves',6:'Trophy',7:'Costume',8:'Shield',9:'Weapon',11:'Pet'};
+const pLvl=n=>{ const d=(D&&D.player_details||{})[n]; return d&&d.level!=null?` <span class="muted">Lv ${d.level}</span>`:''; };
+const fmtN=v=>v==null?'–':Math.abs(v)>=1000?Math.round(v).toLocaleString():(Math.round(v*10)/10).toFixed(1);
+// percentage stats are stored either as a bonus (0 = 100 %) or as a multiplier (1 = 100 %)
+function statPct(s,v){ const m=s.melee&&s.melee.max; return Math.round(((m!=null&&m<0.5)?v+1:v)*1000)/10; }
+function charCard(name){ const d=(D.player_details||{})[name]; if(!d) return '';
+  const s=d.stats||{}, xpP=d.xp_next?Math.min(100,d.xp/d.xp_next*100):null;
+  const stats=STAT_DEF.filter(([k])=>s[k]).map(([k,l,ic,mode])=>{ const v=s[k], val=mode==='%'?statPct(s,v.max)+' %':mode==='v'?fmtN(v.max):`${fmtN(v.cur)} / ${fmtN(v.max)}`;
+    const fill=!mode&&v.max>0?Math.max(0,Math.min(100,v.cur/v.max*100)):100;
+    return `<div class="stat"><span class="si">${ic}</span><span>${l}${v.pts?`<span class="pts" title="Level-up points invested">+${v.pts}</span>`:''}</span><span class="sv">${val}</span><i><b style="width:${fill}%${k==='torpidity'?';background:#b57cff':''}"></b></i></div>`; }).join('');
+  const spent=Object.values(s).reduce((a,v)=>a+(v.pts||0),0);
+  const gear=(d.gear||[]).slice().sort((a,b)=>(a.slot??99)-(b.slot??99)).map(g=>{ const q=QUALITY[g.quality]||null;
+    return `<div class="gitem" style="--qc:${q?q[1]:'var(--line)'}">${craftIcon(g.name)}<div><b>${esc(g.name)}</b><small>${esc(SLOT[g.slot]||'Equipped')}${q?` · <span class="q">${q[0]}</span>`:''}${g.dur!=null?` · ${Math.round(g.dur*100)}% durability`:''}</small></div></div>`; }).join('');
+  return `<div class="card"><h2>Character <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· updated ${ago(d.t)}</span></h2>
+    <div class="char-head"><div class="char-lvl">${d.level??'–'}<small>LEVEL</small></div>
+      <div class="xpbar"><div class="muted">XP ${fmtN(d.xp)}${d.xp_next?' / '+fmtN(d.xp_next):''}${d.points?` · <b style="color:var(--gold)">${d.points} point${d.points>1?'s':''} to spend</b>`:''}</div>${xpP!=null?`<i><b style="width:${xpP}%"></b></i>`:''}</div>
+      <div class="muted">${spent} points invested</div></div>
+    <div class="stats">${stats}</div>
+    <h2 style="margin-top:18px">Wearing</h2>${gear?`<div class="gear">${gear}</div>`:'<p class="muted">Nothing equipped.</p>'}</div>`; }
+function profileTab(m){
+  const p=D.players.find(q=>q.name===PROFILE);
+  if(!p){ m.innerHTML=`<div class="card"><p class="muted">Player profile not found.</p><button onclick="go('players')">Back to players</button></div>`; return; }
+  const aliases=new Set([p.name,p.platform].filter(Boolean));
+  const related=D.feed.filter(e=>[e.player,e.name,e.victim?.name,e.killer?.name].some(n=>n&&aliases.has(n))).slice(0,20);
+  const pos=effPlayers().find(q=>q.name===p.name);
+  const badges=earnedBadges(p);
+  m.innerHTML=`<div class="card"><div class="profile-head"><div><h2>${esc(p.name)}</h2><p class="muted">${p.tribe?esc(p.tribe):'No tribe'}${p.platform?` · Platform: ${esc(p.platform)}`:''}</p></div><button onclick="go('players')">← Players</button></div>
+    <div class="grid">${tile(p.online?'Online':'Offline','Status')+tile(p.deaths,'Deaths')+tile(p.kills,'Total kills')+tile(p.dino_kills,'Dino kills')+tile(p.player_kills,'Player kills')+tile(p.tames,'Tames credited')+tile(p.crafted,'Items crafted')+tile(p.sessions,'Sessions')+tile(dur(p.playtime),'Playtime')+tile(p.online?'Now':ago(p.last_seen),'Last seen')}</div>
+    <p class="muted">Most frequent cause of death: ${p.top_killer?playerLink(p.top_killer[0])+` ×${p.top_killer[1]}`:'None recorded'}</p>
+    ${pos&&pos.zone?`<p>📍 ${esc(pos.zone)}${pos.online?'':' <span class="muted">(last seen)</span>'}</p>`:''}
+    <h2>Achievements · ${badges.length}/${ACHIEVEMENTS.length}</h2><div class="badge-list">${badges.map(badgePill).join('')||'<span class="muted">No badges yet — visit Awards to see the milestones.</span>'}</div></div>
+    ${charCard(p.name)}
+    ${pos&&pos.x!=null&&pos.y!=null?`<div class="card"><h2>Last known location ${pos.online?'· Online now':'· From world save'}</h2><p>GPS ${fmtG(...gps(pos.x,pos.y))} ${pos.riding?'· riding '+esc(pos.riding_name||pos.riding):''}</p><button onclick="showOnMap(${Number(pos.x)},${Number(pos.y)})">Show on map</button></div>`:''}
+    <div class="card"><h2>Recent activity</h2><div class="feed">${related.map(feedLine).join('')||'<p class="muted">No recent activity in the latest event feed.</p>'}</div></div>`;
+}
+function dailyTab(m){
+  const d=D.daily||{}, today=D.feed.filter(e=>e.t>=(d.date||0));
+  m.innerHTML=`<div class="grid">${tile(d.tames||0,'Tames today')+tile(d.deaths||0,'Player deaths')+tile(d.tame_losses||0,'Tames lost')+tile(d.crafts||0,'Items crafted')+tile(d.joins||0,'Player joins')+tile(d.kills||0,'Player kills')+tile(d.structures_built||0,'Structures built')+tile(d.structures_destroyed||0,'Structures destroyed')+tile(d.births||0,'Tracked births')}</div>
+    <div class="card"><h2>Island recap · ${new Date((d.date||0)*1000).toLocaleDateString()}</h2><p class="muted">Counts are calculated from tracked events since midnight on the stats server. Structure and birth counts may be missing while their plugin hooks are disabled.</p></div>
+    <div class="card"><h2>Recent events today</h2><div class="feed">${today.map(feedLine).join('')||'<p class="muted">No events recorded today.</p>'}</div></div>`;
+}
+function breedingTab(m){
+  const b=D.live?.breeding, babies=b?.babies||[], gestating=b?.gestating||[];
+  const rows=(items,label)=>items.map(d=>`<tr><td><b>${esc(d.name)}</b><div class="muted">${esc(d.species)}</div></td><td>${esc(d.tribe||'No tribe')}</td><td>${d.progress!=null?`${Math.round(d.progress*100)}%`:'–'}</td><td>${d.x!=null&&d.y!=null?`GPS ${fmtG(...gps(d.x,d.y))} <button onclick="showOnMap(${d.x},${d.y})">Map</button>`:'–'}</td></tr>`).join('')||`<tr><td colspan="4" class="muted">No ${label} are being tracked.</td></tr>`;
+  m.innerHTML=`<div class="grid">${tile(babies.length,'Growing babies')+tile(gestating.length,'Gestating dinos')+tile(b?.sampled?ago(b.sampled):'–','Last sample')}</div>
+    ${b?'':`<div class="card"><p class="muted">The currently loaded server plugin is not sending breeding telemetry. The tracker will populate when the opt-in hooks are runtime-validated and enabled.</p></div>`}
+    <div class="card"><h2>Growing babies</h2><p class="muted">Live ASA baby-age readings, sampled by the server plugin.</p><table><tr><th>Name</th><th>Tribe</th><th>Growth</th><th>Location</th></tr>${rows(babies,'babies')}</table></div>
+    <div class="card"><h2>Gestating dinos</h2><p class="muted">Gestation tracking starts when the plugin observes a tamed dino begin gestating.</p><table><tr><th>Name</th><th>Tribe</th><th>Progress</th><th>Location</th></tr>${rows(gestating,'gestations')}</table></div>
+    <p class="muted">Tracking is event-based to avoid scanning every wild dino. Babies or pregnancies already active when the plugin loads may not appear until a new birth or gestation change.</p>`;
+}
+function render(){
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')" title="${l}">${svg(IC[i])}<span>${l}</span></button>`).join('');
+  if(!D){ document.body.classList.toggle('kiosk',TAB==='kiosk'); return; } const O=D.overview, m=document.getElementById('main');
+  document.getElementById('since').textContent=D.tracking_since?'Tracking since '+tm(D.tracking_since):'';
+  document.getElementById('upd').textContent='Updated '+new Date(D.now*1000).toLocaleTimeString();
+  document.body.classList.toggle('kiosk',TAB==='kiosk');
+  if(TAB==='kiosk') return kioskTab(m);
+  if(TAB==='map') return mapTab(m);
+  if(TAB==='resources') return mapTab(m);
+  if(TAB==='dinos') return dexTab(m);
+  if(TAB==='daily') return dailyTab(m);
+  if(TAB==='breeding') return breedingTab(m);
+  if(TAB==='awards') return awardsTab(m);
+  if(TAB==='profile') return profileTab(m);
+  if(TAB==='kiosksetup') return kioskSetupTab(m);
+  if(TAB==='overview') m.innerHTML=`<div class="grid">${tile(O.online.length,'Online now')+tile(O.players_known,'Players seen')+tile(O.tribes,'Tribes')+tile(O.tames,'Tames')+tile(O.tames_lost,'Tames lost')+tile(O.deaths,'Player deaths')+tile(O.dinos_now!=null?(O.dinos_now/1000).toFixed(1)+'k':'–','Dinos on map')+tile(O.structures_now,'Structures')+tile(D.health?.status||'Unknown','Server health')}</div>
+    <div class="cols"><div class="card"><h2>Online now</h2>${O.online.length?O.online.map(n=>`<span class="chip"><span class="dot on"></span>${playerLink(n)}</span>`).join(''):'<p class="muted">Nobody online.</p>'}</div>
+    <div class="card"><h2>Server (last 24 h)</h2><div class="grid">${tile(O.fps!=null?O.fps.toFixed(1):'–','FPS now')+tile(O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–','Frame time')+tile(O.spikes,'Lag spikes')+tile(O.save_avg!=null?O.save_avg+' s':'–','Avg save')}</div></div></div>
+    <div class="card"><h2>Latest activity</h2><div class="feed">${D.feed.slice(0,12).map(feedLine).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
+  if(TAB==='server'){ const h=D.health||{}, hc={healthy:'var(--acc)',warning:'var(--gold)',critical:'var(--red)',stale:'var(--red)',unknown:'var(--dim)'}[h.status]||'var(--dim)';
+    m.innerHTML=`<div class="grid">${tile(O.fps!=null?O.fps.toFixed(1):'–','FPS now')+tile(O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–','Frame time')+tile(O.spikes,'Spikes >250 ms (24h)')+tile(O.saves,'Saves (24h)')+tile(O.save_avg!=null?O.save_avg+' s':'–','Avg save')+tile(O.save_max!=null?O.save_max.toFixed(2)+' s':'–','Longest save')+tile(h.status||'unknown','Health')}</div>
+    <div class="card"><h2>Health alarm</h2><p style="color:${hc};font-weight:700">${esc(h.message||'No status available')}</p><p class="muted">${h.age!=null?'Last performance heartbeat '+ago(D.now-h.age):'No performance heartbeat has been recorded.'} · Telemetry older than 10 minutes is marked stale; this cannot distinguish a stopped game server from a stopped agent.</p></div>
+    <div class="card"><h2>Performance – last 24 h</h2><canvas id="cv"></canvas><div class="legend"><span><i style="background:#2ee6a8"></i>FPS (left, max 30)</span><span><i style="background:#7aa8ff"></i>Frame time (right, dashed = 33 ms budget)</span><span><i style="background:#ff6470"></i>Lag spike &gt;250 ms</span><span><i style="background:#ffc850"></i>Autosave</span></div></div>
+    <div class="card"><h2>Dino population – last 24 h</h2><canvas id="pop"></canvas><p class="muted">NPC counts from the existing three-minute server telemetry samples.</p></div>`;
+    chart(document.getElementById('cv')); populationChart(document.getElementById('pop')); }
+  if(TAB==='tribes') m.innerHTML=D.tribes.map(t=>`<div class="card"><h2>${esc(t.name)}</h2>
+    <div class="grid">${tile(t.members.length,'Members')+tile(t.dinos_now,'Tames alive (save)')+tile(t.tames,'Tamed')+tile(t.lost,'Tames lost')+tile(t.deaths,'Member deaths')+tile(ago(t.last),'Last activity')}</div>
+    <div class="cols"><div><div class="muted">Members</div>${t.members.map(n=>`<span class="chip">${playerLink(n)}</span>`).join('')||'<p class="muted">–</p>'}</div>
+    <div><div class="muted">Most tamed</div>${bars(t.top_species)}</div><div><div class="muted">Tames lost to</div>${bars(t.lost_by,'red')}</div></div></div>`).join('')||'<p class="muted">No tribes recorded yet.</p>';
+  if(TAB==='players') m.innerHTML=`<div class="card"><h2>Players</h2>${table('pl',[
+      {h:'Player',k:'name',f:r=>`<span class="dot ${r.online?'on':''}"></span>${playerLink(r.name)}${r.platform?` <span class="muted">(${esc(r.platform)})</span>`:''}`},
+      {h:'Level',k:'level',n:1,f:r=>r.level??'–'},{h:'Tribe',k:'tribe'},{h:'Deaths',k:'deaths',n:1},{h:'Dino kills',k:'dino_kills',n:1},{h:'Player kills',k:'player_kills',n:1},{h:'Top killer',k:'deaths',f:r=>r.top_killer?playerLink(r.top_killer[0])+` <span class="muted">×${r.top_killer[1]}</span>`:'–'},
+      {h:'Tames',k:'tames',n:1},{h:'Sessions',k:'sessions',n:1},{h:'Playtime',k:'playtime',n:1,f:r=>dur(r.playtime)},{h:'Last seen',k:'last_seen',f:r=>r.online?'<span class="tame">online</span>':ago(r.last_seen)}],D.players)}</div>
+    <div class="cols"><div class="card"><h2>What kills players</h2>${bars(D.death_by,'red')}</div><div class="card"><h2>Most dino kills by players</h2>${bars(D.dino_kills_by,'red')}</div></div>`;
+  if(TAB==='tames') m.innerHTML=`<div class="cols"><div class="card"><h2>Most tamed species</h2>${bars(D.tamed_species)}</div>
+    <div class="card"><h2>Species lost most</h2>${bars(D.lost_species,'red')}</div><div class="card"><h2>Tames killed by</h2>${bars(D.lost_by,'red')}</div></div>
+    <div class="card"><h2>Recent tames and losses</h2><div class="feed">${D.feed.filter(e=>e.type==='tame'||e.type==='tame_lost'||(e.type==='kill'&&e.victim?.kind==='tame')).slice(0,50).map(feedLine).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
+  if(TAB==='crafting') m.innerHTML=D.crafting_source?Object.entries(D.crafted).map(([p,l])=>`<div class="card"><h2>${esc(p)}</h2>${bars(l,'craft',craftIcon)}</div>`).join('')
+    :`<div class="card"><h2>Crafting</h2><p>ARK doesn't write crafted items to its logs or save files, so there is no crafting data source on this server yet.</p>
+      <p class="muted">The stats server already accepts <code>craft</code> events (player, item, qty). Once a server plugin sends them, this tab fills in automatically.</p></div>`;
+  if(TAB==='feed') m.innerHTML=`<div class="card"><h2>Activity</h2><div class="feed">${D.feed.map(feedLine).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
+}
+// ---------- map ----------
+const MAP_DEF={min:-2e6,max:2e6,gps:40000};
+const PAL=['#25e6a4','#ff8a3d','#78aaff','#ff5ca8','#ffd23f','#b07cff','#4ee0ff','#ff5c5c','#9be564','#ffa8e0'], SOLO='#e8ecea';
+const RES_COL={Metal:'#c9d3da',Crystal:'#bff3ff',Obsidian:'#8a6cff',Oil:'#d0862e','Silica Pearls':'#fff0c8','Black Pearls':'#59616b',Sulfur:'#f0e14a',Gems:'#ff6fd8',Element:'#5ee3ff','Element Shards':'#48d5ef',Other:'#ff9f70',Water:'#4aa3ff',Cave:'#a0a0a0'};
+const RESOURCE_TYPES=['Metal','Crystal','Obsidian','Oil','Sulfur','Silica Pearls','Black Pearls','Element','Element Shards','Other'];
+const LS=Object.assign({players:true,offline:true,heat:false,heatWho:'',heatDays:7,fog:true,sky:true,tames:true,grid:true,labels:true,res:{}},JSON.parse(localStorage.getItem('arkmap')||'{}'));
+delete LS.trails;
+const SHOW_RES=false; // static resource pins stay hidden; the Resources tab uses harvest data
+const MS={img:null,src:'',mv:null,anim:{},live:null,hits:[],edit:false,sig:'',loop:false,ptr:new Map(),moved:0,heat:null,heatKey:'',heatT:0};
+const saveLS=()=>localStorage.setItem('arkmap',JSON.stringify(LS));
+// calibration: image covers world x min..max and y ymin..ymin+(max-min); GPS lat=(y-lat0)/latdiv, lon=(x-lon0)/londiv
+const CALS=new WeakMap();
+function cal(){ const c=(D&&D.world&&D.world.cal)||MAP_DEF; let n=CALS.get(c); if(n) return n; const g=c.gps||MAP_DEF.gps; if(c.min==null) c.min=-50*g; if(c.max==null) c.max=50*g;
+  n={...c,ymin:c.ymin??c.min,latdiv:c.latdiv??g,londiv:c.londiv??g,lat0:c.lat0??-50*g,lon0:c.lon0??-50*g}; CALS.set(c,n); return n; }
+function srvName(){ const w=D&&D.world, t=w&&((w.cal&&w.cal.title)||(w.map||'').replace(/_WP$/,'').replace(/_/g,' ')); return t||document.getElementById('inst').value; }
+function srvLabel(){ const sel=document.getElementById('inst'), o=sel.selectedOptions[0], n=srvName(); if(o&&o.textContent!==n){ o.textContent=n; o.title='Instance '+sel.value; } document.title='Arkhimedes · '+n; }
+const gps=(x,y)=>{const C=cal();return [(y-C.lat0)/C.latdiv,(x-C.lon0)/C.londiv]};
+const fmtG=(la,lo)=>`${la.toFixed(2)} / ${lo.toFixed(2)}`;
+function tribeNames(){const W=D.world||{},s=new Set(D.tribes.map(t=>t.name));effPlayers().concat(W.dinos||[]).forEach(p=>p.tribe&&s.add(p.tribe));return [...s].sort();}
+function tcol(tr){ if(!tr) return SOLO; const i=tribeNames().indexOf(tr); return PAL[(i<0?0:i)%PAL.length]; }
+function rcol(l){ if(RES_COL[l]) return RES_COL[l]; let h=0; for(const ch of l) h=(h*31+ch.charCodeAt(0))>>>0; return `hsl(${h%360},70%,65%)`; }
+const resOn=l=>LS.res[l]!==false;
+// players from the last world save, overridden by the LivePositions plugin while its data is fresh
+function effPlayers(){ const W=(D&&D.world)||{}, L=MS.live&&MS.live.players?MS.live:null, out=(W.players||[]).map(p=>({...p}));
+  if(!L) return out; const by={}; out.forEach(p=>{ by[p.name]=p; p.online=false; });
+  for(const q of L.players){ let p=by[q.name]; if(!p){ p=by[q.name]={name:q.name}; out.push(p); }
+    Object.assign(p,{online:true,live:true,dead:!!q.dead,riding:q.riding||'',riding_name:q.riding_name||'',temp:q.temp??null,rain:q.rain??null}); if(q.tribe) p.tribe=q.tribe; if(q.x!=null){ p.x=q.x; p.y=q.y; } }
+  return out.filter(p=>p.x!=null); }
+// heat map: seconds spent per world cell -> blurred, coloured image covering the whole map
+const HEAT_PAL=[[0,[40,80,255,0]],[.15,[40,120,255,150]],[.35,[30,220,220,185]],[.55,[60,230,90,205]],[.75,[255,225,40,225]],[1,[255,50,30,240]]];
+function heatColor(v){ for(let i=1;i<HEAT_PAL.length;i++){ const [a,ca]=HEAT_PAL[i-1],[b,cb]=HEAT_PAL[i]; if(v<=b){ const k=(v-a)/(b-a); return ca.map((x,j)=>x+(cb[j]-x)*k); } } return HEAT_PAL[HEAT_PAL.length-1][1]; }
+function buildHeat(j){ const C=cal(), n=Math.ceil((C.max-C.min)/j.cell), off=Math.floor(C.min/j.cell), offY=Math.floor(C.ymin/j.cell), g=new Float32Array(n*n), lut={};
+  for(const [cx,cy,s] of j.cells){ lut[cx+','+cy]=s; const i=cx-off, k=cy-offY; if(i>=0&&k>=0&&i<n&&k<n) g[k*n+i]+=s; }
+  const blur=(src,dx,dy)=>{ const o=new Float32Array(n*n), R=2; for(let y=0;y<n;y++) for(let x=0;x<n;x++){ let t=0;
+    for(let r=-R;r<=R;r++){ const xx=x+r*dx, yy=y+r*dy; if(xx>=0&&yy>=0&&xx<n&&yy<n) t+=src[yy*n+xx]*(R+1-Math.abs(r)); } o[y*n+x]=t; } return o; };
+  const b=blur(blur(g,1,0),0,1); let mx=0; for(const v of b) if(v>mx) mx=v;
+  const cv=document.createElement('canvas'); cv.width=cv.height=n; const ctx=cv.getContext('2d'), im=ctx.createImageData(n,n);
+  if(mx>0) for(let i=0;i<b.length;i++){ if(b[i]<=0) continue; const c=heatColor(Math.sqrt(b[i]/mx)); im.data.set(c.map(Math.round),i*4); }
+  ctx.putImageData(im,0,0); return {cv,lut,cell:j.cell,players:j.players,total:j.cells.reduce((a,c)=>a+c[2],0)}; }
+async function loadHeat(force){ if(!LS.heat||!D||!D.world) return; const inst=document.getElementById('inst').value, key=[inst,LS.heatWho,LS.heatDays].join('|');
+  if(!force&&key===MS.heatKey&&Date.now()-MS.heatT<60000) return; MS.heatKey=key; MS.heatT=Date.now();
+  try{ const r=await fetch(`api/heat?instance=${encodeURIComponent(inst)}&days=${LS.heatDays}&player=${encodeURIComponent(LS.heatWho)}`); if(!r.ok) return;
+    MS.heat=buildHeat(await r.json()); MS.sig=''; layersPanel(); drawMap(); }catch(e){} }
+// fog of war: drifting clouds cover the map except where anyone has ever been (all-time heat cells) or is right now
+const FOG_R=4, FOG_STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// seamless cumulus texture: fractal noise, soft-thresholded into puffs, lit from the top-left with self-shadowing
+function cloudTex(){ if(MS.cloud) return MS.cloud; const N=512, f=new Float32Array(N*N); let seed=1234567, tot=0;
+  const rnd=()=>(seed=seed*16807%2147483647)/2147483647, sm=t=>t*t*(3-2*t);
+  for(let o=0,amp=1,P=4;o<7;o++,amp*=.52,P*=2){ const L=Float32Array.from({length:P*P},rnd), s=N/P; tot+=amp;
+    for(let y=0;y<N;y++){ const y0=Math.floor(y/s), sy=sm(y/s-y0), y1=(y0+1)%P;
+      for(let x=0;x<N;x++){ const x0=Math.floor(x/s), sx=sm(x/s-x0), x1=(x0+1)%P;
+        const top=L[y0*P+x0]+(L[y0*P+x1]-L[y0*P+x0])*sx, bot=L[y1*P+x0]+(L[y1*P+x1]-L[y1*P+x0])*sx; f[y*N+x]+=amp*(top+(bot-top)*sy); } } }
+  const d=new Float32Array(N*N); for(let i=0;i<f.length;i++){ const t=Math.min(1,Math.max(0,(f[i]/tot-.38)/.3)); d[i]=t*t*(3-2*t); }
+  const at=(x,y)=>d[((y+N)%N)*N+(x+N)%N];
+  const cv=document.createElement('canvas'); cv.width=cv.height=N; const ctx=cv.getContext('2d'), im=ctx.createImageData(N,N);
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){ const v=at(x,y); if(v<=0) continue;
+    const lit=Math.max(-1,Math.min(1,(v-at(x-6,y-6))*2.2+(v-at(x-2,y-2))*1.5)), core=Math.min(1,v*1.3);
+    const k=Math.max(0,Math.min(1,.58+lit*.42+core*.12)), shade=[96+k*158,108+k*148,126+k*132];
+    im.data.set([...shade.map(Math.round),Math.round(Math.min(1,v*1.15)*255)],(y*N+x)*4); }
+  ctx.putImageData(im,0,0); return MS.cloud=cv; }
+function buildFog(j){ const C=cal(), n=Math.ceil((C.max-C.min)/j.cell), off=Math.floor(C.min/j.cell), offY=Math.floor(C.ymin/j.cell), a=new Float32Array(n*n), R=FOG_R+1;
+  for(const [cx,cy] of j.cells){ const ci=cx-off, ck=cy-offY;
+    for(let dy=-R;dy<=R;dy++) for(let dx=-R;dx<=R;dx++){ const x=ci+dx, y=ck+dy; if(x<0||y<0||x>=n||y>=n) continue;
+      const v=Math.min(1,Math.max(0,(R-Math.hypot(dx,dy))/2)); if(v>a[y*n+x]) a[y*n+x]=v; } }
+  const cv=document.createElement('canvas'); cv.width=cv.height=n; const ctx=cv.getContext('2d'), im=ctx.createImageData(n,n);
+  for(let i=0;i<a.length;i++) if(a[i]>0) im.data.set([255,255,255,Math.round(a[i]*255)],i*4);
+  ctx.putImageData(im,0,0); const F={mask:cv,cell:j.cell,cells:j.cells.length,off,offY,seen:new Set(j.cells.map(c=>c[0]+','+c[1]))};
+  for(const k of MS.fogTrail||[]) fogStamp(F,...k.split(',').map(Number)); return F; }
+// clear a newly visited cell straight away; the server only stores heat cells once a minute
+function fogStamp(F,cx,cy){ const k=cx+','+cy; if(F.seen.has(k)) return false; F.seen.add(k); F.cells++;
+  const R=FOG_R+1, x=cx-F.off+.5, y=cy-F.offY+.5, g=F.mask.getContext('2d'), gr=g.createRadialGradient(x,y,0,x,y,R);
+  gr.addColorStop(0,'#fff'); gr.addColorStop((R-2)/R,'#fff'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(x-R,y-R,2*R,2*R); return true; }
+function fogTrail(){ const F=MS.fog; if(!LS.fog||!F||!MS.live) return; const T=MS.fogTrail||(MS.fogTrail=new Set()); let n=0;
+  for(const p of MS.live.players||[]){ if(p.dead||p.x==null) continue; const cx=Math.floor(p.x/F.cell), cy=Math.floor(p.y/F.cell);
+    if(fogStamp(F,cx,cy)){ T.add(cx+','+cy); n++; } }
+  if(n) MS.sig=''; }
+async function loadFog(force){ if(!LS.fog||!D||!D.world) return; const inst=document.getElementById('inst').value;
+  if(!force&&inst===MS.fogKey&&Date.now()-MS.fogLoaded<60000) return; if(inst!==MS.fogKey) MS.fogTrail=new Set(); MS.fogKey=inst; MS.fogLoaded=Date.now();
+  try{ const r=await fetch(`api/heat?instance=${encodeURIComponent(inst)}&days=0&player=`); if(!r.ok) return;
+    MS.fog=buildFog(await r.json()); drawMap(); kick(); }catch(e){} }
+function drawFog(c,v,C,span,Wd,Ht,now){ const F=MS.fog; if(!LS.fog||!F) return;
+  const L=MS.fogLayer||(MS.fogLayer=document.createElement('canvas')); if(L.width!==Wd||L.height!==Ht){ L.width=Wd; L.height=Ht; }
+  const g=L.getContext('2d'), dt=Math.min(.1,(now-(MS.fogT||now))/1000); MS.fogT=now; if(!FOG_STILL) MS.fogOff=(MS.fogOff||0)+dt*14;
+  const o=MS.fogOff||0, tile=420*Math.sqrt(v.k/v.fit), pat=g.createPattern(cloudTex(),'repeat'), sq=[v.ox,v.oy,span*v.k,span*v.k];
+  g.globalCompositeOperation='source-over'; g.globalAlpha=1; g.clearRect(0,0,Wd,Ht);
+  const bg=g.createLinearGradient(v.ox,v.oy,v.ox+span*v.k,v.oy+span*v.k); bg.addColorStop(0,'rgba(58,70,84,.97)'); bg.addColorStop(.5,'rgba(44,55,68,.97)'); bg.addColorStop(1,'rgba(52,62,76,.97)'); g.fillStyle=bg; g.fillRect(...sq);
+  for(const [sz,dx,dy,al] of [[1.6,o*.6,o*.2,1],[1,o,o*.35,.9],[.45,-o*1.6,o*.25,.45]]){ const s=tile*sz/512;
+    pat.setTransform(new DOMMatrix([s,0,0,s,v.ox+dx,v.oy+dy])); g.globalAlpha=al; g.fillStyle=pat; g.fillRect(...sq); }
+  g.globalAlpha=1; g.globalCompositeOperation='destination-out'; g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high'; g.drawImage(F.mask,...sq);
+  for(const p of effPlayers()){ if(!p.online) continue; const x=v.ox+(p.x-C.min)*v.k, y=v.oy+(p.y-C.ymin)*v.k, r=(FOG_R+1)*F.cell*v.k;
+    const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,'#fff'); gr.addColorStop(.6,'#fff'); gr.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gr; g.fillRect(x-r,y-r,2*r,2*r); }
+  c.drawImage(L,0,0,Wd,Ht); }
+// island clock & weather from the plugin (TimeTracking / WeatherTracking); empty when the plugin doesn't send them
+function isle(){ const L=MS.live&&MS.live.players?MS.live:(D&&D.live)||{}, t=L.day_time&&{...L.day_time};
+  if(t&&t.day) t.day=String(t.day).replace(/^\s*day\s*:?\s*/i,'Day ');
+  return {t:t||null,w:L.weather||null}; }
+const hrs=t=>t.hour+t.minute/60, frac=x=>x-Math.floor(x), tC=v=>Math.round(v)+'°C';
+const dayPhase=h=>h<5?['Night','🌙']:h<7?['Dawn','🌅']:h<12?['Morning','🌤️']:h<17?['Afternoon','☀️']:h<19.5?['Dusk','🌇']:['Night','🌙'];
+function wxKind(w){ if(!w) return null; const r=Math.max(w.rain||0,w.raining?.4:0), s=Math.max(w.snow||0,w.snowing?.4:0);
+  return s>.15?['Snow','❄️',s]:r>.6?['Storm','⛈️',r]:r>.15?['Rain','🌧️',r]:(w.fog||0)>.3?['Fog','🌫️',w.fog]:(w.hot||0)>.3?['Heatwave','🔥',w.hot]:(w.cold||0)>.3?['Cold snap','🥶',w.cold]:['Clear','',0]; }
+const wxAnim=()=>{ const k=wxLocal().k; return !FOG_STILL&&!!k&&['Rain','Storm','Snow'].includes(k[0]); };
+// ARK weather is regional: prefer what the game reports at each online player's position (wet=null -> no per-player data)
+function wxLocal(){ const {w}=isle(), g=wxKind(w), loc=effPlayers().filter(p=>p.online&&!p.dead&&(p.rain!=null||p.temp!=null));
+  if(!loc.length) return {k:g,wet:null,temps:[],n:0};
+  const wet=loc.filter(p=>p.rain), temps=loc.filter(p=>p.temp!=null).map(p=>p.temp), avg=temps.length?temps.reduce((a,b)=>a+b,0)/temps.length:null; let k;
+  if(wet.length) k=wet.every(p=>p.temp!=null&&p.temp<=0)?['Snow','❄️',.7]:(w&&w.rain>.6)?['Storm','⛈️',w.rain]:['Rain','🌧️',Math.max(.5,(w&&w.rain)||0)];
+  else if(g&&g[0]==='Fog') k=g; else if(avg!=null&&avg>=35) k=['Scorching','🔥',1]; else if(avg!=null&&avg<=0) k=['Freezing','🥶',1]; else k=['Clear','',0];
+  return {k,wet,temps,avg,n:loc.length}; }
+function isleHtml(){ const {t}=isle(), X=wxLocal(), k=X.k; if(!t&&!k) return ''; const ph=t?dayPhase(hrs(t)):null, out=[];
+  if(t) out.push(`<span class="ic">${ph[1]}</span><b>${String(t.hour).padStart(2,'0')}:${String(t.minute).padStart(2,'0')}</b> <span>${esc(t.day||'')}${t.day?' · ':''}${ph[0]}</span>`);
+  if(k) out.push(`<span class="ic">${k[1]||(ph?ph[1]:'☀️')}</span>${k[0]}${X.wet&&X.wet.length&&X.wet.length<X.n?` <span>(${X.wet.length}/${X.n} players)</span>`:''}${X.avg!=null?' · '+tC(X.avg):''}`);
+  return out.join('<i class="sep"></i>'); }
+function wxUpdate(){ const h=isleHtml();
+  for(const id of ['mclock','kgame']){ const el=document.getElementById(id); if(el&&el.dataset.src!==h){ el.innerHTML=h; el.hidden=!h; el.dataset.src=h; } } }
+const skyNight=h=>h<4.5||h>=19.5?1:h<6.5?(6.5-h)/2:h>=17.5?(h-17.5)/2:0, WX_R=60000;
+// night tint, dawn/dusk glow and rain/snow drawn over the visible part of the map
+function drawSky(c,v,span,Wd,Ht,now){ if(!LS.sky) return; const {t}=isle(), X=wxLocal(), k=X.k; if(!t&&!k) return;
+  const x0=Math.max(0,v.ox), y0=Math.max(0,v.oy), x1=Math.min(Wd,v.ox+span*v.k), y1=Math.min(Ht,v.oy+span*v.k), bw=x1-x0, bh=y1-y0; if(bw<=0||bh<=0) return;
+  c.save(); c.beginPath(); c.rect(x0,y0,bw,bh); c.clip();
+  if(t){ const h=hrs(t), n=skyNight(h), glow=Math.max(0,1-Math.abs(h-(h<12?6:18.5))/1.5);
+    if(n>0){ c.fillStyle=`rgba(6,14,44,${.45*n})`; c.fillRect(x0,y0,bw,bh); }
+    if(glow>0){ c.fillStyle=`rgba(255,130,50,${.13*glow})`; c.fillRect(x0,y0,bw,bh); } }
+  if(k&&k[0]==='Fog'){ c.fillStyle=`rgba(205,215,225,${.12+.15*Math.min(1,k[2])})`; c.fillRect(x0,y0,bw,bh); }
+  if(k&&['Rain','Storm','Snow'].includes(k[0])){ const snow=k[0]==='Snow', T=FOG_STILL?0:now/1000, N=Math.round((snow?90:120)*(.5+Math.min(1,k[2]))*Math.min(2.5,bw*bh/7e5));
+    if(X.wet){ const C=cal(), r=Math.max(50,WX_R*v.k); c.beginPath();
+      for(const p of X.wet){ const x=v.ox+(p.x-C.min)*v.k, y=v.oy+(p.y-C.ymin)*v.k; c.moveTo(x+r,y); c.arc(x,y,r,0,7); }
+      c.clip();
+      for(const p of X.wet){ const x=v.ox+(p.x-C.min)*v.k, y=v.oy+(p.y-C.ymin)*v.k, g=c.createRadialGradient(x,y,0,x,y,r);
+        g.addColorStop(0,'rgba(20,28,40,.35)'); g.addColorStop(1,'rgba(20,28,40,0)'); c.fillStyle=g; c.fillRect(x-r,y-r,2*r,2*r); } }
+    c.beginPath();
+    for(let i=0;i<N;i++){ const a=frac(Math.sin(i*12.9898)*43758.5453), b=frac(Math.sin(i*78.233)*12345.6789), sp=snow?35+30*a:650+350*b;
+      const y=y0+frac(b+T*sp/(bh+40))*(bh+40)-20, x=x0+frac(a+(snow?Math.sin(T*.8+i)*.01:-T*sp*.22/bw))*bw;
+      if(snow){ c.moveTo(x+1.6,y); c.arc(x,y,1.6,0,7); } else { c.moveTo(x,y); c.lineTo(x-4,y+15); } }
+    if(snow){ c.fillStyle='rgba(255,255,255,.85)'; c.fill(); } else { c.strokeStyle='rgba(190,215,255,.4)'; c.lineWidth=1.1; c.stroke(); }
+    if(k[0]==='Storm'&&!FOG_STILL){ const f=frac(T/7); if(f<.03){ c.fillStyle=`rgba(230,240,255,${.3*(1-f/.03)})`; c.fillRect(x0,y0,bw,bh); } } }
+  c.restore(); }
+const hdur=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
+async function pollLive(){ if(!['map','kiosk'].includes(TAB)||!D||!D.world) return;
+  try{ const r=await fetch('api/live?instance='+encodeURIComponent(document.getElementById('inst').value)); if(!r.ok) return;
+    const j=await r.json(); MS.live=j.players?j:null; fogTrail(); wxUpdate(); if(document.getElementById('map')){ layersPanel(); drawMap(); kick(); } }catch(e){} }
+
+function mapTab(m){
+  const W=D.world;
+  if(!document.querySelector('.mapgrid')){ MS.mv=null;
+    m.innerHTML=`<div class="mapgrid"><div class="mapwrap"><canvas id="map"></canvas>
+      <div class="mapctl"><button data-z="in" title="Zoom in">+</button><button data-z="out" title="Zoom out">−</button><button data-z="fit" title="Show whole map">⤢</button><button data-z="me" title="Zoom to players">◎</button></div>
+      <div id="mtip"></div><div id="mstat"></div><div id="mclock" class="mclock" hidden></div></div><aside class="card layers" id="mlay"></aside></div>`;
+    MS.sig=''; setupMap();
+  }
+  if(W){
+    const c=cal(); if(c.image && MS.src!==c.image){ MS.src=c.image; MS.img=new Image(); MS.img.onload=drawMap; MS.img.src='maps/'+encodeURIComponent(c.image); }
+  }
+  wxUpdate(); layersPanel(); drawMap(); kick(); loadFog(); if(TAB==='map') loadHeat();
+}
+function layersPanel(){
+  const W=D.world||{}, pins=W.pins||[], layers=[...new Set(pins.map(p=>p.layer))].sort();
+  const cb=(k,label,on,sw)=>`<label><input type="checkbox" data-k="${esc(k)}" ${on?'checked':''}>${sw?`<span class="sw" style="background:${sw}"></span>`:''}${label}</label>`;
+  if(TAB==='resources'){
+    const nodes=W.resources||[], counts={};
+    for(const node of nodes) for(const [type,stats] of Object.entries(node.resources||{})) counts[type]=(counts[type]||0)+(stats.hits||0);
+    const types=[...new Set([...RESOURCE_TYPES,...Object.keys(counts)])].sort();
+    const sig=JSON.stringify(['resources',types.map(t=>[t,counts[t]||0]),nodes.map(n=>[n.id,n.hits]),LS.res]);
+    if(sig===MS.sig) return; MS.sig=sig;
+    document.getElementById('mlay').innerHTML=`<h2>Harvested resources</h2>
+      <p class="muted">Each marker groups harvest locations within 25 m, including different resource types. Stone, wood and thatch are excluded.</p>
+      ${cb('fog','Fog of war – unexplored areas',LS.fog)}
+      <h3>Resource types</h3>${types.map(t=>cb('res:'+t,`${esc(t)} <span class="muted">(${counts[t]||0})</span>`,resOn(t),rcol(t))).join('')}
+      <p class="muted">${nodes.length} merged location${nodes.length===1?'':'s'} · ${Object.values(counts).reduce((a,n)=>a+n,0)} harvest samples</p>
+      ${nodes.length?'':'<p class="muted">No harvest locations recorded yet. Visit a resource node while tracking is enabled to add the first marker.</p>'}`;
+    return;
+  }
+  const sig=JSON.stringify([tribeNames(),layers.map(l=>[l,pins.filter(p=>p.layer===l).length]),effPlayers().map(p=>p.name+(p.online?1:0)+(p.temp!=null?Math.round(p.temp):'')+(p.rain?'r':'')),(W.dinos||[]).length,MS.edit,MS.heat&&MS.heat.players,LS.heat,LS.fog,LS.sky,MS.fog&&MS.fog.cells,!!(isle().t||isle().w)]);
+  if(sig===MS.sig) return; MS.sig=sig;
+  const EP=effPlayers(), solo=EP.some(p=>!p.tribe);
+  document.getElementById('mlay').innerHTML=`<h2>Map</h2>
+    <h3>Players</h3><div class="plist">${EP.slice().sort((a,b)=>b.online-a.online||a.name.localeCompare(b.name)).map(p=>`<div data-p="${esc(p.name)}" class="${p.online?'on':'off'}" title="Show on map"><span class="dot ${p.online?'on':''}"></span>${esc(p.name)}${pLvl(p.name)}<span class="muted">${p.dead?'dead':p.online?(p.zone?esc(p.zone):'online')+(p.rain?' · 🌧️':'')+(p.temp!=null?' · '+tC(p.temp):''):'offline'}</span></div>`).join('')||'<p class="muted">No players yet.</p>'}</div>
+    <h3>Show</h3>${cb('players',`Players <span class="muted">(${EP.filter(p=>p.online).length} online)</span>`,LS.players)}${cb('offline','Offline players (sleeping bodies)',LS.offline)}${cb('labels','Player names',LS.labels)}
+    ${cb('heat','Heat map – where we spend time',LS.heat)}
+    ${LS.heat?`<select data-h="heatWho"><option value="">Everyone</option>${((MS.heat&&MS.heat.players)||[]).map(n=>`<option ${n===LS.heatWho?'selected':''}>${esc(n)}</option>`).join('')}</select>
+      <select data-h="heatDays">${[[1,'Last 24 hours'],[7,'Last 7 days'],[30,'Last 30 days'],[0,'All time']].map(([d,t])=>`<option value="${d}" ${+LS.heatDays===d?'selected':''}>${t}</option>`).join('')}</select>
+      <div class="sw" style="width:100%;height:8px;margin:4px 0 0;background:linear-gradient(90deg,rgba(40,120,255,.6),#1edcdc,#3ce65a,#ffe128,#ff321e)"></div>
+      <p class="muted" style="margin:2px 0 6px;font-size:11px">little time → lots of time${MS.heat?` · ${hdur(MS.heat.total)} recorded`:''}</p>`:''}
+    ${cb('fog','Fog of war – unexplored areas',LS.fog)}${LS.fog?`<p class="muted" style="margin:0 0 6px;font-size:11px">Clears wherever anyone has been${MS.fog?` · ${MS.fog.cells} areas discovered`:''}</p>`:''}
+    ${cb('tames',`Tamed dinos <span class="muted">(${(W.dinos||[]).length})</span>`,LS.tames)}${cb('grid','GPS grid',LS.grid)}${isle().t||isle().w?cb('sky','Day/night &amp; weather on map',LS.sky):''}
+    <h3>Tribes</h3>${tribeNames().map(t=>`<label><span class="sw" style="background:${tcol(t)}"></span>${esc(t)}</label>`).join('')}
+    ${solo||!tribeNames().length?`<label><span class="sw" style="background:${SOLO}"></span>No tribe (solo)</label>`:`<label class="muted"><span class="sw" style="background:${SOLO}"></span>No tribe (solo)</label>`}
+    ${SHOW_RES?`<h3>Resources</h3>${layers.map(l=>cb('res:'+l,`${esc(l)} <span class="muted">(${pins.filter(p=>p.layer===l).length})</span>`,resOn(l),rcol(l))).join('')||'<p class="muted">No resource pins yet.</p>'}
+    ${layers.length?'<button data-a="all">All</button> <button data-a="none">None</button>':''}
+    <h3>Resource pins</h3>${MS.edit?`<select id="pinlayer">${layers.map(l=>`<option>${esc(l)}</option>`).join('')}<option value="">New layer…</option></select>
+      <input type="text" id="pnew" placeholder="New layer name (e.g. Metal)" style="display:${layers.length?'none':'block'}">
+      <input type="text" id="pnote" placeholder="Note (optional)">
+      <p class="muted">Click the map to add a pin. Click a pin to delete it.</p><button data-a="done">Done editing</button>`
+      :`<button data-a="edit">Add / remove pins</button><p class="muted">Needs the stats key from server.json.</p>`}`:''}`;
+}
+function setupMap(){
+  const cv=document.getElementById('map'), lay=document.getElementById('mlay');
+  lay.addEventListener('change',e=>{ const k=e.target.dataset.k;
+    if(k){ if(k.startsWith('res:')) LS.res[k.slice(4)]=e.target.checked; else LS[k]=e.target.checked; saveLS(); drawMap(); if(k==='heat'){ MS.sig=''; layersPanel(); loadHeat(true); } if(k==='fog'){ MS.sig=''; layersPanel(); loadFog(true); kick(); } if(k==='sky') kick(); }
+    const h=e.target.dataset.h; if(h){ LS[h]=h==='heatDays'?+e.target.value:e.target.value; saveLS(); loadHeat(true); }
+    if(e.target.id==='pinlayer') document.getElementById('pnew').style.display=e.target.value?'none':'block'; });
+  lay.addEventListener('click',e=>{ const pr=e.target.closest('[data-p]');
+    if(pr){ const p=effPlayers().find(q=>q.name===pr.dataset.p); if(p){ if(!p.online&&!LS.offline){ LS.offline=true; saveLS(); MS.sig=''; layersPanel(); } showOnMap(p.x,p.y); } return; }
+    const a=e.target.dataset.a; if(!a) return;
+    if(a==='all'||a==='none'){ (D.world.pins||[]).forEach(p=>LS.res[p.layer]=a==='all'); saveLS(); MS.sig=''; layersPanel(); drawMap(); }
+    if(a==='edit'){ if(!localStorage.getItem('arkhimedes-key')){ const k=prompt('Admin key (the "key" value in ~/.config/arkhimedes/server.json):'); if(!k) return; localStorage.setItem('arkhimedes-key',k.trim()); }
+      MS.edit=true; MS.sig=''; layersPanel(); cv.classList.add('edit'); }
+    if(a==='done'){ MS.edit=false; MS.sig=''; layersPanel(); cv.classList.remove('edit'); } });
+  document.querySelector('.mapctl').addEventListener('click',e=>{ const z=e.target.dataset.z; if(!z) return;
+    if(z==='fit'){ MS.mv=null; drawMap(); return; } if(z==='me') return zoomPlayers();
+    zoomAt(cv.clientWidth/2,cv.clientHeight/2,z==='in'?1.6:1/1.6); });
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); const r=cv.getBoundingClientRect(); zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*0.0015)); },{passive:false});
+  cv.addEventListener('dblclick',e=>{ const r=cv.getBoundingClientRect(); zoomAt(e.clientX-r.left,e.clientY-r.top,2); });
+  cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); MS.ptr.set(e.pointerId,[e.offsetX,e.offsetY]); MS.moved=0; if(MS.ptr.size===1) cv.classList.add('drag'); });
+  cv.addEventListener('pointermove',e=>{ const p=MS.ptr.get(e.pointerId);
+    if(!p){ return tip(e.offsetX,e.offsetY); }
+    if(MS.ptr.size===2){ const [a,b]=[...MS.ptr.values()], d0=Math.hypot(a[0]-b[0],a[1]-b[1]); MS.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);
+      const [c2,d2]=[...MS.ptr.values()], d1=Math.hypot(c2[0]-d2[0],c2[1]-d2[1]); if(d0>0) zoomAt((c2[0]+d2[0])/2,(c2[1]+d2[1])/2,d1/d0); MS.moved+=10; return; }
+    const dx=e.offsetX-p[0], dy=e.offsetY-p[1]; MS.moved+=Math.abs(dx)+Math.abs(dy); MS.ptr.set(e.pointerId,[e.offsetX,e.offsetY]);
+    if(MS.mv){ MS.mv.ox+=dx; MS.mv.oy+=dy; drawMap(); } });
+  const up=e=>{ const had=MS.ptr.delete(e.pointerId); if(!MS.ptr.size) cv.classList.remove('drag'); if(had && MS.moved<5 && e.type==='pointerup') click(e.offsetX,e.offsetY); };
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  cv.addEventListener('pointerleave',()=>{ document.getElementById('mtip').style.display='none'; });
+}
+function fitView(cv){ const c=cal(), span=c.max-c.min, k=Math.min(cv.clientWidth,cv.clientHeight)/span;
+  return {k,fit:k,ox:(cv.clientWidth-span*k)/2,oy:(cv.clientHeight-span*k)/2}; }
+function zoomAt(px,py,f){ const v=MS.mv; if(!v) return; const nk=Math.min(v.fit*60,Math.max(v.fit*0.7,v.k*f)); f=nk/v.k;
+  v.ox=px-(px-v.ox)*f; v.oy=py-(py-v.oy)*f; v.k=nk; drawMap(); }
+function zoomPlayers(onlineFirst,maxZ){ const cv=document.getElementById('map'); let P=effPlayers(); if(onlineFirst&&P.some(p=>p.online)) P=P.filter(p=>p.online); if(!P.length||!MS.mv) return;
+  const c=cal(), xs=P.map(p=>p.x), ys=P.map(p=>p.y), pad=60000;
+  const x0=Math.min(...xs)-pad,x1=Math.max(...xs)+pad,y0=Math.min(...ys)-pad,y1=Math.max(...ys)+pad;
+  const k=Math.min(MS.mv.fit*(maxZ||60),cv.clientWidth/(x1-x0),cv.clientHeight/(y1-y0));
+  MS.mv.k=k; MS.mv.ox=cv.clientWidth/2-((x0+x1)/2-c.min)*k; MS.mv.oy=cv.clientHeight/2-((y0+y1)/2-c.min)*k; drawMap(); }
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function kick(){ if(MS.loop) return; MS.loop=true; requestAnimationFrame(function f(){
+  const now=performance.now(), anim=Object.values(MS.anim).some(a=>now-a.t0<a.dur)||!!MS.flash, pulse=TAB!=='resources'&&D&&D.world&&LS.players&&effPlayers().some(p=>p.online), fog=(LS.fog&&MS.fog&&!FOG_STILL)||(LS.sky&&wxAnim());
+  if(fog&&!anim&&!pulse&&now-(MS.ambT||0)<33){ requestAnimationFrame(f); return; }
+  if(!isMap()||!document.getElementById('map')||!(anim||pulse||fog)){ MS.loop=false; return; }
+  MS.ambT=now; drawMap(); requestAnimationFrame(f); }); }
+// push overlapping badges apart (screen space); fixed obstacles (players) never move, a weak spring keeps badges near their real spot
+function declutter(items,fixed,r){ const gap=2*r+3, GA=2.39996;
+  items.forEach((b,i)=>{ b.x=b.ax+Math.cos(i*GA)*.5; b.y=b.ay+Math.sin(i*GA)*.5; });
+  for(let it=0;it<60;it++){ let hit=false;
+    for(const b of items){ b.x+=(b.ax-b.x)*.08; b.y+=(b.ay-b.y)*.08; }
+    for(let i=0;i<items.length;i++){ const a=items[i];
+      for(let j=i+1;j<items.length;j++){ const b=items[j], dx=b.x-a.x, dy=b.y-a.y; if(Math.abs(dx)>=gap||Math.abs(dy)>=gap) continue;
+        const d=Math.hypot(dx,dy)||.01, p=(gap-d)/2; if(p<=0) continue; hit=true; a.x-=dx/d*p; a.y-=dy/d*p; b.x+=dx/d*p; b.y+=dy/d*p; }
+      for(const f of fixed){ const dx=a.x-f.x, dy=a.y-f.y, m=r+f.r+3; if(Math.abs(dx)>=m||Math.abs(dy)>=m) continue;
+        const d=Math.hypot(dx,dy)||.01; if(d<m){ hit=true; a.x+=dx/d*(m-d); a.y+=dy/d*(m-d); } } }
+    if(!hit&&it>4) break; }
+  return items; }
+function drawMap(){
+  const cv=document.getElementById('map'); if(!cv||!D) return;
+  const dpr=devicePixelRatio||1, Wd=cv.clientWidth, Ht=cv.clientHeight; if(!Wd) return;
+  if(cv.width!==Math.round(Wd*dpr)||cv.height!==Math.round(Ht*dpr)){ cv.width=Math.round(Wd*dpr); cv.height=Math.round(Ht*dpr); }
+  if(!MS.mv) MS.mv=fitView(cv); else MS.mv.fit=fitView(cv).fit;
+  const c=cv.getContext('2d'), C=cal(), v=MS.mv, span=C.max-C.min, W=D.world, now=performance.now();
+  const S=(x,y)=>[v.ox+(x-C.min)*v.k, v.oy+(y-C.ymin)*v.k], G=(la,lo)=>S(C.lon0+lo*C.londiv,C.lat0+la*C.latdiv);
+  c.setTransform(dpr,0,0,dpr,0,0); c.fillStyle='#0a1418'; c.fillRect(0,0,Wd,Ht); MS.hits=[];
+  if(MS.img&&MS.img.complete&&MS.img.naturalWidth){ c.imageSmoothingQuality='high'; c.drawImage(MS.img,v.ox,v.oy,span*v.k,span*v.k); }
+  else { c.strokeStyle='#1d3a33'; c.strokeRect(v.ox,v.oy,span*v.k,span*v.k); }
+  if(W) drawFog(c,v,C,span,Wd,Ht,now);
+  if(W) drawSky(c,v,span,Wd,Ht,now);
+  if(LS.grid){ const ppu=Math.min(C.latdiv,C.londiv)*v.k, st=ppu>90?1:ppu>40?2:ppu>14?5:10; c.lineWidth=1; c.font='11px monospace'; c.fillStyle='rgba(255,255,255,.85)';
+    for(let g=0;g<=100;g+=st){ const [gx]=G(0,g), [,gy]=G(g,0); c.strokeStyle=g%10?'rgba(0,0,0,.12)':'rgba(0,0,0,.28)';
+      c.beginPath(); c.moveTo(gx,v.oy); c.lineTo(gx,v.oy+span*v.k); c.moveTo(v.ox,gy); c.lineTo(v.ox+span*v.k,gy); c.stroke();
+      if(g%(st*(ppu>14?1:2))===0){ c.textAlign='center'; c.fillText(g,gx,Math.max(v.oy,0)+12); c.textAlign='left'; c.fillText(g,Math.max(v.ox,0)+4,gy-3); } } }
+  if(!W){ c.fillStyle='#dfeee9'; c.font='15px system-ui'; c.textAlign='center'; c.fillText(TAB==='resources'?'Resource map appears after the first world position update.':'No positions yet – they arrive with the next world save.',Wd/2,Ht/2);
+    document.getElementById('mstat').textContent=''; return; }
+  const mark=(x,y,r,html)=>MS.hits.push({x,y,r,html});
+  if(TAB==='resources'){
+    const nodes=W.resources||[]; let shown=0, samples=0;
+    for(const node of nodes){
+      const entries=Object.entries(node.resources||{}).filter(([type])=>resOn(type));
+      if(!entries.length) continue;
+      const [x,y]=S(node.x,node.y);
+      if(x<-20||y<-20||x>Wd+20||y>Ht+20) continue;
+      shown++; samples+=entries.reduce((sum,[,stats])=>sum+(stats.hits||0),0);
+      const size=7+Math.min(3,Math.log2(node.hits||1));
+      c.fillStyle=entries.length===1?rcol(entries[0][0]):'#f4f4e8'; c.strokeStyle='#071012'; c.lineWidth=2;
+      c.beginPath(); c.moveTo(x,y-size); c.lineTo(x+size,y); c.lineTo(x,y+size); c.lineTo(x-size,y); c.closePath(); c.fill(); c.stroke();
+      if(entries.length>1){ c.fillStyle='#071012'; c.font='700 9px system-ui'; c.textAlign='center'; c.fillText(String(entries.length),x,y+3); }
+      const types=entries.map(([type,stats])=>`${esc(type)} · ${stats.hits||0} harvests`).join('<br>');
+      mark(x,y,Math.max(10,size),`<b>${entries.length===1?esc(entries[0][0]):'Resource site'}</b><br>${types}<br>GPS ${fmtG(...gps(node.x,node.y))}<br>${node.hits} total harvest samples · last ${ago(node.last_seen)}`);
+    }
+    if(!nodes.length){ c.fillStyle='#dfeee9'; c.font='15px system-ui'; c.textAlign='center'; c.fillText('No harvest locations recorded yet.',Wd/2,Ht/2); }
+    document.getElementById('mstat').innerHTML=`${shown} visible locations · ${samples} harvest samples · 25 m merge radius · scroll/pinch to zoom, drag to move`;
+    return;
+  }
+  // resource pins
+  if(LS.heat&&MS.heat){ c.save(); c.globalAlpha=.8; c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high'; c.drawImage(MS.heat.cv,v.ox,v.oy,span*v.k,span*v.k); c.restore(); }
+  for(const p of W.pins||[]){ if(!SHOW_RES||!resOn(p.layer)) continue; const [x,y]=G(p.lat,p.lon), s=6;
+    c.fillStyle=rcol(p.layer); c.strokeStyle='#000'; c.lineWidth=1.5; c.beginPath(); c.moveTo(x,y-s); c.lineTo(x+s,y); c.lineTo(x,y+s); c.lineTo(x-s,y); c.closePath(); c.fill(); c.stroke();
+    mark(x,y,8,`<b>${esc(p.layer)}</b><br>GPS ${fmtG(p.lat,p.lon)}${p.note?'<br><span class="muted">'+esc(p.note)+'</span>':''}`+(MS.edit?'<br><span style="color:#ff5c5c">click to delete</span>':'')); MS.hits[MS.hits.length-1].pin=p; }
+  const trails=new Map((W.death_trails||[]).map(t=>[t.id,t]));
+  for(const trail of W.death_trails||[]){ if(trail.points.length<2) continue;
+    c.save();c.beginPath();trail.points.forEach((p,i)=>{const [x,y]=S(p.x,p.y);i?c.lineTo(x,y):c.moveTo(x,y);});
+    c.strokeStyle='rgba(255,100,112,.8)';c.lineWidth=2;c.setLineDash([6,5]);c.stroke();c.restore(); }
+  for(const e of W.kills||[]){ if(typeof e.x!=='number'||typeof e.y!=='number') continue; const [x,y]=S(e.x,e.y);
+    if(x<-20||y<-20||x>Wd+20||y>Ht+20) continue;
+    c.save(); c.shadowColor='#ff6470'; c.shadowBlur=10; c.fillStyle='#ff6470'; c.beginPath(); c.arc(x,y-1,7,Math.PI,0); c.lineTo(x+7,y+6); c.lineTo(x-7,y+6); c.closePath(); c.fill(); c.shadowBlur=0;
+    c.fillStyle='#220b0d'; c.beginPath(); c.arc(x-2.5,y-1,1.3,0,7); c.arc(x+2.5,y-1,1.3,0,7); c.fill(); c.fillRect(x-3,y+3,6,1.5); c.restore();
+    const v=e.victim||{}, trail=trails.get(e.id); mark(x,y,10,`<b>Death: ${esc(v.name||v.species||'creature')}</b><br>${esc(e.killer_label||'Unknown cause')} · ${tm(e.t)}<br>GPS ${fmtG(...gps(e.x,e.y))}${trail?`<br><span class="muted">Approx. replay from ${trail.points.length-1} saved position${trail.points.length===2?'':'s'}; not a precise path.</span>`:''}`); }
+  // tames
+  const riddenNow=new Set(effPlayers().filter(p=>p.live&&p.riding).map(p=>p.tribe+'|'+(p.riding_name||p.riding)));
+  const br=Math.max(9,Math.min(16,v.k/v.fit*1.6));
+  // players: glide between updates (linear over the live interval, eased between world saves; jumps >50k units snap)
+  const pos=a=>{ const k=Math.min(1,(now-a.t0)/a.dur), e=a.lin?k:ease(k); return [a.from[0]+(a.to[0]-a.from[0])*e, a.from[1]+(a.to[1]-a.from[1])*e]; };
+  const PL=!LS.players?[]:effPlayers().filter(p=>p.online||LS.offline).map(p=>{ let a=MS.anim[p.name];
+    if(!a) a=MS.anim[p.name]={from:[p.x,p.y],to:[p.x,p.y],t0:0,dur:1};
+    if(a.to[0]!==p.x||a.to[1]!==p.y){ const cur=pos(a), jump=Math.hypot(p.x-cur[0],p.y-cur[1])>50000;
+      Object.assign(a,{from:jump?[p.x,p.y]:cur,to:[p.x,p.y],t0:now,lin:!!p.live,dur:p.live?((MS.live&&MS.live.interval)||2)*1000+300:1500}); }
+    const [px,py]=pos(a), [x,y]=S(px,py); return {p,px,py,x,y,ax:x,ay:y}; }).sort((a,b)=>a.p.online-b.p.online);
+  // players that stand on top of each other get nudged apart too, then everything else avoids them and their name tags
+  c.font='600 12px system-ui'; const lbl=q=>LS.labels?c.measureText(q.p.online?q.p.name:q.p.name+' · offline').width+10:0;
+  // stack players whose marker+name boxes collide (top to bottom), so names never cover another player
+  const placed=[]; for(const q of PL.slice().sort((a,b)=>a.ay-b.ay)){ const w=lbl(q)+24;
+    for(let n=0;n<20;n++){ const o=placed.find(b=>q.x-11<b.x-11+b.w&&b.x-11<q.x-11+w&&Math.abs(q.y-b.y)<21); if(!o) break; q.y=o.y+21; }
+    q.w=w; placed.push(q); }
+  const obst=[]; for(const q of PL){ obst.push({x:q.x,y:q.y,r:q.p.riding?20:11}); for(let o=16,w=lbl(q);o<w+12;o+=12) obst.push({x:q.x+o,y:q.y,r:7}); }
+  if(LS.tames){ const m=40, B=[];
+    for(const d of W.dinos||[]){ if(riddenNow.has(d.tribe+'|'+d.name)) continue; const [x,y]=S(d.x,d.y);
+      if(x>-m&&y>-m&&x<Wd+m&&y<Ht+m) B.push({d,ax:x,ay:y}); }
+    declutter(B,obst,br);
+    // no connector lines: crowded badges simply sit side by side in a tight cluster (tooltip has the exact GPS)
+    for(const b of B){ const d=b.d, r=dinoBadge(c,b.x,b.y,br,d.species,tcol(d.tribe));
+      mark(b.x,b.y,r,`${sIcon(d.species)}<b>${esc(d.name)}</b>${d.name!==d.species?' – '+esc(d.species):''}<br>${esc(d.tribe)}<br>GPS ${fmtG(...gps(d.x,d.y))}`); } }
+  if(MS.flash){ const k=(now-MS.flash.t)/2500; if(k>1) MS.flash=null; else { const [x,y]=S(MS.flash.x,MS.flash.y);
+    c.strokeStyle='#ffc850'; c.lineWidth=3; c.globalAlpha=1-k; c.beginPath(); c.arc(x,y,10+40*((k*3)%1),0,7); c.stroke(); c.globalAlpha=1; } }
+  for(const {p,px,py,x,y} of PL){ const on=p.online, col=on?tcol(p.tribe):'#8b9597';
+    if(on){ const ph=(now/1200)%1; c.strokeStyle=col; c.globalAlpha=1-ph; c.lineWidth=2; c.beginPath(); c.arc(x,y,8+ph*14,0,7); c.stroke(); c.globalAlpha=1; }
+    else c.globalAlpha=.8;
+    if(p.riding) dinoBadge(c,x-11,y+11,11,p.riding,col);
+    c.fillStyle=col; c.strokeStyle=on?'#fff':'#2a3335'; c.lineWidth=2.5; if(!on) c.setLineDash([3,2]);
+    c.beginPath(); c.arc(x,y,9,0,7); c.fill(); c.stroke(); c.setLineDash([]);
+    // little person silhouette so players stand out from dinos
+    c.fillStyle=on?'#071012':'#3a4446'; c.beginPath(); c.arc(x,y-2.6,2.6,0,7); c.fill(); c.beginPath(); c.ellipse(x,y+4,4.6,3.4,0,Math.PI,0); c.fill();
+    // status dot: green = online, grey moon = offline (sleeping body)
+    c.lineWidth=1.5; c.strokeStyle='#071012';
+    if(on){ c.fillStyle='#25e66a'; c.beginPath(); c.arc(x+7,y-7,3.6,0,7); c.fill(); c.stroke(); }
+    else { c.fillStyle='#c9d2d4'; c.beginPath(); c.arc(x+7,y-7,3.8,0,7); c.fill(); c.stroke(); c.fillStyle='#3a4446'; c.beginPath(); c.arc(x+8.6,y-8.2,3,0,7); c.fill(); }
+    c.globalAlpha=1;
+    if(LS.labels){ const t=on?p.name:p.name+' · offline'; c.font=on?'600 12px system-ui':'italic 11px system-ui'; c.textAlign='left';
+      const w=c.measureText(t).width; c.fillStyle=on?'rgba(7,16,18,.82)':'rgba(7,16,18,.6)'; c.beginPath(); c.roundRect(x+12,y-8,w+10,16,8); c.fill();
+      c.fillStyle=on?'#fff':'#b9c3c5'; c.fillText(t,x+17,y+4); }
+    mark(x,y,10,`<b>${esc(p.name)}</b>${p.platform&&p.platform!==p.name?' <span class="muted">('+esc(p.platform)+')</span>':''}<br>${p.tribe?esc(p.tribe):'No tribe'} · ${p.dead?'<span class="lost">dead</span>':p.online?'<span class="tame">online</span>':'offline (sleeping body)'}${p.riding?'<br>'+sIcon(p.riding)+'riding '+esc(p.riding_name&&p.riding_name!==p.riding?p.riding_name+' ('+p.riding+')':p.riding):''}<br>GPS ${fmtG(...gps(px,py))}`); }
+  document.getElementById('mstat').innerHTML=(MS.live?`<span class="tame">● Live</span> positions (every ${MS.live.interval||2} s) · offline players from world save at ${tm(W.t)}`:`Positions from world save at ${tm(W.t)} (${ago(W.t)}) · refreshed at every autosave`)+` · scroll/pinch to zoom, drag to move`+(MS.clickG?` · <span style="color:#25e6a4">clicked GPS ${fmtG(...MS.clickG)}</span>`:'');
+}
+function hitAt(x,y){ for(let i=MS.hits.length-1;i>=0;i--){ const h=MS.hits[i]; if(Math.hypot(h.x-x,h.y-y)<=h.r) return h; } return null; }
+function heatTip(x,y){ const v=MS.mv, C=cal(), H=MS.heat; if(TAB==='resources'||!LS.heat||!H||!v) return null;
+  const wx=(x-v.ox)/v.k+C.min, wy=(y-v.oy)/v.k+C.ymin, s=H.lut[Math.floor(wx/H.cell)+','+Math.floor(wy/H.cell)];
+  return s?`<b>${hdur(s)}</b> spent here <span class="muted">(${LS.heatWho?esc(LS.heatWho):'everyone'})</span><br>GPS ${fmtG(...gps(wx,wy))}`:null; }
+function tip(x,y){ const t=document.getElementById('mtip'), h=hitAt(x,y), ht=h?null:heatTip(x,y); if(!h&&!ht){ t.style.display='none'; return; }
+  t.innerHTML=h?h.html:ht; t.style.display='block'; const cv=document.getElementById('map');
+  t.style.left=Math.min(x+14,cv.clientWidth-t.offsetWidth-6)+'px'; t.style.top=Math.max(6,y-t.offsetHeight-8)+'px'; }
+async function pinReq(body){
+  const r=await fetch('api/pins',{method:'POST',headers:{'Content-Type':'application/json','X-Stats-Key':localStorage.getItem('arkhimedes-key')||''},body:JSON.stringify(body)});
+  if(r.status===403){ localStorage.removeItem('arkhimedes-key'); alert('Wrong admin key - click "Add / remove pins" again.'); MS.edit=false; MS.sig=''; layersPanel(); return; }
+  if(!r.ok){ alert('Could not save pin: '+(await r.text())); return; }
+  MS.sig=''; await load(); }
+function click(x,y){
+  const v=MS.mv, C=cal(); if(!v) return; const g=gps((x-v.ox)/v.k+C.min,(y-v.oy)/v.k+C.ymin); MS.clickG=g;
+  if(MS.edit){ const h=hitAt(x,y);
+    if(h&&h.pin){ if(confirm(`Delete ${h.pin.layer} pin at ${fmtG(h.pin.lat,h.pin.lon)}?`)) pinReq({op:'del',id:h.pin.id}); return; }
+    const sel=document.getElementById('pinlayer'), layer=(sel&&sel.value)||document.getElementById('pnew').value.trim();
+    if(!layer){ alert('Pick a layer or type a new layer name first.'); return; }
+    LS.res[layer]=true; saveLS(); pinReq({op:'add',map:D.world.map,layer,lat:g[0],lon:g[1],note:document.getElementById('pnote').value.trim()}); return; }
+  drawMap(); }
+
+// ---------- kiosk / newsroom view (#kiosk) ----------
+let LOADED=0;
+const isMap=()=>TAB==='map'||TAB==='resources'||TAB==='kiosk';
+const KS={seen:null,q:[],busy:false,fact:0,tick:'',zoomT:0};
+const kKey=e=>e.id||[e.t,e.type,e.player,e.name,e.dino,e.item,e.text].join('|');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function kioskTab(m){
+  if(!document.getElementById('kiosk')){ MS.mv=null; MS.sig=''; KS.tick='';
+    m.innerHTML=`<div id="kiosk">
+      <div class="k-top"><h1><span class="logo">${document.querySelector('header .logo').innerHTML}</span><span class="wm"><b>ARK</b>HIMEDES</span></h1><span class="k-onair" onclick="kDemo()" title="Replay the latest news">LIVE</span><span class="k-srv" id="ksrv"></span><span class="k-island" id="kgame"></span>
+        <div class="k-date" id="kdate"></div><div class="k-clock" id="kclock"></div></div>
+      <div class="mapwrap k-map"><canvas id="map"></canvas><div class="mapctl"><button data-z="fit"></button></div><div id="mtip"></div><div id="mstat"></div><aside id="mlay" hidden></aside></div>
+      <aside class="k-side" id="kside"></aside>
+      <div class="k-ticker"><span class="k-lbl">LATEST</span><div class="k-roll"><div id="kroll"></div></div></div>
+      <div id="knews"></div><div id="kwipe"><i></i><i></i><i></i></div></div>`;
+    setupMap(); kClock();
+    document.querySelector('.k-top').addEventListener('dblclick',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}));
+  }
+  const c=cal(); if(D.world&&c.image&&MS.src!==c.image){ MS.src=c.image; MS.img=new Image(); MS.img.onload=drawMap; MS.img.src='maps/'+encodeURIComponent(c.image); }
+  document.getElementById('ksrv').textContent=srvName();
+  wxUpdate();
+  layersPanel(); drawMap(); kick(); loadFog(); kSide(); kTicker();
+  if(KC().autozoom&&Date.now()-KS.zoomT>60000&&MS.mv){ KS.zoomT=Date.now(); zoomPlayers(true,8); }
+}
+function kClock(){ const c=document.getElementById('kclock'); if(!c) return; const d=new Date();
+  c.textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+  document.getElementById('kdate').innerHTML=d.toLocaleDateString([],{weekday:'long'})+'<br>'+d.toLocaleDateString([],{day:'numeric',month:'long'});
+  setTimeout(kClock,1000*(60-d.getSeconds())); }
+function kSide(){ const O=D.overview, el=document.getElementById('kside'); if(!el) return;
+  const on=effPlayers().filter(p=>p.online), names=new Set(on.map(p=>p.name)); for(const n of O.online) if(!names.has(n)) on.push({name:n,online:true});
+  const today=D.daily||{}, health=D.health||{}, hc={healthy:'var(--acc)',warning:'var(--gold)',critical:'var(--red)',stale:'var(--red)',unknown:'var(--dim)'}[health.status]||'var(--dim)';
+  const fps=O.fps, fc=fps==null?'var(--dim)':fps>=25?'var(--acc)':fps>=15?'var(--gold)':'var(--red)';
+  el.innerHTML=`<div class="card"><h2>On the island · ${on.length}</h2>${on.map(p=>`<div class="k-pl"><span class="k-av" style="background:${tcol(p.tribe)}">${esc((p.name||'?')[0].toUpperCase())}${p.riding?`<img src="${sImg(p.riding)}" alt="" onerror="this.remove()">`:''}</span>
+      <div><b>${esc(p.name)}${pLvl(p.name)}</b><small>${p.zone&&!p.dead?'📍 '+esc(p.zone)+' · ':''}${p.dead?'<span class="lost">dead</span>':p.riding?'riding '+esc(p.riding_name&&p.riding_name!==p.riding?p.riding_name+' ('+p.riding+')':p.riding):'on foot'}${p.x!=null?' · '+fmtG(...gps(p.x,p.y)):''}</small></div></div>`).join('')||'<p class="muted">Nobody online – the dinos rule the island.</p>'}</div>
+    <div class="card"><h2>Server</h2><div class="k-health"><div class="k-ring" style="--p:${Math.min(100,(fps||0)/30*100)};--c:${fc}"><span>${fps!=null?fps.toFixed(0):'–'}<small>FPS</small></span></div>
+      <div class="k-hl"><div><span class="muted">Health</span><b style="color:${hc}">${esc(health.status||'unknown')}</b></div><div><span class="muted">Heartbeat</span><b>${health.age!=null?ago(D.now-health.age):'–'}</b></div><div><span class="muted">Frame time</span><b>${O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–'}</b></div><div><span class="muted">Lag spikes 24h</span><b>${O.spikes??'–'}</b></div><div><span class="muted">Avg save</span><b>${O.save_avg!=null?O.save_avg+' s':'–'}</b></div><div><span class="muted">Dinos on map</span><b>${O.dinos_now!=null?(O.dinos_now/1000).toFixed(1)+'k':'–'}</b></div></div></div></div>
+    <div class="card"><h2>Today</h2><div class="k-today"><div><b class="tame">${today.tames||0}</b><small>Tames</small></div><div><b class="death">${today.deaths||0}</b><small>Deaths</small></div><div><b class="lost">${today.tame_losses||0}</b><small>Tames lost</small></div><div><b class="craft">${today.crafts||0}</b><small>Crafted</small></div></div></div>
+    ${KC().facts?'<div class="card k-fact"><h2>Did you know?</h2><div class="f" id="kfact"></div></div>':''}`;
+  kFact(true); }
+function kFacts(){ const F=[], top=(l)=>l&&l.length?l[0]:null;
+  const k=top(D.death_by.filter(x=>x[0]!=='unknown')); if(k) F.push([k[0],`The <b>${esc(k[0])}</b> is the island's deadliest hunter – <b>${k[1]}</b> survivors killed.`]);
+  const ts=top(D.tamed_species); if(ts) F.push([ts[0],`<b>${esc(ts[0])}</b> is the most tamed species, with <b>${ts[1]}</b> tames.`]);
+  const ls=top(D.lost_species); if(ls) F.push([ls[0],`Rest in peace: <b>${ls[1]}</b> tamed <b>${esc(ls[0])}</b>s have been lost so far.`]);
+  const best=Object.entries(D.species||{}).sort((a,b)=>b[1].max_level-a[1].max_level)[0]; if(best&&best[1].max_level) F.push([best[0],`Best tame ever: a <b>Lvl ${best[1].max_level} ${esc(best[0])}</b>.`]);
+  const pl=[...D.players].sort((a,b)=>b.playtime-a.playtime)[0]; if(pl) F.push(['',`<b>${esc(pl.name)}</b> has spent <b>${dur(pl.playtime)}</b> on the island – more than anyone.`]);
+  const dd=[...D.players].sort((a,b)=>b.deaths-a.deaths)[0]; if(dd&&dd.deaths) F.push(['',`<b>${esc(dd.name)}</b> has died <b>${dd.deaths}</b> times. Respawn is a lifestyle.`]);
+  const O=D.overview; if(O.structures_now) F.push(['',`There are <b>${O.structures_now.toLocaleString()}</b> structures standing on the island.`]);
+  return F; }
+function kFact(keep){ const el=document.getElementById('kfact'); if(!el) return; const F=kFacts(); if(!F.length) return;
+  if(!keep) KS.fact=(KS.fact+1)%F.length; const [sp,txt]=F[KS.fact%F.length];
+  el.innerHTML=`${sp?`<img src="${sImg(sp)}" alt="" onerror="this.remove()">`:''}<p>${txt}</p>`; if(!keep){ el.style.animation='none'; el.offsetWidth; el.style.animation=''; } }
+setInterval(()=>TAB==='kiosk'&&kFact(false),12000);
+const kTime=t=>{ const d=new Date(t*1000), hm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}); return d.toDateString()===new Date().toDateString()?hm:d.toLocaleDateString([],{weekday:'short'})+' '+hm; };
+function kTicker(){ const el=document.getElementById('kroll'); if(!el) return; const tk=KC().ticker, L=D.feed.filter(e=>tk[kType(e)]!==false).slice(0,25), sig=L.map(kKey).join(); if(sig===KS.tick) return; KS.tick=sig;
+  const col={tame:'var(--acc)',tame_lost:'var(--red)',death:'var(--red)',kill:'var(--red)',join:'var(--blue)',craft:'var(--violet)',tribe_log:'var(--gold)',build:'var(--violet)',destroyed:'var(--red)',birth:'var(--acc)',gestation:'var(--gold)'};
+  const one=L.map(e=>`<span class="e" style="--fc:${col[e.type]||'var(--dim)'}"><time>${kTime(e.t)}</time>${feedLine(e).replace(/^<div[^>]*><time>.*?<\/time>/,'').replace(/<\/div>$/,'')}</span>`).join('')||'<span class="e">Waiting for news from the island…</span>';
+  el.innerHTML=one+one; el.style.setProperty('--dur',Math.max(30,L.length*6)+'s'); }
+// ---------- breaking news ----------
+function kStory(e){ const who=e.player||e.name||'A survivor', sp=e.species;
+  switch(e.type){
+    case 'tame': return {tag:'Breaking News',kc:'#e3203a',img:sImg(sp,'dossier'),h:`${who} tames a Lvl ${e.level} ${sp}!`,p:pick([`Welcome to the tribe, “${e.dino}”.`,`Sources say “${e.dino}” already has a favourite snack.`,`“${e.dino}” joins ${e.tribe||'the family'} – the island trembles.`])};
+    case 'tame_lost': return {tag:'Tragedy',kc:'#7a0f1e',img:sImg(sp,'dossier'),h:`${e.dino} the ${sp} has fallen`,p:`Lvl ${e.level} · ${e.killer?'taken by '+e.killer:(e.cause&&e.cause!=='killed'?e.cause:'cause unknown')}. ${e.tribe||'The tribe'} is in mourning.`};
+    case 'death': return {tag:'Breaking News',kc:'#e3203a',img:e.killer?sImg(e.killer,'dossier'):'',icon:IC.skull,h:`${who} has died!`,p:e.killer?pick([`Eyewitnesses blame a ${e.killer}.`,`A ${e.killer} has been taken in for questioning.`,`The ${e.killer} declined to comment.`]):pick(['Investigators are baffled.','Nobody saw what happened.'])};
+    case 'kill': { const v=e.victim||{}, k=e.killer||{}, kn=e.killer_label||'Unknown';
+      if(v.kind==='player') return {tag:'Breaking News',kc:'#e3203a',img:k.species?sImg(k.species,'dossier'):'',icon:IC.skull,h:`${v.name||'A survivor'} has been killed by ${kn}!`,p:k.kind==='player'?`${kn} is now wanted for questioning.`:`The island's wildlife has struck again.`};
+      if(v.kind==='tame') return {tag:'Tragedy',kc:'#7a0f1e',img:sImg(v.species,'dossier'),h:`${v.name||v.species} the ${v.species||'tame'} has fallen`,p:`Lvl ${v.level??'–'} · taken by ${kn}. ${v.tribe||'The tribe'} is in mourning.`};
+      return {tag:'Hunter',kc:'#c98a00',img:sImg(v.species,'dossier'),h:`${kn} takes down a Lvl ${v.level??'–'} ${v.species||'creature'}!`,p:pick(['The island food chain has a new headline.','Witnesses report an impressive hunt.','Dinner is served.'])}; }
+    case 'join': return {tag:'Arrival',kc:'#2f6bff',icon:IC.users,h:`${who} has washed ashore`,p:pick(['The island welcomes back a survivor.','Local dinos have been notified.','Lock up your berries.'])};
+    case 'craft': return {tag:'Workshop',kc:'#7b4dff',img:'img/item?name='+encodeURIComponent(e.item||''),iconImg:1,icon:IC.hammer,h:e.items>1?`${who} crafted ${e.items} items`:`${who} crafted ${e.qty>1?e.qty+'× ':''}${e.item}`,p:e.items>1?e.list:pick(['Fresh from the workbench.','Quality craftsmanship, they say.'])};
+    case 'tribe_log': return {tag:'Tribe News',kc:'#c98a00',icon:IC.flag,h:(e.text||'').replace(/[!.]$/,'').slice(0,80),p:e.tribe||''};
+    case 'build': return {tag:'Construction',kc:'#7b4dff',icon:IC.home2,h:`${who} built ${e.qty>1?e.qty+' ':''}${e.structure||'a structure'}`,p:e.tribe||'A new addition to the island.'};
+    case 'destroyed': return {tag:'Breaking News',kc:'#7a0f1e',icon:IC.home2,h:`${e.qty>1?e.qty+' ':''}${e.structure||'A structure'} destroyed`,p:e.tribe||'The island has changed.'};
+    case 'birth': return {tag:'New Arrival',kc:'#2e9b69',img:sImg(sp,'dossier'),h:`A ${sp||'baby dino'} has been born!`,p:`${e.dino||sp||'A new creature'} joins ${e.tribe||'the island'}.`};
+    case 'gestation': return {tag:'Breeding News',kc:'#c98a00',img:sImg(sp,'dossier'),h:`${e.dino||sp||'A dino'} is expecting`,p:`${e.tribe||'A tribe'} has a new breeding project.`};
+  } return null; }
+function kQueue(evs){ // evs oldest first; group crafts per player
+  const out=[], cr={}, nw=KC().news; for(const e of evs){ if(e.type==='leave'||nw[kType(e)]===false) continue;
+    if(e.type==='craft'){ const g=cr[e.player]; if(g){ g.items++; g.list+=', '+e.item; continue; } out.push(cr[e.player]={...e,items:1,list:e.item}); continue; } out.push(e); }
+  for(const e of out.slice(-6)){ const s=kStory(e); if(s) KS.q.push(s); } kNext(); }
+function kCheckNews(){ if(!D) return; const keys=D.feed.map(kKey);
+  if(!KS.seen){ KS.seen=new Set(keys); if(TAB==='kiosk'&&/[?&]demo/.test(location.search)) setTimeout(kDemo,1500); return; }
+  const fresh=D.feed.filter(e=>!KS.seen.has(kKey(e))).reverse(); keys.forEach(k=>KS.seen.add(k)); if(TAB==='kiosk'&&fresh.length) kQueue(fresh); }
+function kDemo(){ if(!D) return; const nw=KC().news; kQueue(D.feed.filter(e=>e.type!=='leave'&&nw[kType(e)]!==false).slice(0,3).reverse()); }
+function kNext(){ const box=document.getElementById('knews'), wipe=document.getElementById('kwipe');
+  if(KS.busy||!KS.q.length||!box) return; KS.busy=true; const s=KS.q.shift(), show=(KC().story_secs||9)*1000;
+  wipe.classList.remove('go'); wipe.offsetWidth; wipe.classList.add('go');
+  const media=s.img?`<div class="kn-img ${s.iconImg?'icon':''}"><img src="${s.img}" alt="" onerror="this.parentNode.innerHTML=this.parentNode.dataset.fb" ></div>`:`<div class="kn-img">${svg(s.icon||IC.star)}</div>`;
+  box.innerHTML=`<div class="kn" style="--kc:${s.kc};--show:${show/1000}s"><div class="kn-tag">${esc(s.tag.toUpperCase())}</div><div class="kn-body">${media}<div><h1>${esc(s.h)}</h1><p>${esc(s.p)}</p></div></div><div class="kn-bar"></div></div>`;
+  const im=box.querySelector('.kn-img'); if(im) im.dataset.fb=svg(s.icon||IC.star);
+  const kn=box.firstChild; requestAnimationFrame(()=>kn.classList.add('in'));
+  setTimeout(()=>{ kn.classList.remove('in'); kn.classList.add('out'); setTimeout(()=>{ box.innerHTML=''; KS.busy=false; kNext(); },900); },show+1200); }
+// ---------- kiosk setup (#kiosksetup) ----------
+const KTYPES=[['tame','Tames','A survivor tames a dino'],['tame_lost','Tames lost','A tamed dino dies or starves'],['death','Player deaths','A survivor dies'],
+  ['kill_player','Player killed','A survivor is killed (plugin kill feed)'],['kill_tame','Tame killed','A tame is killed (plugin kill feed)'],['hunt','Hunts','A survivor or tame kills a wild dino – can be very chatty'],
+  ['birth','Births','A baby dino is born'],['gestation','Gestation','A dino becomes pregnant'],['join','Joins','A survivor connects'],['leave','Leaves','A survivor disconnects (ticker only)'],
+  ['craft','Crafting','Items crafted'],['build','Building','Structures built'],['destroyed','Destroyed','Structures destroyed'],['tribe_log','Tribe log','Other tribe log lines (demolish, rank changes, …)']];
+const KDEF={news:Object.fromEntries(KTYPES.map(([k])=>[k,k!=='leave'])),ticker:Object.fromEntries(KTYPES.map(([k])=>[k,true])),facts:true,autozoom:true,story_secs:9};
+const KC=()=>{ const k=(D&&D.kiosk)||{}; return {...KDEF,...k,news:{...KDEF.news,...k.news},ticker:{...KDEF.ticker,...k.ticker}}; };
+const kType=e=>e.type!=='kill'?e.type:(e.victim?.kind==='player'?'kill_player':e.victim?.kind==='tame'?'kill_tame':'hunt');
+let KDRAFT=null;
+function kioskSetupTab(m,force){ if(!force&&document.getElementById('ks')) return; if(!KDRAFT) KDRAFT=JSON.parse(JSON.stringify(KC())); const K=KDRAFT, cnt={};
+  for(const e of D.feed) cnt[kType(e)]=(cnt[kType(e)]||0)+1;
+  const ck=(g,k,dis)=>`<input type="checkbox" data-g="${g}" data-k="${k}" ${K[g][k]&&!dis?'checked':''} ${dis?'disabled':''}>`;
+  m.innerHTML=`<div id="ks"><div class="card"><h2>Kiosk news</h2><p class="muted">Choose which events become full-screen <b>breaking news</b> stories and which scroll past in the <b>ticker</b> at the bottom of the kiosk. Saved on the server, so every kiosk screen follows these settings.</p>
+    <div class="ks-grid"><div class="hd">Event</div><div class="hd c">Breaking news</div><div class="hd c">Ticker</div>
+    ${KTYPES.map(([k,l,d])=>`<div><b>${l}</b>${cnt[k]?` <span class="muted">· ${cnt[k]} recent</span>`:''}<small>${d}</small></div><div class="c">${ck('news',k,k==='leave')}</div><div class="c">${ck('ticker',k)}</div>`).join('')}</div>
+    <div class="ks-bar"><button data-ks="all">All on</button><button data-ks="none">All off</button><button data-ks="quiet">Only big news</button></div></div>
+  <div class="card ks-opt"><h2>Kiosk screen</h2>
+    <label><input type="checkbox" data-o="facts" ${K.facts?'checked':''}>Show “Did you know?” facts</label>
+    <label><input type="checkbox" data-o="autozoom" ${K.autozoom?'checked':''}>Zoom the map to online players every minute</label>
+    <label>Show each breaking news story for <input type="number" min="3" max="60" data-o="story_secs" value="${K.story_secs}"> seconds</label></div>
+  <div class="ks-bar"><button class="pri" data-ks="save">Save settings</button><button data-ks="reset">Undo changes</button><button data-ks="preview">Open kiosk with a news preview</button><span class="muted" id="ksmsg"></span></div></div>`;
+  const w=document.getElementById('ks');
+  w.onchange=e=>{ const t=e.target; if(t.dataset.g) K[t.dataset.g][t.dataset.k]=t.checked;
+    if(t.dataset.o) K[t.dataset.o]=t.type==='checkbox'?t.checked:Math.max(3,Math.min(60,parseInt(t.value)||9)); kSetMsg('Unsaved changes'); };
+  w.onclick=async e=>{ const a=e.target.dataset.ks; if(!a) return;
+    if(a==='all'||a==='none'){ for(const [k] of KTYPES){ K.news[k]=a==='all'&&k!=='leave'; K.ticker[k]=a==='all'; } return kRerender(m,'Unsaved changes'); }
+    if(a==='quiet'){ const big=['tame','tame_lost','death','kill_player','kill_tame','birth']; for(const [k] of KTYPES){ K.news[k]=big.includes(k); K.ticker[k]=big.includes(k)||k==='join'; } return kRerender(m,'Unsaved changes'); }
+    if(a==='reset'){ KDRAFT=null; return kRerender(m,''); }
+    if(a==='preview'){ location.href='?demo#kiosk'; return; }
+    if(a==='save') kSave(m); }; }
+function kSetMsg(t){ const el=document.getElementById('ksmsg'); if(el) el.textContent=t; }
+function kRerender(m,msg){ kioskSetupTab(m,true); kSetMsg(msg); }
+async function kSave(m){
+  if(!localStorage.getItem('arkhimedes-key')){ const k=prompt('Admin key (the "key" value in ~/.config/arkhimedes/server.json):'); if(!k) return; localStorage.setItem('arkhimedes-key',k.trim()); }
+  const r=await fetch('api/kiosk',{method:'POST',headers:{'Content-Type':'application/json','X-Stats-Key':localStorage.getItem('arkhimedes-key')||''},body:JSON.stringify(KDRAFT)});
+  if(r.status===403){ localStorage.removeItem('arkhimedes-key'); return kSetMsg('Wrong admin key – click Save to try again.'); }
+  if(!r.ok) return kSetMsg('Saving failed ('+r.status+')');
+  D.kiosk=(await r.json()).kiosk; KDRAFT=null; kRerender(m,'Saved ✓'); }
+
+function go(t){ PROFILE=''; TAB=t; location.hash=t; render(); }
+function openProfile(name){ PROFILE=name; TAB='profile'; location.hash='player/'+encodeURIComponent(name); render(); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-profile]'); if(b) openProfile(b.dataset.profile); });
+addEventListener('hashchange',()=>{ routeFromHash(); render(); });
+async function load(){
+  const sel=document.getElementById('inst');
+  if(!sel.options.length){ const l=await (await fetch('api/instances')).json(); sel.innerHTML=l.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    sel.onchange=load; if(!l.length){document.getElementById('main').innerHTML='<p class="muted">No data received from any agent yet.</p>';return;} }
+  const r=await fetch('api/summary?instance='+encodeURIComponent(sel.value)); if(r.ok){ D=await r.json(); LOADED=Date.now(); srvLabel(); for(const p of D.players||[]){ const d=(D.player_details||{})[p.name]; if(d&&d.level!=null) p.level=d.level; } MS.live=(D.world&&D.world.live)||null; render(); kCheckNews(); }
+}
+render(); load(); setInterval(()=>{ if(TAB==='kiosk'||Date.now()-LOADED>=29000) load(); },10000); setInterval(pollLive,2000); setInterval(()=>TAB==='map'&&loadHeat(),15000); setInterval(()=>isMap()&&loadFog(),15000); addEventListener('resize',()=>{ if(TAB==='server') render(); if(isMap()) drawMap(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&TAB==='kiosk') go('overview'); });
+</script></body></html>

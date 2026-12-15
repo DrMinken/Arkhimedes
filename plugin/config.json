@@ -1,0 +1,12 @@
+{
+ "IntervalSeconds": 2,
+ "Events": true,
+ "CraftingEvents": true,
+ "KillEvents": true,
+ "StructureEvents": false,
+ "ResourceTracking": true,
+ "BreedingTracking": false,
+ "TimeTracking": true,
+ "WeatherTracking": true,
+ "PlayerDetails": true
+}

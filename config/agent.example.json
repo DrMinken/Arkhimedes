@@ -1,0 +1,10 @@
+{
+  "server_url": "http://127.0.0.1:8791",
+  "key": "same-secret-as-server.json",
+  "instance": "MyArkServer",
+  "log_dir": "/path/to/ShooterGame/Saved/Logs",
+  "save_dir": "/path/to/ShooterGame/Saved/SavedArks/TheIsland_WP",
+  "interval": 15,
+  "positions": true,
+  "live": true
+}

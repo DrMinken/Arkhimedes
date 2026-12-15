@@ -1,0 +1,37 @@
+# GitHub Actions twin of .gitea/workflows/ci.yml
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+      - run: bash -n install.sh && bash -n plugin/ci-build.sh
+
+  plugin:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq wine64 msitools cmake ninja-build zip
+      - uses: actions/cache@v4
+        with:
+          path: plugin/deps/msvc
+          key: msvc-${{ hashFiles('plugin/ci-build.sh') }}
+      - run: cd plugin && ./ci-build.sh
+      - run: cd plugin/dist && zip -qr ../../LivePositions.zip LivePositions
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LivePositions
+          path: LivePositions.zip
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: LivePositions.zip
