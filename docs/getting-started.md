@@ -21,6 +21,10 @@ shared key. The wizard downloads Valve's SteamCMD and the dedicated server anony
 the selected map as the startup map. The supported maps come with the dedicated server; you don't
 need to find separate downloads. LivePositions and its AsaApi loader are optional.
 
+![LAN setup wizard showing map choices, game settings, optional plugin and auto-start, and the final dashboard URL, ports and config paths](images/lan-setup-demo.webp)
+
+*Demo: Ragnarok, 16 players and PvE. Downloads and startup registration were skipped for the preview.*
+
 The wizard prints your dashboard URL, port numbers, config paths and start command. It does not
 open firewall ports or forward your router. For a LAN party, allow the game UDP port and the
 dashboard TCP port on the host's LAN firewall. Keep the dashboard's plain HTTP port off the internet.
