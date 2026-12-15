@@ -143,6 +143,9 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 
 
 /* ---------- kiosk / newsroom ---------- */
+.gv{margin-left:auto;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--dim);background:rgba(46,230,168,.06);border:1px solid rgba(46,230,168,.3);cursor:pointer}
+.gv b{color:var(--fg)}.gv.up{color:#1a1200;background:var(--gold);border-color:var(--gold);animation:gvpulse 2.4s ease-in-out infinite}.gv.up b{color:#1a1200}
+@keyframes gvpulse{50%{box-shadow:0 0 0 5px rgba(255,200,80,.18)}}
 .kbtn{margin-left:8px;display:flex;align-items:center;gap:6px}.kbtn svg{width:15px;height:15px}
 body.kiosk{overflow:hidden}body.kiosk header,body.kiosk nav{display:none}body.kiosk main{padding:0;max-width:none;animation:none}
 #kiosk{position:relative;height:100vh;display:grid;grid-template-columns:1fr minmax(300px,24vw);grid-template-rows:auto 1fr auto;gap:12px;padding:12px;overflow:hidden}
@@ -212,7 +215,7 @@ body.kiosk{overflow:hidden}body.kiosk header,body.kiosk nav{display:none}body.ki
 
 @media(max-width:700px){header,main{padding-left:14px;padding-right:14px}nav{margin:12px 14px 0;max-width:calc(100% - 28px)}nav button span{display:none}#since{display:none}}
 </style></head><body>
-<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst"></select><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button></header>
+<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst"></select><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="gv" id="gamever" onclick="go('server')" hidden></button><button class="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button></header>
 <nav id="tabs"></nav>
 <main id="main"><p class="muted">Loading…</p></main>
 <script>
@@ -460,11 +463,29 @@ function breedingTab(m){
     <div class="card"><h2>Gestating dinos</h2><p class="muted">Gestation tracking starts when the plugin observes a tamed dino begin gestating.</p><table><tr><th>Name</th><th>Tribe</th><th>Progress</th><th>Location</th></tr>${rows(gestating,'gestations')}</table></div>
     <p class="muted">Tracking is event-based to avoid scanning every wild dino. Babies or pregnancies already active when the plugin loads may not appear until a new birth or gestation change.</p>`;
 }
+// ---------- ARK server version / update notice ----------
+const gvName=(v,b)=>v?'v'+v:b?'build '+b:'unknown';
+function gameBadge(){ const g=D.game, el=document.getElementById('gamever'); el.hidden=!g; if(!g) return;
+  el.classList.toggle('up',!!g.update);
+  el.innerHTML=g.update?`⬆ ARK update <b>${esc(gvName(g.version,g.build))} → ${esc(gvName(g.latest_version,g.latest))}</b>`:`ARK <b>${esc(gvName(g.version,g.build))}</b> ✓`;
+  el.title=g.update?'A new ARK: Survival Ascended server release is out. Click for how to update.':'ARK server is up to date with Steam'; }
+function gameCard(){ const g=D.game;
+  if(!g) return `<div class="card"><h2>ARK server version</h2><p class="muted">No version report yet. The agent checks the installed ARK build against Steam every hour.</p></div>`;
+  const rel=g.released?' (released '+tm(g.released)+')':'';
+  return `<div class="card"><h2>ARK server version</h2>
+    <p style="font-weight:700;color:${g.update?'var(--gold)':'var(--acc)'}">${g.update?`Update available: ${esc(gvName(g.version,g.build))} → ${esc(gvName(g.latest_version,g.latest))}`:`Up to date: ${esc(gvName(g.version,g.build))}`}</p>
+    <p class="muted">Running ${esc(gvName(g.version))} · installed Steam build ${esc(g.build||'–')}${g.installed?' from '+tm(g.installed):''} · newest Steam build ${esc(g.latest||'–')}${esc(rel)}</p>
+    ${g.update?`<p>ARK does not update itself. Stop the ARK server (players should log out; the world is saved on shutdown), then update it:</p>
+    <ul><li><b>Arkhimedes installer:</b> <code>./install.sh --update-ark</code> on the ARK machine (Windows: <code>py -3 -m arkhimedes.update_ark "C:\\asa-server"</code>)</li>
+    <li><b>Server panel</b> (AscendedPanel and similar): use its update button</li>
+    <li><b>Manually:</b> <code>steamcmd +force_install_dir &lt;ark folder&gt; +login anonymous +app_update 2430930 validate +quit</code></li></ul>
+    <p class="muted">Big ARK updates can break AsaApi plugins until AsaApi releases a matching version. The updater offers to refresh AsaApi; if ARK then fails to start, run ArkAscendedServer.exe instead of AsaApiLoader.exe until AsaApi catches up.</p>`:''}</div>`; }
 function render(){
   document.getElementById('tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')" title="${l}">${svg(IC[i])}<span>${l}</span></button>`).join('');
   if(!D){ document.body.classList.toggle('kiosk',TAB==='kiosk'); return; } const O=D.overview, m=document.getElementById('main');
   document.getElementById('since').textContent=D.tracking_since?'Tracking since '+tm(D.tracking_since):'';
   document.getElementById('upd').textContent='Updated '+new Date(D.now*1000).toLocaleTimeString();
+  gameBadge();
   document.body.classList.toggle('kiosk',TAB==='kiosk');
   if(TAB==='kiosk') return kioskTab(m);
   if(TAB==='map') return mapTab(m);
@@ -482,6 +503,7 @@ function render(){
   if(TAB==='server'){ const h=D.health||{}, hc={healthy:'var(--acc)',warning:'var(--gold)',critical:'var(--red)',stale:'var(--red)',unknown:'var(--dim)'}[h.status]||'var(--dim)';
     m.innerHTML=`<div class="grid">${tile(O.fps!=null?O.fps.toFixed(1):'–','FPS now')+tile(O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–','Frame time')+tile(O.spikes,'Spikes >250 ms (24h)')+tile(O.saves,'Saves (24h)')+tile(O.save_avg!=null?O.save_avg+' s':'–','Avg save')+tile(O.save_max!=null?O.save_max.toFixed(2)+' s':'–','Longest save')+tile(h.status||'unknown','Health')}</div>
     <div class="card"><h2>Health alarm</h2><p style="color:${hc};font-weight:700">${esc(h.message||'No status available')}</p><p class="muted">${h.age!=null?'Last performance heartbeat '+ago(D.now-h.age):'No performance heartbeat has been recorded.'} · Telemetry older than 10 minutes is marked stale; this cannot distinguish a stopped game server from a stopped agent.</p></div>
+    ${gameCard()}
     <div class="card"><h2>Performance – last 24 h</h2><canvas id="cv"></canvas><div class="legend"><span><i style="background:#2ee6a8"></i>FPS (left, max 30)</span><span><i style="background:#7aa8ff"></i>Frame time (right, dashed = 33 ms budget)</span><span><i style="background:#ff6470"></i>Lag spike &gt;250 ms</span><span><i style="background:#ffc850"></i>Autosave</span></div></div>
     <div class="card"><h2>Dino population – last 24 h</h2><canvas id="pop"></canvas><p class="muted">NPC counts from the existing three-minute server telemetry samples.</p></div>`;
     chart(document.getElementById('cv')); populationChart(document.getElementById('pop')); }

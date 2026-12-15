@@ -59,3 +59,30 @@ class FreshServerTests(unittest.TestCase):
              "+login", "anonymous", "+app_update", "2430930", "validate", "+quit"],
             cwd=exe.parent, check=True,
         )
+
+
+class DailyRestartTests(unittest.TestCase):
+    def test_restart_time_is_next_occurrence_and_accepts_off(self):
+        import datetime
+        self.assertEqual(setup_ark.restart_time("4:00"), "04:00")
+        self.assertEqual(setup_ark.restart_time("OFF"), "off")
+        with self.assertRaises(ValueError):
+            setup_ark.restart_time("25:00")
+        at = datetime.datetime(2026, 12, 15, 3, 59)
+        self.assertEqual(setup_ark.seconds_until("04:00", at), 60)
+        self.assertEqual(setup_ark.seconds_until("04:00", at.replace(hour=4, minute=0)), 86400)
+
+    def test_nightly_update_downloads_only_a_newer_build(self):
+        root = Path("/srv/lan")
+        with patch.object(setup_ark, "installed_build", return_value={"build": "100"}), \
+                patch.object(setup_ark, "latest_build", return_value={"build": "100"}), \
+                patch.object(setup_ark, "download_game") as download:
+            self.assertFalse(setup_ark.nightly_update(root, {"plugin": False}))
+        download.assert_not_called()
+        with patch.object(setup_ark, "installed_build", return_value={"build": "100"}), \
+                patch.object(setup_ark, "latest_build", return_value={"build": "101"}), \
+                patch.object(setup_ark, "download_game") as download, \
+                patch("arkhimedes.update_ark.refresh_asaapi") as asaapi:
+            self.assertTrue(setup_ark.nightly_update(root, {"plugin": True}))
+        download.assert_called_once_with(root)
+        asaapi.assert_called_once_with(root / "ark")

@@ -315,6 +315,12 @@ class Store:
             r = self.db.execute("SELECT t, data FROM roster WHERE instance=?", (instance,)).fetchone()
         return (r[0], json.loads(r[1])) if r else (None, {"tribes": [], "players": []})
 
+    def latest(self, instance, etype):
+        with self.lock:
+            r = self.db.execute("SELECT data FROM events WHERE instance=? AND type=? ORDER BY t DESC LIMIT 1",
+                                (instance, etype)).fetchone()
+        return json.loads(r[0]) if r else None
+
 
 class Wiki:
     """Species info and pictures from the ARK wiki, fetched by the server once and cached on disk,
@@ -532,6 +538,17 @@ def map_data(store, inst, online, maps, hours=24, live=None, geo=None, override=
             "dinos": last.get("dinos", []), "pins": store.pins(name),
             "resources": store.resources(inst, name),
             "live": live_view(live)}
+
+
+def game_status(ev):
+    """Installed vs newest ARK server build as reported by the agent's hourly check."""
+    if not ev:
+        return None
+    build, latest = str(ev.get("build") or ""), str(ev.get("latest") or "")
+    newer = build.isdigit() and latest.isdigit() and int(latest) > int(build)
+    return {"version": ev.get("version"), "build": build or None, "installed": ev.get("installed"),
+            "latest": latest or None, "latest_version": ev.get("latest_version") if newer else None,
+            "released": ev.get("released"), "checked": ev.get("t"), "update": newer}
 
 
 def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None):
@@ -808,7 +825,7 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
     return {
         "instance": inst, "now": now, "tracking_since": first[0]["t"] if first else None,
         "roster_updated": roster_t,
-        "health": health, "daily": daily, "live": live_view(live),
+        "health": health, "daily": daily, "live": live_view(live), "game": game_status(store.latest(inst, "gamever")),
         "overview": {"online": sorted(online), "players_known": len([p for p in player_rows if p["sessions"] or p["deaths"] or p["kills"]]),
                      "tribes": len(tribe_rows), "tames": sum(tamed_species.values()),
                      "tames_lost": sum(lost_species.values()), "deaths": sum(death_by.values()),

@@ -428,6 +428,90 @@ def plugin_events(cfg, inst, state, state_path):
     return progressed
 
 
+ASA_APP_ID = "2430930"
+ACF_RE = re.compile(r'"(buildid|LastUpdated)"\s+"(\d+)"')
+ARK_VERSION_RE = re.compile(rb"ARK Version: ([\d.]+)")
+
+
+def ark_root(cfg):
+    if cfg.get("ark_root"):
+        return os.path.expanduser(cfg["ark_root"])
+    # save_dir is <root>/ShooterGame/Saved/SavedArks/<map>
+    path = os.path.normpath(os.path.expanduser(cfg["save_dir"]))
+    for _ in range(4):
+        path = os.path.dirname(path)
+    return path
+
+
+def installed_build(cfg):
+    """Build ID SteamCMD recorded for the dedicated server, plus the version the game printed at startup."""
+    try:
+        with open(os.path.join(ark_root(cfg), "steamapps", "appmanifest_%s.acf" % ASA_APP_ID),
+                  encoding="utf-8", errors="replace") as fh:
+            acf = dict(ACF_RE.findall(fh.read()))
+    except OSError:
+        return None
+    if "buildid" not in acf:
+        return None
+    version = None
+    try:
+        with open(os.path.join(os.path.expanduser(cfg["log_dir"]), "ShooterGame.log"), "rb") as fh:
+            m = ARK_VERSION_RE.search(fh.read(1_000_000))
+            version = m.group(1).decode() if m else None
+    except OSError:
+        pass
+    return {"build": acf["buildid"], "updated": int(acf.get("LastUpdated", 0)), "version": version}
+
+
+def latest_build(timeout=15):
+    """Newest public build on Steam, via the free steamcmd.net mirror of app_info_print."""
+    req = urllib.request.Request("https://api.steamcmd.net/v1/info/" + ASA_APP_ID,
+                                 headers={"User-Agent": "Arkhimedes"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        public = json.loads(r.read())["data"][ASA_APP_ID]["depots"]["branches"]["public"]
+    return {"build": str(public["buildid"]), "released": int(public.get("timeupdated", 0))}
+
+
+def official_version(timeout=30):
+    """Most common version among official servers, which update within minutes of a release."""
+    req = urllib.request.Request("https://cdn2.arkdedicated.com/servers/asa/officialserverlist.json",
+                                 headers={"User-Agent": "Arkhimedes"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        servers = json.loads(r.read())
+    counts = {}
+    for s in servers:
+        if isinstance(s, dict) and s.get("BuildId") is not None:
+            v = "%s.%s" % (s["BuildId"], s.get("MinorBuildId", 0))
+            counts[v] = counts.get(v, 0) + 1
+    return max(counts, key=counts.get) if counts else None
+
+
+def game_version(cfg, inst, known):
+    """One 'gamever' event per installed/latest combination; the page flags an update when they differ."""
+    have = installed_build(cfg)
+    if not have:
+        return None
+    try:
+        known.update(latest_build())
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print("agent update-check: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
+    if known.get("build") and known["build"] != have["build"] and known.get("version_for") != known["build"]:
+        try:
+            known.update(new_version=official_version(), version_for=known["build"])
+        except (OSError, ValueError, TypeError) as exc:
+            print("agent update-check: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
+    latest = known
+    new_version = latest.get("new_version") if latest.get("version_for") == latest.get("build") else None
+    if new_version == have["version"]:
+        new_version = None  # official servers haven't moved to the new build yet
+    ev = {"id": _eid("gamever", inst, have["build"], have["version"], latest.get("build"), new_version),
+          "t": int(time.time()), "type": "gamever", "build": have["build"], "version": have["version"],
+          "installed": have["updated"], "latest": latest.get("build"), "released": latest.get("released"),
+          "latest_version": new_version}
+    post(cfg["server_url"], cfg["key"], {"instance": inst, "events": [ev], "roster": None})
+    return ev
+
+
 def live_loop(cfg, inst):
     """Forward each new live.json to the server; quiet while the plugin isn't running."""
     path, url, last, failed = live_file(cfg), cfg["server_url"].rstrip("/") + "/api/live", 0, False
@@ -464,6 +548,7 @@ def run(cfg_path):
     save_dir = os.path.expanduser(cfg["save_dir"])
     interval = float(cfg.get("interval", 15))
     last_roster, roster_mtime = 0, 0
+    check_every, last_check, known = float(cfg.get("update_check_hours", 1)) * 3600, 0, {}
     print("Arkhimedes agent %s -> %s" % (inst, cfg["server_url"]), flush=True)
     if cfg.get("live", True):
         threading.Thread(target=live_loop, args=(cfg, inst), daemon=True).start()
@@ -503,6 +588,12 @@ def run(cfg_path):
                 busy = plugin_events(cfg, inst, state, state_path) or busy
             except Exception as exc:  # noqa: BLE001
                 print("agent plugin-events: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
+        if check_every > 0 and time.time() - last_check >= check_every:
+            last_check = time.time()
+            try:
+                game_version(cfg, inst, known)
+            except Exception as exc:  # noqa: BLE001
+                print("agent update-check: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
         time.sleep(0.2 if busy else interval)
 
 

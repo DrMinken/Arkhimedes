@@ -16,9 +16,33 @@ parts (2-second positions, clock/weather, harvests, player details) for a while 
 Nothing in Arkhimedes can stop ARK itself from starting. Only AsaApi can, and you can always start ARK
 without it.
 
+## Knowing when there is an update
+
+The agent compares the installed ARK build (`steamapps/appmanifest_2430930.acf`) with the newest public
+build on Steam every hour (`update_check_hours` in the agent config; `0` turns it off). The page header
+shows the running version next to the **Kiosk** button, for example `ARK v101.27 ✓`. When Steam has a newer
+build it turns gold and shows `⬆ ARK update v101.27 → v101.28` (the new version number comes from the
+official servers; if they haven't updated yet it shows the Steam build number). Click it for the details
+on the **Server** tab.
+
+## Updating the ARK server
+
+ARK never updates itself. Stop it first (it saves the world on shutdown), then use one of these:
+
+- **Any server on Linux:** `./install.sh --update-ark` updates every ARK folder used by your agents, or
+  give the folder: `./install.sh --update-ark ~/arkserver`. It refuses while ARK is still running, skips
+  when already up to date (`--force` validates anyway), and offers to update AsaApi in the same go.
+- **Windows:** `py -3 -m arkhimedes.update_ark "C:\asa-server"`.
+- **LAN wizard servers** do it automatically at the **daily restart** (default 04:00, the time most
+  communities use): ARK is saved and stopped, updated if Steam has a newer build (AsaApi too, when used),
+  then started again. Change `"restart"` in `config/ark.json` (`"off"` disables it; `"auto_update": false`
+  restarts without updating). By hand: `python3 -m arkhimedes.setup_ark update`.
+- **Server panels** (AscendedPanel and similar): use the panel's update button and restart schedule.
+- **Manually:** `steamcmd +force_install_dir <ark folder> +login anonymous +app_update 2430930 validate +quit`
+
 ## Checklist after a game update
 
-1. **Update the server** as usual and start it.
+1. **Update the server** (see above) and start it.
 2. **Does it start?**
    - Yes → check the AsaApi log for `LivePositions` loading, and open the Map tab: online players should
      move every 2 seconds. Done.

@@ -1,6 +1,7 @@
 """Guided setup for a new ARK: Survival Ascended LAN server."""
 
 import argparse
+import datetime
 import getpass
 import hashlib
 import json
@@ -8,6 +9,7 @@ import os
 import re
 import secrets
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -19,6 +21,7 @@ from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
 
 from . import ui
+from .agent import installed_build, latest_build
 from .install_plugin import LOADER, install as install_plugin, stage
 
 # Official ARK: Survival Ascended maps shipped in the dedicated server app, in release order.
@@ -79,6 +82,25 @@ def server_name(value):
     return value
 
 
+def restart_time(value):
+    value = value.strip().lower()
+    if value in ("off", "no", "n"):
+        return "off"
+    if not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", value):
+        raise ValueError("Use a 24-hour time like 04:00, or off.")
+    hour, minute = value.split(":")
+    return f"{int(hour):02d}:{minute}"
+
+
+def seconds_until(at, now=None):
+    now = now or datetime.datetime.now()
+    hour, minute = map(int, at.split(":"))
+    target = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if target <= now:
+        target += datetime.timedelta(days=1)
+    return (target - now).total_seconds()
+
+
 def write_private(path, text):
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
     with os.fdopen(os.open(path, flags, 0o600), "w", encoding="utf-8") as file:
@@ -93,7 +115,7 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def configure(root, name, map_id, players, mode, game_port, web_port, plugin, join_password):
+def configure(root, name, map_id, players, mode, game_port, web_port, plugin, join_password, restart="04:00"):
     if game_port == 27014 or game_port == 27015:
         raise ValueError("Choose a game port other than 27014 or 27015 (Steam query port).")
     if root.exists() and (not root.is_dir() or any(root.iterdir())):
@@ -115,7 +137,8 @@ def configure(root, name, map_id, players, mode, game_port, web_port, plugin, jo
         log_dir=str(root / SAVED / "Logs"), save_dir=str(root / SAVED / "SavedArks" / map_id),
         state=str(root / "data/agent-state.json"),
     ))
-    settings = dict(name=name, map=map_id, players=players, game_port=game_port, plugin=plugin)
+    settings = dict(name=name, map=map_id, players=players, game_port=game_port, plugin=plugin,
+                    restart=restart, auto_update=True)
     write_json(config / "ark.json", settings)
     return settings
 
@@ -195,6 +218,78 @@ def game_command(root, settings):
             "-ServerGameLog", "-ServerGameLogIncludeTribeLogs", "-log"]
 
 
+def _children(pid):
+    """All descendant process IDs on Linux (the game runs under xvfb-run and Wine)."""
+    parents = {}
+    for stat in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            fields = stat.read_text().rsplit(")", 1)[1].split()
+        except (OSError, IndexError):
+            continue
+        parents.setdefault(int(fields[1]), []).append(int(stat.parent.name))
+    found, todo = [], [pid]
+    while todo:
+        for child in parents.get(todo.pop(), []):
+            found.append(child)
+            todo.append(child)
+    return found
+
+
+def _is_ark(pid):
+    try:
+        cmdline = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return False
+    return any(exe.encode() in cmdline for exe in (GAME_EXE, LOADER))
+
+
+def stop_game(game, timeout=180):
+    """Ask ARK to shut down like Ctrl+C in its console (it saves the world), then wait for it."""
+    if WINDOWS:
+        game.send_signal(signal.CTRL_BREAK_EVENT)
+    else:
+        targets = [pid for pid in _children(game.pid) if _is_ark(pid)]
+        for pid in targets or [game.pid]:
+            try:
+                os.kill(pid, signal.SIGINT)
+            except ProcessLookupError:
+                pass
+    try:
+        return game.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        ui.warn("ARK did not stop in time; ending it")
+        if not WINDOWS:
+            for pid in _children(game.pid):
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+        game.kill()
+        return game.wait()
+
+
+def nightly_update(root, settings):
+    """Update ARK (and AsaApi with it) only when Steam has a newer build; never blocks the restart."""
+    from .update_ark import refresh_asaapi
+    have = installed_build({"ark_root": str(root / "ark"), "log_dir": str(root / SAVED / "Logs")}) or {}
+    try:
+        latest = latest_build()
+    except (OSError, ValueError, KeyError) as exc:
+        ui.warn(f"Could not check Steam for ARK updates ({exc}); restarting the current version")
+        return False
+    if have.get("build") == latest["build"]:
+        ui.ok(f"ARK is up to date (build {latest['build']})")
+        return False
+    try:
+        download_game(root)
+        if settings.get("plugin"):
+            refresh_asaapi(root / "ark")
+    except (RuntimeError, ValueError, OSError, KeyError, BadZipFile) as exc:
+        ui.warn(f"Nightly update failed ({exc}); restarting the current version")
+        return False
+    return True
+
+
 def launch(root):
     settings = read_json(root / "config/ark.json")
     command = game_command(root, settings)
@@ -226,12 +321,26 @@ def launch(root):
                     time.sleep(0.2)
             else:
                 raise RuntimeError(f"The stats page did not start. Check {log_path}.")
-            game = subprocess.Popen(command, cwd=root / WIN64, env=env)
-            status = game.wait()
-            return status if status >= 0 else 128 - status
+            restart = settings.get("restart", "off")
+            flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {}
+            while True:
+                game = subprocess.Popen(command, cwd=root / WIN64, env=env, **flags)
+                try:
+                    status = game.wait(timeout=None if restart == "off" else seconds_until(restart))
+                except subprocess.TimeoutExpired:
+                    ui.info(f"Scheduled restart ({restart}): saving and stopping ARK")
+                    stop_game(game)
+                    if settings.get("auto_update", True):
+                        nightly_update(root, settings)
+                    command = game_command(root, settings)
+                    ui.info("Starting ARK again")
+                    continue
+                return status if status >= 0 else 128 - status
         except KeyboardInterrupt:
-            # The terminal or systemd sends the interrupt to the game as well.
             if game is not None:
+                if WINDOWS:  # the game has its own console group, so pass the interrupt on
+                    return stop_game(game, timeout=90)
+                # The terminal or systemd sends the interrupt to the game as well.
                 return game.wait(timeout=90)
             return 0
         finally:
@@ -308,6 +417,7 @@ def setup(root):
     web_port = prompt("Stats port (TCP)", 8791, number(1024, 65535))
     plugin = prompt("Install optional AsaApi and LivePositions (y/n)", "n", choice("y", "n")) == "y"
     autostart = prompt("Register automatic startup (y/n)", "n", choice("y", "n")) == "y"
+    restart = prompt("Daily restart + ARK update check (24h time, or off)", "04:00", restart_time)
 
     ui.heading("📋", "Using these settings")
     ui.setting("🗺️", "Map", title + (" (paid DLC)" if title in PAID else ""))
@@ -320,6 +430,7 @@ def setup(root):
     ui.setting("🧩", "Live map plugin", "AsaApi + LivePositions" if plugin else "off")
     ui.setting("🔁", "Automatic startup",
                ("Windows sign-in task" if WINDOWS else "systemd user service") if autostart else "off")
+    ui.setting("🌙", "Daily restart", f"{restart}, updates ARK when Steam has a new build" if restart != "off" else "off")
     ui.setting("📁", "Install folder", str(root))
     print(f"\n  {ui.icon('🚀', '>>')}  " + ui.paint("Creating an ARK: Survival Ascended LAN server using the above settings", "1;32"))
     if prompt("Download and configure now (y/n)", "y", choice("y", "n")) == "n":
@@ -328,7 +439,7 @@ def setup(root):
     print()
     runtime()
     ui.ok("Runtime requirements found" + ("" if WINDOWS else " (Wine, xvfb, xauth)"))
-    settings = configure(root, name, map_id, players, mode, game_port, web_port, plugin, join_password)
+    settings = configure(root, name, map_id, players, mode, game_port, web_port, plugin, join_password, restart)
     ui.ok("Server, dashboard and agent configuration written")
     update(root, settings)
     if autostart:
@@ -338,6 +449,10 @@ def setup(root):
 
 
 def update(root, settings):
+    from .update_ark import running
+    if running(root / "ark"):
+        raise RuntimeError("ARK is still running. Stop it first (systemctl --user stop arkhimedes-lan-*), "
+                           "then update.")
     download_game(root)
     if settings["plugin"] and not (root / WIN64 / LOADER).is_file():
         ui.info("Installing AsaApi and LivePositions")
@@ -354,8 +469,11 @@ def show_details(root, settings):
     ui.setting("🧱", "LAN firewall", f"UDP {game_port} (game), TCP {web_port} (stats, LAN only)")
     ui.setting("📡", "If Steam discovery needs them", f"UDP {game_port + 1} (peer), UDP 27015 (query)")
     ui.setting("🔐", "RCON", "off. No router forwarding is needed for a LAN party")
+    restart = settings.get("restart", "off")
+    ui.setting("🌙", "Daily restart", f"{restart} (saves, updates ARK if needed, starts again)" if restart != "off" else "off")
+    ui.setting("⬆️", "Update ARK by hand", f'{launcher} -m arkhimedes.setup_ark update --folder "{root}" (stop ARK first)')
     ui.heading("🗂️", "Config files")
-    ui.setting("📄", "Name, map and player cap", str(root / "config/ark.json"))
+    ui.setting("📄", "Name, map, player cap, daily restart", str(root / "config/ark.json"))
     ui.setting("📄", "PvE/PvP, rates, join and admin passwords", str(root / INI))
     ui.setting("📄", "Stats and agent settings", str(root / "config"))
     ui.setting("💾", "World saves", str(root / SAVED / "SavedArks"))

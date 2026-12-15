@@ -136,3 +136,6 @@ See [plugin.md](plugin.md) for details, and [updates.md](updates.md) for what to
 
 Stop the two tasks, replace the files in `C:\Arkhimedes` with the new version (or `git pull`) without
 touching `config` and `data`, then start the tasks again.
+
+To update ARK itself (the header shows `⬆ ARK update` when Steam has a new build), stop ARK and run
+`py -3 -m arkhimedes.update_ark "C:\asa-server"` from `C:\Arkhimedes`.

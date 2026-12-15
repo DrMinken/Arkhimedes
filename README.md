@@ -241,6 +241,11 @@ For a split setup, repeat the role flag you originally used. Stop ARK before upd
 The version number lives in `arkhimedes/__init__.py`.
 `./install.sh --uninstall` stops and removes the services but keeps your data.
 
+**Updating ARK itself:** the page header shows the running ARK version next to **Kiosk** and turns gold
+(`⬆ ARK update v101.27 → v101.28`) when Steam has a newer build. Stop ARK, then run
+`./install.sh --update-ark` (it also offers to update AsaApi). LAN wizard servers restart daily at 04:00
+and update themselves then. See [docs/updates.md](docs/updates.md).
+
 ## Development
 
 ```bash

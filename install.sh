@@ -5,6 +5,7 @@
 #   ./install.sh --server-only set up the website on a separate host
 #   ./install.sh --agent-only  set up the agent and optional plugin on the ARK host
 #   ./install.sh --yes         accept every default (unattended)
+#   ./install.sh --update-ark [FOLDER...]  update the ARK server itself (stop ARK first)
 #   ./install.sh --uninstall   stop and remove the services (keeps your data and config)
 set -euo pipefail
 
@@ -56,6 +57,11 @@ uninstall() {
   exit 0
 }
 
+if [ "${1-}" = --update-ark ]; then
+  shift
+  cd "$REPO_DIR"
+  exec python3 -m arkhimedes.update_ark "$@"
+fi
 for a in "$@"; do
   case "$a" in
     -y|--yes) YES=1 ;;
@@ -67,7 +73,7 @@ for a in "$@"; do
       [ "$#" = 1 ] || die "--new-server must be used on its own"
       cd "$REPO_DIR"
       exec python3 -m arkhimedes.setup_ark ;;
-    -h|--help) sed -n 2,8p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,9p "$0"; exit 0 ;;
     *) die "unknown option $a" ;;
   esac
 done
