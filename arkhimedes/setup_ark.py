@@ -1,0 +1,355 @@
+"""Guided setup for a new ARK: Survival Ascended LAN server."""
+
+import argparse
+import getpass
+import hashlib
+import json
+import os
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+import sys
+import tarfile
+import time
+import urllib.request
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import BadZipFile
+
+from .install_plugin import LOADER, install as install_plugin, stage
+
+MAPS = {
+    "The Island": "TheIsland_WP",
+    "Scorched Earth": "ScorchedEarth_WP",
+    "The Center": "TheCenter_WP",
+    "Aberration": "Aberration_WP",
+    "Extinction": "Extinction_WP",
+    "Ragnarok": "Ragnarok_WP",
+    "Valguero": "Valguero_WP",
+}
+APP = "2430930"
+BOOTSTRAP = "https://steamcdn-a.akamaihd.net/client/installer/"
+WINDOWS = sys.platform == "win32"
+CHECKOUT = Path(__file__).resolve().parents[1]
+SAVED = Path("ark/ShooterGame/Saved")
+WIN64 = Path("ark/ShooterGame/Binaries/Win64")
+GAME_EXE = "ArkAscendedServer.exe"
+INI = SAVED / "Config/WindowsServer/GameUserSettings.ini"
+DEFAULT_FOLDER = Path.home() / "Arkhimedes-LAN"
+
+
+def section(title):
+    line = f"\n{'=' * 14}  {title}  {'=' * 14}"
+    colored = sys.stdout.isatty() and not WINDOWS and "NO_COLOR" not in os.environ
+    print(f"\033[1;36m{line}\033[0m" if colored else line, flush=True)
+
+
+def prompt(label, default, parse=str):
+    while True:
+        value = input(f"  {label} [{default}]: ").strip() or str(default)
+        try:
+            return parse(value)
+        except ValueError as exc:
+            print(f"  {exc}")
+
+
+def number(low, high):
+    def parse(value):
+        if not value.isascii() or not value.isdecimal() or not low <= int(value) <= high:
+            raise ValueError(f"Enter a whole number from {low} to {high}.")
+        return int(value)
+    return parse
+
+
+def choice(*values):
+    def parse(value):
+        value = value.lower()
+        if value not in values:
+            raise ValueError(f"Choose {' or '.join(values)}.")
+        return value
+    return parse
+
+
+def server_name(value):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,59}", value):
+        raise ValueError("Use 1-60 letters, numbers, spaces, dots, dashes or underscores.")
+    return value
+
+
+def write_private(path, text):
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    with os.fdopen(os.open(path, flags, 0o600), "w", encoding="utf-8") as file:
+        file.write(text)
+
+
+def write_json(path, value):
+    write_private(path, json.dumps(value, indent=2) + "\n")
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def configure(root, name, map_id, players, mode, game_port, web_port, plugin, join_password):
+    if game_port == 27014 or game_port == 27015:
+        raise ValueError("Choose a game port other than 27014 or 27015 (Steam query port).")
+    if root.exists() and (not root.is_dir() or any(root.iterdir())):
+        raise ValueError(f"Choose a new or empty folder; refusing to change {root}.")
+    key = secrets.token_urlsafe(24)
+    config = root / "config"
+    config.mkdir(parents=True)
+    for folder in (INI.parent, SAVED / "Logs", SAVED / "SavedArks" / map_id):
+        (root / folder).mkdir(parents=True)
+    write_private(root / INI, f"[ServerSettings]\nServerPVE={'True' if mode == 'pve' else 'False'}\n"
+                  f"ServerPassword={join_password}\n"
+                  f"ServerAdminPassword={secrets.token_urlsafe(18)}\nRCONEnabled=False\n")
+    write_json(config / "server.json", dict(
+        key=key, port=web_port, public=False, db=str(root / "data/stats.db"),
+        maps_dir=str(root / "data/maps"), species_dir=str(root / "data/species"),
+    ))
+    write_json(config / "agent.json", dict(
+        key=key, server_url=f"http://127.0.0.1:{web_port}", instance=name,
+        log_dir=str(root / SAVED / "Logs"), save_dir=str(root / SAVED / "SavedArks" / map_id),
+        state=str(root / "data/agent-state.json"),
+    ))
+    settings = dict(name=name, map=map_id, players=players, game_port=game_port, plugin=plugin)
+    write_json(config / "ark.json", settings)
+    return settings
+
+
+def steamcmd(directory):
+    executable = directory / ("steamcmd.exe" if WINDOWS else "steamcmd.sh")
+    if executable.is_file():
+        return executable
+    directory.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="arkhimedes-steamcmd-") as temp:
+        work = Path(temp)
+        archive = work / ("steamcmd.zip" if WINDOWS else "steamcmd_linux.tar.gz")
+        with urllib.request.urlopen(BOOTSTRAP + archive.name, timeout=60) as response, archive.open("wb") as out:
+            shutil.copyfileobj(response, out)
+        if WINDOWS:
+            stage(archive, directory, (executable.name,))
+        else:
+            with tarfile.open(archive, "r:gz") as tar:
+                # Only the known Valve bootstrap files, never archive-controlled destinations.
+                for name in ("linux32/steamcmd", "linux32/steamerrorreporter", "linux32/libstdc++.so.6",
+                             "linux32/crashhandler.so", executable.name):
+                    member = tar.getmember(name)
+                    if not member.isfile():
+                        raise ValueError(f"Unexpected SteamCMD archive entry: {name}")
+                    target = directory / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    source = tar.extractfile(member)
+                    if source is None:
+                        raise ValueError(f"Cannot read SteamCMD archive entry: {name}")
+                    with source, target.open("wb") as out:
+                        shutil.copyfileobj(source, out)
+                    target.chmod(0o755)
+    return executable
+
+
+def download_game(root):
+    exe = steamcmd(root / "steamcmd")
+    command = [str(exe), "+@ShutdownOnFailedCommand", "1", "+@NoPromptForPassword", "1",
+               "+@sSteamCmdForcePlatformType", "windows", "+force_install_dir", str(root / "ark"),
+               "+login", "anonymous", "+app_update", APP, "validate", "+quit"]
+    try:
+        subprocess.run(command, cwd=exe.parent, check=True)
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        hint = " On Linux, ensure the 32-bit SteamCMD libraries are installed (e.g. lib32gcc-s1 on Debian/Ubuntu)." if not WINDOWS else ""
+        raise RuntimeError(f"SteamCMD could not install/update app {APP}: {exc}.{hint}") from exc
+    if not (root / WIN64 / GAME_EXE).is_file():
+        raise RuntimeError("SteamCMD finished without installing ArkAscendedServer.exe. Check the download output.")
+
+
+def runtime():
+    if WINDOWS:
+        return []
+    wine = shutil.which("wine")
+    if not wine:
+        raise RuntimeError("Install 64-bit Wine before starting ARK on Linux.")
+    xvfb = shutil.which("xvfb-run")
+    if not xvfb or not shutil.which("xauth"):
+        raise RuntimeError("Install xvfb and xauth to run Wine without a desktop display.")
+    return [xvfb, "-a", wine]
+
+
+def game_command(root, settings):
+    exe = LOADER if settings["plugin"] else GAME_EXE
+    target = root / WIN64 / exe
+    if not target.is_file():
+        raise RuntimeError(f"Missing {target}. Run the update command while ARK is stopped.")
+    map_id = settings["map"]
+    if map_id not in MAPS.values():
+        raise ValueError(f"Unsupported map in ark.json: {map_id}")
+    return [*runtime(), str(target), f'{map_id}?SessionName={server_name(settings["name"])}',
+            f'-port={int(settings["game_port"])}', f'-WinLiveMaxPlayers={int(settings["players"])}',
+            "-ServerGameLog", "-ServerGameLogIncludeTribeLogs", "-log"]
+
+
+def launch(root):
+    settings = read_json(root / "config/ark.json")
+    command = game_command(root, settings)
+    env = dict(os.environ, PYTHONUNBUFFERED="1")
+    if not WINDOWS:
+        env.update(WINEPREFIX=str(root / "wine"), WINEARCH="win64")
+    children = []
+    game = None
+    log_path = root / "arkhimedes.log"
+    web_port = int(read_json(root / "config/server.json")["port"])
+    with socket.socket() as check:
+        if not WINDOWS:
+            check.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        check.bind(("0.0.0.0", web_port))
+    with log_path.open("a", encoding="utf-8") as log:
+        try:
+            for role in ("server", "agent"):
+                children.append(subprocess.Popen(
+                    [sys.executable, "-m", "arkhimedes", role, str(root / f"config/{role}.json")],
+                    cwd=CHECKOUT, env=env, stdout=log, stderr=subprocess.STDOUT,
+                ))
+            for _ in range(50):
+                if any(child.poll() is not None for child in children):
+                    raise RuntimeError(f"Arkhimedes stopped during startup. Check {log_path}.")
+                try:
+                    with socket.create_connection(("127.0.0.1", web_port), timeout=0.2):
+                        break
+                except ConnectionRefusedError:
+                    time.sleep(0.2)
+            else:
+                raise RuntimeError(f"The stats page did not start. Check {log_path}.")
+            game = subprocess.Popen(command, cwd=root / WIN64, env=env)
+            status = game.wait()
+            return status if status >= 0 else 128 - status
+        except KeyboardInterrupt:
+            # The terminal or systemd sends the interrupt to the game as well.
+            if game is not None:
+                return game.wait(timeout=90)
+            return 0
+        finally:
+            for child in children:
+                if child.poll() is None:
+                    child.terminate()
+                child.wait()
+
+
+def register_startup(root):
+    label = "arkhimedes-lan-" + hashlib.sha256(os.fsencode(root)).hexdigest()[:10]
+    # Startup managers don't inherit the caller's working directory.
+    entry = root / "autostart.py"
+    write_private(entry, f"import runpy, sys\nsys.path.insert(0, {str(CHECKOUT)!r})\n"
+                  f"sys.argv[1:] = {['start', '--folder', str(root)]!r}\n"
+                  "runpy.run_module('arkhimedes.setup_ark', run_name='__main__')\n")
+    command = [sys.executable, str(entry)]
+    if WINDOWS:
+        user = subprocess.check_output(["whoami"], text=True).strip()
+        subprocess.run(["schtasks", "/Create", "/TN", label, "/SC", "ONLOGON", "/RU", user, "/IT",
+                        "/TR", subprocess.list2cmdline(command)], check=True)
+        print(f"Windows sign-in task: {label}. Sign out/in to start it, or use Task Scheduler.")
+    else:
+        def quote(value):
+            return json.dumps(str(value), ensure_ascii=False).replace("%", "%%")
+        units = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "systemd/user"
+        units.mkdir(parents=True, exist_ok=True)
+        service = units / f"{label}.service"
+        write_private(service, f"[Unit]\nDescription=Arkhimedes LAN party server\n\n"
+                      "[Service]\n"
+                      f"ExecStart={' '.join(map(quote, command)).replace('$', '$$')}\n"
+                      "KillSignal=SIGINT\nTimeoutStopSec=120\nRestart=on-failure\nRestartSec=10\n"
+                      "\n[Install]\nWantedBy=default.target\n")
+        subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
+        subprocess.run(["systemctl", "--user", "enable", service.name], check=True)
+        print(f"  Start: systemctl --user start {service.name}")
+        print(f"  Stop:  systemctl --user stop {service.name}")
+        print("For startup before login, optionally enable systemd lingering for this user.")
+
+
+def lan_address():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        try:
+            sock.connect(("192.0.2.1", 9))  # Select a local route; no datagram is sent.
+            return sock.getsockname()[0]
+        except OSError:
+            print("  No LAN address detected. Replace localhost with this PC's LAN IP on other devices.")
+            return "localhost"
+
+
+def setup(root):
+    section("ARKHIMEDES | LAN PARTY SETUP")
+    print("  New dedicated server + stats dashboard. No existing server or firewall rules are changed.")
+    section("1 / 3  Choose your server")
+    for i, name in enumerate(MAPS, start=1):
+        print(f"  {i}. {name}")
+    map_id = list(MAPS.values())[prompt("Map number", 1, number(1, len(MAPS))) - 1]
+    name = prompt("Server name shown in ARK", "Arkhimedes LAN", server_name)
+    players = prompt("Maximum players", 12, number(1, 70))
+    mode = prompt("Game mode (pve/pvp)", "pve", choice("pve", "pvp"))
+    while True:
+        join_password = getpass.getpass("  Player join password (hidden; Enter for none): ")
+        if not join_password or re.fullmatch(r"[A-Za-z0-9._-]{1,64}", join_password):
+            break
+        print("  Use up to 64 letters, numbers, dots, underscores or dashes.")
+    game_port = prompt("Game port (UDP)", 7777, number(1024, 65534))
+    web_port = prompt("Stats port (TCP)", 8791, number(1024, 65535))
+    plugin = prompt("Install optional AsaApi and LivePositions (y/n)", "n", choice("y", "n")) == "y"
+    autostart = prompt("Register automatic startup (y/n)", "n", choice("y", "n")) == "y"
+    print(f"  Install folder: {root}\n  SteamCMD downloads the dedicated server and its bundled maps.")
+    if prompt("Download and configure now (y/n)", "y", choice("y", "n")) == "n":
+        print("Setup cancelled; no files were changed.")
+        return
+    runtime()
+    settings = configure(root, name, map_id, players, mode, game_port, web_port, plugin, join_password)
+    section("2 / 3  Download dedicated server")
+    update(root, settings)
+    section("3 / 3  Ready to start")
+    show_details(root, settings)
+    if autostart:
+        register_startup(root)
+
+
+def update(root, settings):
+    download_game(root)
+    if settings["plugin"] and not (root / WIN64 / LOADER).is_file():
+        install_plugin(root / "ark", with_asaapi=True)
+
+
+def show_details(root, settings):
+    launcher = "py -3" if WINDOWS else "python3"
+    web_port = read_json(root / "config/server.json")["port"]
+    game_port = settings["game_port"]
+    print(f"  Start now: {launcher} -m arkhimedes.setup_ark start --folder \"{root}\"")
+    print(f"  Stats (after starting): http://{lan_address()}:{web_port}/")
+    print(f"  LAN firewall: UDP {game_port} (game); TCP {web_port} (stats, LAN only).")
+    print(f"  If Steam discovery needs them: UDP {game_port + 1} (peer), UDP 27015 (query).")
+    print("  RCON is off. No router forwarding is needed for a LAN party.")
+    print(f"  Name, map and player cap: {root / 'config/ark.json'}")
+    print(f"  PvE/PvP, rates, join and admin passwords: {root / INI}")
+    print(f"  Stats and agent settings: {root / 'config'}")
+    print(f"  World saves: {root / SAVED / 'SavedArks'}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", nargs="?", choices=("setup", "start", "update"), default="setup")
+    parser.add_argument("--folder", type=Path, default=DEFAULT_FOLDER,
+                        help="managed installation folder (default: ~/Arkhimedes-LAN)")
+    args = parser.parse_args()
+    root = args.folder.expanduser().resolve()
+    try:
+        if args.command == "setup":
+            setup(root)
+        elif args.command == "start":
+            return launch(root)
+        else:
+            update(root, read_json(root / "config/ark.json"))
+    except (RuntimeError, ValueError, OSError, KeyError, EOFError, BadZipFile, tarfile.TarError,
+            subprocess.SubprocessError) as exc:
+        parser.exit(1, f"ARK setup: {exc}\n")
+    except KeyboardInterrupt:
+        parser.exit(130, "\nARK setup interrupted.\n")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

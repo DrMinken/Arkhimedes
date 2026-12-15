@@ -11,6 +11,7 @@ dino dex, awards, player profiles with stats and gear, server performance, and a
 *newsroom* for a TV on the wall.
 
 Named after Archimedes, whose spiral is the shape of the ammonite in the logo.
+Made for LAN parties too: put the live map and newsroom on a shared screen while everyone plays.
 
 ---
 
@@ -82,11 +83,16 @@ Named after Archimedes, whose spiral is the shape of the ammonite in the logo.
 server performance and positions from each autosave.
 **With AsaApi + LivePositions** you also get player positions every 2 seconds, the in-game clock and
 weather, resource harvest locations, kills, breeding progress, and player level/stats/gear.
-Some server managers (for example AscendedPanel) can install and enable AsaApi for you with one setting.
+No ARK server manager is required. The installer can download AsaApi from its maintainers and install
+LivePositions; you then start ARK through `AsaApiLoader.exe` with your usual settings.
 
 ## Quick start
 
-**Linux** (on the machine that runs your ARK server):
+**Hosting a LAN party without an ARK server yet?** Use the [guided setup](docs/getting-started.md#set-up-a-new-ark-server)
+on Windows or Linux. Choose a map, name, player limit, PvE/PvP and join password. The wizard fetches
+SteamCMD and the dedicated server, and prints the LAN dashboard URL and firewall ports.
+
+**Linux with an existing ARK server** (on the machine that runs ARK):
 
 ```bash
 git clone https://github.com/DrMinken/Arkhimedes.git
@@ -97,8 +103,12 @@ cd Arkhimedes
 The installer asks a few questions (each has a sensible default) and then prints the address of your
 page, usually `http://<server-ip>:8791`. That's it.
 
-**Windows**: Arkhimedes runs the same way with Python for Windows; there is no installer script
-yet, so follow the short step-by-step guide in **[docs/windows.md](docs/windows.md)**.
+**Windows**: See **[docs/windows.md](docs/windows.md)** for Arkhimedes setup and the one-command
+AsaApi + LivePositions installer.
+
+**Separate website host**: Run `./install.sh --server-only` on the website host and
+`./install.sh --agent-only` on the ARK host. The agent installer asks for the website URL and its
+shared key. See [Split setup](docs/getting-started.md#run-the-website-on-a-different-machine).
 
 New to running an ARK server? Start with **[docs/getting-started.md](docs/getting-started.md)**.
 
@@ -170,16 +180,19 @@ Ready-made examples are in [config/](config/).
 
 ### The key
 
-Every Arkhimedes installation gets its own random `key`, a password that nobody else has or needs.
+The **shared key** is the password your Arkhimedes agent uses to send stats to your website.
+The website installer creates it for you in `server.json`. **Shared** means the website and its
+agents use the same value; it does not mean you share it with players or other server owners.
 It is used for two things:
 
 1. **Agents prove who they are.** The agent puts the key in every upload, so a stranger can't send fake
    deaths or positions to your page. That's why `key` must be the same in `server.json` and every
-   `agent-<name>.json`. The installer does this for you.
+   `agent-<name>.json`. On one machine the installer copies it for you. On two machines, paste
+   the website's key once when setting up the agent.
 2. **Admin actions on the page.** Viewing is open to everyone allowed in. Editing map pins or the kiosk
    setup asks for the key once, and the browser remembers it.
 
-You never type it in-game and players don't need it. Treat it like a password: don't post it, and if it
+It is not your ARK server password or a server manager token. Players don't need it. Don't post it, and if it
 leaks, put a new random value in all the config files and restart the services.
 
 ## Updating
@@ -190,6 +203,7 @@ cd Arkhimedes && git pull && ./install.sh --yes
 
 Your config, history and map pictures are kept. Reload the page in the browser afterwards; the
 version badge next to the logo shows which release is running (it's also in the `Server` HTTP header).
+For a split setup, repeat the role flag you originally used. Stop ARK before updating its plugin.
 The version number lives in `arkhimedes/__init__.py`.
 `./install.sh --uninstall` stops and removes the services but keeps your data.
 

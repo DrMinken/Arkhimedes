@@ -6,19 +6,10 @@ and save files.
 
 ## Install
 
-1. Install a version of [AsaApi](https://github.com/ArkServerApi/AsaApi) compatible with your ARK
-   server build. In AscendedPanel, enable AsaApi for the instance if the panel offers that setting.
-2. Stop the ARK server before installing the plugin.
-3. Get `LivePositions.zip` from a project release, or build it using the instructions below.
-4. Extract its `LivePositions` folder into:
-
-   ```text
-   ShooterGame/Binaries/Win64/ArkApi/Plugins/LivePositions/
-   ```
-
-   The folder should contain `LivePositions.dll`, `PluginInfo.json` and `config.json`.
-5. Start the server and check the AsaApi/server log for a successful plugin load. The plugin writes
-   `live.json` and `events.jsonl` in its plugin folder; the Arkhimedes agent reads these by default.
+See [Plugin setup](../docs/plugin.md) to install AsaApi and LivePositions on a stopped ARK server
+without a server manager. For your own build, pass `--plugin-zip /path/to/LivePositions.zip` to the
+plugin installer. The plugin writes `live.json` and `events.jsonl` in its plugin folder; the
+Arkhimedes agent reads these by default.
 
 Keep a copy of the previous plugin folder before upgrading. A game update may temporarily make AsaApi
 unavailable until it supports the new server build; do not force-load an incompatible plugin.

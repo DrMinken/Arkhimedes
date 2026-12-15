@@ -10,7 +10,7 @@ parts (2-second positions, clock/weather, harvests, player details) for a while 
 | Arkhimedes server (web page, history) | No | Keeps working | Keeps working |
 | Agent: log events (tames, deaths, joins, tribe log, FPS) | Only on log text | Keeps working | New/changed messages may be missed until the parser is updated |
 | Agent: save files (tribes, roster, positions per autosave) | Only on save format | Keeps working | If the format changes, the agent logs `agent roster:` / `agent positions:` errors, skips that part and keeps sending log events |
-| AsaApi | **Yes** | Usually updates itself within hours; ARK may not start with AsaApi until then | Can take longer; may need a new AsaApi release |
+| AsaApi | **Yes** | May need a compatible release before ARK can start through the loader | Can take longer; may need a new AsaApi release |
 | LivePositions plugin | Through AsaApi | Usually no rebuild needed | May need a rebuild against the new AsaApi |
 
 Nothing in Arkhimedes can stop ARK itself from starting. Only AsaApi can, and you can always start ARK
@@ -18,13 +18,13 @@ without it.
 
 ## Checklist after a game update
 
-1. **Update the server** as usual (AscendedPanel / SteamCMD) and start it.
+1. **Update the server** as usual and start it.
 2. **Does it start?**
    - Yes → check the AsaApi log for `LivePositions` loading, and open the Map tab: online players should
      move every 2 seconds. Done.
    - No, or it crashes on start with AsaApi → AsaApi doesn't support this build yet. **Turn AsaApi off for
-     the instance** (in AscendedPanel set `asaapi=false`, or start `ArkAscendedServer.exe` instead of
-     `AsaApiLoader.exe`) and start again. Everybody can play; Arkhimedes keeps tracking from logs and saves.
+     the instance** by starting `ArkAscendedServer.exe` instead of `AsaApiLoader.exe`. Everybody can play;
+     Arkhimedes keeps tracking from logs and saves.
 3. **Wait for AsaApi** to support the new build (watch the
    [AsaApi releases](https://github.com/ArkServerApi/AsaApi/releases) / Discord), install it if a new
    release is needed, then turn AsaApi back on and restart.
@@ -42,8 +42,8 @@ without it.
 2. Delete `plugin/deps/AsaApi*` and build (`plugin/ci-build.sh`), or just push - CI builds it.
 3. Test on a server, then bump `__version__` in [arkhimedes/__init__.py](../arkhimedes/__init__.py), commit and
    push a tag (`git tag v1.2.0 && git push --tags`). CI publishes `LivePositions.zip` to the release.
-4. Users run `git pull && ./install.sh --yes`; the installer downloads the newest plugin from the release and
-   keeps their plugin `config.json`. Restart ARK to load it.
+4. With ARK stopped, users rerun the [plugin installer](plugin.md#install-asaapi-and-livepositions).
+   It downloads the newest plugin release and keeps their plugin `config.json`. Start ARK through the loader.
 
 ## Updating Arkhimedes itself
 
@@ -51,5 +51,6 @@ without it.
 cd Arkhimedes && git pull && ./install.sh --yes
 ```
 
-This never touches ARK's own files except the LivePositions plugin folder (and only if you say yes). Your
-config, history database and map pictures are kept. The version badge next to the logo shows what's running.
+`--yes` won't install a missing AsaApi loader, but it does update LivePositions if AsaApi is
+present in a combined install. Stop ARK before running it there. On a split setup, use the same
+role flag as at install time. Your config, history database and map pictures are kept.

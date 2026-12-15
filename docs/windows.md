@@ -1,7 +1,10 @@
 # Running Arkhimedes on Windows
 
+Don't have an ARK server yet? Use the [guided LAN-party setup](getting-started.md#set-up-a-new-ark-server)
+instead of setting up the files below by hand.
+
 Arkhimedes is plain Python with no extra packages, so it runs on the same Windows PC as your ARK
-server. There is no installer script for Windows yet. Setup is about 10 minutes of copy and paste.
+server. The website and agent are set up separately below; the optional plugin has a one-command installer.
 
 > The plugin is the same on Windows and Linux. ARK: Survival Ascended servers are Windows programs,
 > and Linux hosts run them through Proton/Wine. So `LivePositions.zip` and AsaApi work unchanged.
@@ -67,6 +70,11 @@ Create the folder `C:\Arkhimedes\config` with two files. Notepad works fine.
   `TheIsland_WP`, `ScorchedEarth_WP` or `Dragontopia_WP`.
 - `instance` is just the name shown on the page.
 
+If the website runs on a different machine, create only the agent config on the ARK PC. Set
+`server_url` to the website's real address (not `localhost`) and use the website host's `key`.
+Run and schedule only the **agent** commands below. See
+[Split setup](getting-started.md#run-the-website-on-a-different-machine) for firewall and HTTPS guidance.
+
 ## 4. Try it
 
 Open two PowerShell windows:
@@ -107,12 +115,20 @@ longer than"*.
 
 ## 6. Live map plugin (optional)
 
-1. Make sure AsaApi is installed for your server (many server managers have a setting for it, or see
-   [AsaApi](https://github.com/ArkServerApi/AsaApi)).
-2. Download `LivePositions.zip` from the
-   [Releases](https://github.com/DrMinken/Arkhimedes/releases) page and extract it so you get
-   `C:\asa-server\ShooterGame\Binaries\Win64\ArkApi\Plugins\LivePositions\LivePositions.dll`.
-3. Restart the ARK server. The agent finds the plugin's `live.json` automatically from `save_dir`.
+1. Back up and stop the ARK server. Install Microsoft's
+   [64-bit Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
+   if it is not already installed.
+2. In PowerShell, run the installer. It downloads AsaApi if missing and installs LivePositions:
+
+   ```powershell
+   cd C:\Arkhimedes
+   py -m arkhimedes.install_plugin "C:\asa-server" --with-asaapi
+   ```
+
+3. In your usual ARK `.bat` file or shortcut, replace `ArkAscendedServer.exe` with
+   `AsaApiLoader.exe` in the same `Win64` directory. Keep the existing arguments. Start ARK through
+   the loader and check the AsaApi log for LivePositions. The agent finds `live.json` automatically
+   from `save_dir`.
 
 See [plugin.md](plugin.md) for details, and [updates.md](updates.md) for what to do when ARK updates.
 
