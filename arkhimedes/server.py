@@ -153,8 +153,11 @@ class Store:
             if not self.db.execute("SELECT 1 FROM pins LIMIT 1").fetchone():
                 self.db.executemany("INSERT INTO pins(map,layer,lat,lon,note) VALUES(?,?,?,?,?)", SEED_PINS)
                 self.db.commit()
-            # Plugins before 1.2.0 sent stack sizes instead of crafting completions.
-            self.db.execute("DELETE FROM events WHERE type='craft' AND json_extract(data, '$.unit') IS NOT 'completion'")
+            # Plugins before 1.2.0 stored the resulting stack size as qty, one record per completed craft.
+            self.db.execute("""UPDATE events SET data = json_set(data, '$.qty', 1, '$.unit', 'completion',
+                '$.player', CASE json_extract(data, '$.player') WHEN 'Unknown' THEN ''
+                                 ELSE COALESCE(json_extract(data, '$.player'), '') END)
+                WHERE type='craft' AND json_extract(data, '$.unit') IS NOT 'completion'""")
             self.db.commit()
 
     def _heat_backfill(self):

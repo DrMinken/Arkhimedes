@@ -9,7 +9,7 @@ from arkhimedes.server import Store, summary
 
 
 class CraftingTests(unittest.TestCase):
-    def test_stack_sizes_are_removed_and_unattributed_crafts_do_not_credit_players(self):
+    def test_stored_stack_sizes_become_single_crafts_and_unattributed_crafts_do_not_credit_players(self):
         now = int(time.time())
         events = [
             {"id": "join", "type": "join", "name": "A"},
@@ -30,18 +30,19 @@ class CraftingTests(unittest.TestCase):
                                [(e["id"], "Hog3", now, e["type"], json.dumps(e)) for e in events[1:3]])
             store = Store(path)
             stack.enter_context(contextlib.closing(store.db))
-            store.ingest("Hog3", events[:1] + events[3:4], None)
+            store.ingest("Hog3", events[:1] + events[3:4], None)  # an outdated plugin's stack size is refused
             before = summary(store, "Hog3")
-            self.assertFalse(before["crafting_source"])
-            self.assertEqual(before["daily"]["crafts"], 0)
-            self.assertEqual(store.events("Hog3", ["craft"]), [])
+            self.assertEqual(before["unattributed_crafts"], [("Metal Ingot", 2)])
+            self.assertEqual(before["daily"]["crafts"], 2)
+            self.assertEqual({e["id"] for e in store.events("Hog3", ["craft"])}, {"old-forge-1", "old-forge-2"})
 
             store.ingest("Hog3", events[4:], None)
             report = summary(store, "Hog3")
             self.assertTrue(report["crafting_source"])
             self.assertEqual(report["crafted"], {"A": [("Gunpowder", 2)]})
-            self.assertEqual(report["unattributed_crafts"], [("Metal Ingot", 3)])
-            self.assertEqual(report["daily"]["crafts"], 5)
+            self.assertEqual(report["unattributed_crafts"], [("Metal Ingot", 5)])
+            self.assertEqual(report["daily"]["crafts"], 7)
             self.assertEqual([(p["name"], p["crafted"]) for p in report["players"]], [("A", 2)])
-            self.assertEqual({e["id"] for e in report["feed"] if e["type"] == "craft"}, {"new-player", "new-forge"})
-            self.assertEqual(len(store.events("Hog3", ["craft"])), 2)
+            self.assertEqual({e["id"] for e in report["feed"] if e["type"] == "craft"},
+                             {"old-forge-1", "old-forge-2", "new-player", "new-forge"})
+            self.assertEqual(len(store.events("Hog3", ["craft"])), 4)
