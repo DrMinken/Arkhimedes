@@ -9,5 +9,6 @@
   "Valguero_WP":      {"title": "Valguero",       "image": "Valguero_WP.png",      "gps": 8161,  "verified": false},
   "Astraeos_WP":      {"title": "Astraeos",       "image": "Astraeos_WP.png",      "verified": false},
   "LostColony_WP":    {"title": "Lost Colony",    "image": "LostColony_WP.png",    "verified": false},
+  "Genesis_WP":       {"title": "Genesis: Part 1", "image": "Genesis_WP.png",      "verified": false},
   "Dragontopia_WP":   {"title": "Dragontopia",    "image": "Dragontopia_WP.png",   "gps": 38000, "verified": true}
 }

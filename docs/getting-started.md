@@ -15,6 +15,12 @@ Run as a regular user, not as administrator/root.
   (`lib32gcc-s1` on Debian/Ubuntu). Wine setup varies by distro; ARK does not have a native Linux
   server. Then run `./install.sh --new-server` from your checkout.
 
+Arkhimedes is for **ARK: Survival Ascended** (the Unreal Engine 5 remaster) only, not ARK: Survival
+Evolved. The wizard offers every official ASA map shipped with the dedicated server: The Island,
+Scorched Earth, The Center, Aberration, Extinction, Astraeos, Ragnarok, Valguero, Lost Colony,
+Genesis: Part 1 and Dragontopia. Astraeos, Lost Colony and Dragontopia are paid DLC: the server
+downloads them for free, but every player needs to own the map to join.
+
 Choose an official map, server name, player limit, PvE/PvP, and an optional **player join password**.
 Players use that password in ARK; it is separate from the ARK admin password and the dashboard's
 shared key. The wizard downloads Valve's SteamCMD and the dedicated server anonymously, then sets
@@ -23,7 +29,7 @@ need to find separate downloads. LivePositions and its AsaApi loader are optiona
 
 ![LAN setup wizard showing map choices, game settings, optional plugin and auto-start, and the final dashboard URL, ports and config paths](images/lan-setup-demo.webp)
 
-*Demo: Ragnarok, 16 players and PvE. Downloads and startup registration were skipped for the preview.*
+*Demo: Dragontopia, 16 players and PvE. Downloads and startup registration were skipped for the preview.*
 
 The wizard prints your dashboard URL, port numbers, config paths and start command. It does not
 open firewall ports or forward your router. For a LAN party, allow the game UDP port and the

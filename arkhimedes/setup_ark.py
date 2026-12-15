@@ -20,15 +20,21 @@ from zipfile import BadZipFile
 
 from .install_plugin import LOADER, install as install_plugin, stage
 
+# Official ARK: Survival Ascended maps shipped in the dedicated server app, in release order.
 MAPS = {
     "The Island": "TheIsland_WP",
     "Scorched Earth": "ScorchedEarth_WP",
     "The Center": "TheCenter_WP",
     "Aberration": "Aberration_WP",
     "Extinction": "Extinction_WP",
+    "Astraeos": "Astraeos_WP",
     "Ragnarok": "Ragnarok_WP",
     "Valguero": "Valguero_WP",
+    "Lost Colony": "LostColony_WP",
+    "Genesis: Part 1": "Genesis_WP",
+    "Dragontopia": "Dragontopia_WP",
 }
+PAID = {"Astraeos", "Lost Colony", "Dragontopia"}
 APP = "2430930"
 BOOTSTRAP = "https://steamcdn-a.akamaihd.net/client/installer/"
 WINDOWS = sys.platform == "win32"
@@ -281,7 +287,8 @@ def setup(root):
     print("  New dedicated server + stats dashboard. No existing server or firewall rules are changed.")
     section("1 / 3  Choose your server")
     for i, name in enumerate(MAPS, start=1):
-        print(f"  {i}. {name}")
+        print(f"  {i:>2}. {name}" + ("  (paid DLC)" if name in PAID else ""))
+    print("  Paid DLC maps: the server is free, but every player must own the map.")
     map_id = list(MAPS.values())[prompt("Map number", 1, number(1, len(MAPS))) - 1]
     name = prompt("Server name shown in ARK", "Arkhimedes LAN", server_name)
     players = prompt("Maximum players", 12, number(1, 70))
