@@ -20,7 +20,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq wine64 msitools cmake ninja-build zip
+      - name: Install build tools from Ubuntu repositories
+        run: |
+          sources=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+          sudo apt-get "${sources[@]}" update -qq
+          sudo apt-get "${sources[@]}" install -y -qq wine64 msitools cmake ninja-build zip
       - uses: actions/cache@v4
         with:
           path: plugin/deps/msvc
