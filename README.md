@@ -15,6 +15,75 @@ Made for LAN parties too: put the live map and newsroom on a shared screen while
 
 ---
 
+## Quick start
+
+Arkhimedes is for **ARK: Survival Ascended** (the Unreal Engine 5 game) only, not ARK: Survival
+Evolved. Pick the path that matches you:
+
+### 🆕 Set up a new ARK server (LAN party ready)
+
+No ARK server yet? One guided setup installs the dedicated server **and** Arkhimedes. You choose the
+map, server name, player limit, PvE/PvP and an optional join password; it downloads SteamCMD and the
+server, then prints the dashboard address, firewall ports and where every config file lives.
+
+**Linux** (needs 64-bit Wine, `xvfb`, `xauth` and `lib32gcc-s1`):
+
+```bash
+git clone https://github.com/DrMinken/Arkhimedes.git
+cd Arkhimedes
+./install.sh --new-server
+```
+
+**Windows** (needs [Python 3](https://www.python.org/downloads/) and Git):
+
+```bat
+git clone https://github.com/DrMinken/Arkhimedes.git
+cd Arkhimedes
+py -3 -m arkhimedes.setup_ark
+```
+
+Every official ASA map is offered: The Island, Scorched Earth, The Center, Aberration, Extinction,
+Astraeos, Ragnarok, Valguero, Lost Colony, Genesis: Part 1 and Dragontopia. Paid DLC maps
+(Astraeos, Lost Colony, Dragontopia) cost nothing for the server, but every player must own them.
+
+<p align="center"><img src="docs/images/lan-setup-demo.webp" alt="The new-server setup wizard: map choice, settings, download and the final dashboard address" width="760"></p>
+
+Full walkthrough: [Set up a new ARK server](docs/getting-started.md#set-up-a-new-ark-server).
+
+### ➕ Add Arkhimedes to an existing ARK server
+
+Already running ASA (with or without a server manager)? Arkhimedes only reads it; your game settings
+stay as they are.
+
+**Linux**, on the machine that runs ARK:
+
+```bash
+git clone https://github.com/DrMinken/Arkhimedes.git
+cd Arkhimedes
+./install.sh
+```
+
+The installer finds your ARK servers, asks a few questions (each has a sensible default), can install
+the optional AsaApi + LivePositions plugin, and prints your page address, usually
+`http://<server-ip>:8791`.
+
+**Windows**: follow **[docs/windows.md](docs/windows.md)** (a few config lines and one launcher), then
+optionally add the live-map plugin with
+`py -m arkhimedes.install_plugin "C:\asa-server" --with-asaapi`.
+
+**Website on another machine**: run `./install.sh --server-only` on the website host and
+`./install.sh --agent-only` on the ARK host. See [Split setup](docs/getting-started.md#run-the-website-on-a-different-machine).
+
+| I want to… | Read |
+|---|---|
+| set up from scratch, step by step | [docs/getting-started.md](docs/getting-started.md) |
+| run it on a Windows PC | [docs/windows.md](docs/windows.md) |
+| get live positions, the clock/weather, resources, kills and player details | [docs/plugin.md](docs/plugin.md) |
+| use another map, or add a map picture | [docs/maps.md](docs/maps.md) |
+| let friends outside my home see the page, with HTTPS | [docs/public.md](docs/public.md) |
+| know what to do when ARK or AsaApi updates | [docs/updates.md](docs/updates.md) |
+
+
 ## Features
 
 **Live world map**
@@ -85,41 +154,6 @@ server performance and positions from each autosave.
 weather, resource harvest locations, kills, breeding progress, and player level/stats/gear.
 No ARK server manager is required. The installer can download AsaApi from its maintainers and install
 LivePositions; you then start ARK through `AsaApiLoader.exe` with your usual settings.
-
-## Quick start
-
-**Hosting a LAN party without an ARK server yet?** Use the [guided setup](docs/getting-started.md#set-up-a-new-ark-server)
-on Windows or Linux. Choose a map, name, player limit, PvE/PvP and join password. The wizard fetches
-SteamCMD and the dedicated server, and prints the LAN dashboard URL and firewall ports.
-
-**Linux with an existing ARK server** (on the machine that runs ARK):
-
-```bash
-git clone https://github.com/DrMinken/Arkhimedes.git
-cd Arkhimedes
-./install.sh
-```
-
-The installer asks a few questions (each has a sensible default) and then prints the address of your
-page, usually `http://<server-ip>:8791`. That's it.
-
-**Windows**: See **[docs/windows.md](docs/windows.md)** for Arkhimedes setup and the one-command
-AsaApi + LivePositions installer.
-
-**Separate website host**: Run `./install.sh --server-only` on the website host and
-`./install.sh --agent-only` on the ARK host. The agent installer asks for the website URL and its
-shared key. See [Split setup](docs/getting-started.md#run-the-website-on-a-different-machine).
-
-New to running an ARK server? Start with **[docs/getting-started.md](docs/getting-started.md)**.
-
-| I want to… | Read |
-|---|---|
-| set up from scratch, step by step | [docs/getting-started.md](docs/getting-started.md) |
-| run it on a Windows PC | [docs/windows.md](docs/windows.md) |
-| get live positions, the clock/weather, resources, kills and player details | [docs/plugin.md](docs/plugin.md) |
-| use a map other than Dragontopia, or add a map picture | [docs/maps.md](docs/maps.md) |
-| let friends outside my home see the page, with HTTPS | [docs/public.md](docs/public.md) |
-| know what to do when ARK or AsaApi updates | [docs/updates.md](docs/updates.md) |
 
 ## How it works
 
