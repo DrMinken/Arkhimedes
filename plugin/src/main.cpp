@@ -87,6 +87,18 @@ namespace
 	nlohmann::json PlayerDetail(AShooterCharacter* ch)
 	{
 		nlohmann::json d = nlohmann::json::object();
+		d["female"] = ch->IsFemale();
+		{
+			// character-creator sliders (offsets from default, -0.5..0.5) and skin/hair/eye colours
+			const float* bones = ch->RawBoneModifiersField()();
+			d["body"] = nlohmann::json::array();
+			for (int i = 0; i < 26; ++i)
+				d["body"].push_back(Num(bones[i]));
+			const FLinearColor* col = ch->BodyColorsField()();
+			d["colors"] = nlohmann::json::array();
+			for (int i = 0; i < 4; ++i)
+				d["colors"].push_back({ Num(col[i].R), Num(col[i].G), Num(col[i].B) });
+		}
 		if (UPrimalCharacterStatusComponent* st = ch->MyCharacterStatusComponentField())
 		{
 			d["level"] = st->GetCharacterLevel();

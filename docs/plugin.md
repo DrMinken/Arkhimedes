@@ -12,6 +12,7 @@ in-game clock/weather, harvest locations, and additional player, breeding and ki
 | In-game clock, day, weather, fog of war that clears as you fly | – | ✅ |
 | Resource atlas (where metal, crystal, oil… was harvested) | – | ✅ |
 | Kills, breeding progress, player level, stats and gear | – | ✅ |
+| Character body sliders, skin/hair colours and male/female (for the character card, 1.5+) | – | ✅ |
 | Map lines up automatically on any (modded) map | uses built-in map list | ✅ reports the map's own GPS settings |
 | Tames, deaths, tribes, playtime, dino dex, awards, server health | ✅ | ✅ |
 

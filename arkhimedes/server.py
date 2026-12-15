@@ -406,6 +406,15 @@ def clean_detail(d):
         return None
     out = {k: int(d[k]) for k in ("level", "points") if _num(d.get(k), 0, 100000)}
     out.update({k: round(float(d[k]), 1) for k in ("xp", "xp_next") if _num(d.get(k), 0, 1e12)})
+    if isinstance(d.get("female"), bool):
+        out["female"] = d["female"]
+    body = d.get("body")
+    if isinstance(body, list) and all(_num(v, -1, 1) for v in body[:26]):
+        out["body"] = [round(float(v), 3) for v in body[:26]]
+    colors = d.get("colors")
+    if isinstance(colors, list):
+        out["colors"] = [[round(float(c), 3) for c in rgb[:3]] for rgb in colors[:4]
+                         if isinstance(rgb, list) and len(rgb) >= 3 and all(_num(c, 0, 16) for c in rgb[:3])]
     stats = d.get("stats") if isinstance(d.get("stats"), dict) else {}
     out["stats"] = {k: {f: (int(v[f]) if f == "pts" else round(float(v[f]), 2)) for f in ("cur", "max", "pts")
                         if _num(v.get(f), -1e7, 1e7)}

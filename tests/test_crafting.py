@@ -46,3 +46,20 @@ class CraftingTests(unittest.TestCase):
             self.assertEqual({e["id"] for e in report["feed"] if e["type"] == "craft"},
                              {"old-forge-1", "old-forge-2", "new-player", "new-forge"})
             self.assertEqual(len(store.events("Hog3", ["craft"])), 4)
+
+
+class CleanDetailBodyTest(unittest.TestCase):
+    def test_keeps_valid_body_and_colours(self):
+        from arkhimedes.server import clean_detail
+        out = clean_detail({"female": True, "body": [0.5, -0.5] + [0] * 24,
+                            "colors": [[0.4, 0.2, 0.1, 1], [0.05, 0.03, 0.02]]})
+        self.assertTrue(out["female"])
+        self.assertEqual(out["body"][:2], [0.5, -0.5])
+        self.assertEqual(out["colors"], [[0.4, 0.2, 0.1], [0.05, 0.03, 0.02]])
+
+    def test_rejects_bad_values(self):
+        from arkhimedes.server import clean_detail
+        out = clean_detail({"female": "yes", "body": [0, 5], "colors": [[-1, 0, 0], "red"]})
+        self.assertNotIn("female", out)
+        self.assertNotIn("body", out)
+        self.assertEqual(out["colors"], [])
