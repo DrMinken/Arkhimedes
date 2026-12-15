@@ -131,12 +131,12 @@ optionally add the live-map plugin with
 
 | | |
 |---|---|
+| ![Player profile with equipped gear, stats, last known location and recent activity](docs/images/player-profile.webp) **Player profile** | ![Server health, ARK version, patch notes and performance charts](docs/images/server.webp) **Server health** |
 | ![Overview](docs/images/overview.webp) **Overview** | ![Live map](docs/images/map.webp) **Live map with fog of war** |
 | ![Heat map](docs/images/map-heat.webp) **Heat map** | ![Resources](docs/images/resources.webp) **Resource atlas** |
-| ![Dino dex](docs/images/dinos.webp) **Dino dex** | ![Player profile](docs/images/profile.webp) **Player profile** |
-| ![Awards](docs/images/awards.webp) **Awards** | ![Server](docs/images/server.webp) **Server health** |
+| ![Dino dex](docs/images/dinos.webp) **Dino dex** | ![Awards](docs/images/awards.webp) **Awards** |
 | ![Breeding](docs/images/breeding.webp) **Breeding** | ![Daily](docs/images/daily.webp) **Daily** |
-| ![Kiosk](docs/images/kiosk.webp) **Kiosk mode** | ![Kiosk setup](docs/images/kiosksetup.webp) **Kiosk setup** |
+| ![Kiosk Workshop story grouping repeated crafting completions by item](docs/images/kiosk.webp) **Kiosk mode: Workshop story** | ![Kiosk setup](docs/images/kiosksetup.webp) **Kiosk setup** |
 
 *All screenshots use made-up demo players.*
 
