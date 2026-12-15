@@ -968,18 +968,21 @@ function kStory(e){ const who=e.player||e.name||'A survivor', sp=e.species;
       if(v.kind==='tame') return {tag:'Tragedy',kc:'#7a0f1e',img:sImg(v.species,'dossier'),h:`${v.name||v.species} the ${v.species||'tame'} has fallen`,p:`Lvl ${v.level??'–'} · taken by ${kn}. ${v.tribe||'The tribe'} is in mourning.`};
       return {tag:'Hunter',kc:'#c98a00',img:sImg(v.species,'dossier'),h:`${kn} takes down a Lvl ${v.level??'–'} ${v.species||'creature'}!`,p:pick(['The island food chain has a new headline.','Witnesses report an impressive hunt.','Dinner is served.'])}; }
     case 'join': return {tag:'Arrival',kc:'#2f6bff',icon:IC.users,h:`${who} has washed ashore`,p:pick(['The island welcomes back a survivor.','Local dinos have been notified.','Lock up your berries.'])};
-    case 'craft': return {tag:'Workshop',kc:'#7b4dff',img:'img/item?name='+encodeURIComponent(e.item||''),iconImg:1,icon:IC.hammer,h:`${e.player||e.station||'Unattributed'}: ${e.qty||1} ${(e.qty||1)===1?'craft':'crafts'} completed`,p:e.list||e.item};
+    case 'craft': return {tag:'Workshop',kc:'#7b4dff',img:'img/item?name='+encodeURIComponent(e.item||''),iconImg:1,icon:IC.hammer,h:`${e.player||e.station||'Unattributed'}: ${e.qty||1} ${(e.qty||1)===1?'craft':'crafts'} completed`,p:craftList(e.items)||e.item};
     case 'tribe_log': return {tag:'Tribe News',kc:'#c98a00',icon:IC.flag,h:(e.text||'').replace(/[!.]$/,'').slice(0,80),p:e.tribe||''};
     case 'build': return {tag:'Construction',kc:'#7b4dff',icon:IC.home2,h:`${who} built ${e.qty>1?e.qty+' ':''}${e.structure||'a structure'}`,p:e.tribe||'A new addition to the island.'};
     case 'destroyed': return {tag:'Breaking News',kc:'#7a0f1e',icon:IC.home2,h:`${e.qty>1?e.qty+' ':''}${e.structure||'A structure'} destroyed`,p:e.tribe||'The island has changed.'};
     case 'birth': return {tag:'New Arrival',kc:'#2e9b69',img:sImg(sp,'dossier'),h:`A ${sp||'baby dino'} has been born!`,p:`${e.dino||sp||'A new creature'} joins ${e.tribe||'the island'}.`};
     case 'gestation': return {tag:'Breeding News',kc:'#c98a00',img:sImg(sp,'dossier'),h:`${e.dino||sp||'A dino'} is expecting`,p:`${e.tribe||'A tribe'} has a new breeding project.`};
   } return null; }
+function craftList(items){ if(!items) return '';
+  const l=Object.entries(items).sort((a,b)=>b[1]-a[1]), s=l.slice(0,3).map(([k,n])=>n>1?`${k} ×${n}`:k).join(', ');
+  return l.length>3?`${s} and ${l.length-3} more`:s; }
 function kQueue(evs){ // evs oldest first; group crafts by player or station
   const out=[], cr=new Map(), nw=KC().news; for(const e of evs){ if(e.type==='leave'||nw[kType(e)]===false) continue;
     if(e.type==='craft'){ const key=JSON.stringify([e.player||'',e.player?'':e.station||'']), g=cr.get(key);
-      if(g){ g.qty+=e.qty||1; g.list+=', '+e.item; continue; }
-      const story={...e,qty:e.qty||1,list:e.item}; cr.set(key,story); out.push(story); continue; } out.push(e); }
+      const g2=g||{...e,qty:0,items:{}}; g2.qty+=e.qty||1; g2.items[e.item||'?']=(g2.items[e.item||'?']||0)+(e.qty||1);
+      if(!g){ cr.set(key,g2); out.push(g2); } continue; } out.push(e); }
   for(const e of out.slice(-6)){ const s=kStory(e); if(s) KS.q.push(s); } kNext(); }
 function kCheckNews(){ if(!D) return; const keys=D.feed.map(kKey);
   if(!KS.seen){ KS.seen=new Set(keys); if(TAB==='kiosk'&&/[?&]demo/.test(location.search)) setTimeout(kDemo,1500); return; }
