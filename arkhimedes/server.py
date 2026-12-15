@@ -1,6 +1,7 @@
 """Arkhimedes server: stores events from one or more agents and serves a read-only
 stats page. Pages are only served to local network addresses; agents need the key."""
 import collections
+import gzip
 import hmac
 import ipaddress
 import json
@@ -899,8 +900,15 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps(body).encode()
         elif isinstance(body, str):
             body = body.encode()
+        zipped = (len(body) > 1024 and not ctype.startswith("image/")
+                  and "gzip" in self.headers.get("Accept-Encoding", ""))
+        if zipped:
+            body = gzip.compress(body, 6)
         self.send_response(code)
         self.send_header("Content-Type", ctype)
+        if zipped:
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "max-age=86400" if cache else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
