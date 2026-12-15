@@ -18,6 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
 
+from . import ui
 from .install_plugin import LOADER, install as install_plugin, stage
 
 # Official ARK: Survival Ascended maps shipped in the dedicated server app, in release order.
@@ -46,19 +47,13 @@ INI = SAVED / "Config/WindowsServer/GameUserSettings.ini"
 DEFAULT_FOLDER = Path.home() / "Arkhimedes-LAN"
 
 
-def section(title):
-    line = f"\n{'=' * 14}  {title}  {'=' * 14}"
-    colored = sys.stdout.isatty() and not WINDOWS and "NO_COLOR" not in os.environ
-    print(f"\033[1;36m{line}\033[0m" if colored else line, flush=True)
-
-
 def prompt(label, default, parse=str):
     while True:
-        value = input(f"  {label} [{default}]: ").strip() or str(default)
+        value = input(f"  {ui.icon('❓', '?')}  {label} [{default}]: ").strip() or str(default)
         try:
             return parse(value)
         except ValueError as exc:
-            print(f"  {exc}")
+            ui.warn(str(exc))
 
 
 def number(low, high):
@@ -128,7 +123,9 @@ def configure(root, name, map_id, players, mode, game_port, web_port, plugin, jo
 def steamcmd(directory):
     executable = directory / ("steamcmd.exe" if WINDOWS else "steamcmd.sh")
     if executable.is_file():
+        ui.ok("SteamCMD found")
         return executable
+    ui.info("Downloading SteamCMD from Valve")
     directory.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="arkhimedes-steamcmd-") as temp:
         work = Path(temp)
@@ -153,6 +150,7 @@ def steamcmd(directory):
                     with source, target.open("wb") as out:
                         shutil.copyfileobj(source, out)
                     target.chmod(0o755)
+    ui.ok("SteamCMD downloaded")
     return executable
 
 
@@ -161,6 +159,7 @@ def download_game(root):
     command = [str(exe), "+@ShutdownOnFailedCommand", "1", "+@NoPromptForPassword", "1",
                "+@sSteamCmdForcePlatformType", "windows", "+force_install_dir", str(root / "ark"),
                "+login", "anonymous", "+app_update", APP, "validate", "+quit"]
+    ui.info(f"Downloading/updating the ARK dedicated server (Steam app {APP}). This can take a while")
     try:
         subprocess.run(command, cwd=exe.parent, check=True)
     except (FileNotFoundError, subprocess.CalledProcessError) as exc:
@@ -168,6 +167,7 @@ def download_game(root):
         raise RuntimeError(f"SteamCMD could not install/update app {APP}: {exc}.{hint}") from exc
     if not (root / WIN64 / GAME_EXE).is_file():
         raise RuntimeError("SteamCMD finished without installing ArkAscendedServer.exe. Check the download output.")
+    ui.ok("ARK dedicated server is installed and up to date")
 
 
 def runtime():
@@ -253,7 +253,8 @@ def register_startup(root):
         user = subprocess.check_output(["whoami"], text=True).strip()
         subprocess.run(["schtasks", "/Create", "/TN", label, "/SC", "ONLOGON", "/RU", user, "/IT",
                         "/TR", subprocess.list2cmdline(command)], check=True)
-        print(f"Windows sign-in task: {label}. Sign out/in to start it, or use Task Scheduler.")
+        ui.ok(f"Windows sign-in task created: {label}")
+        ui.setting("🔁", "Starts", "when you sign in (or run it from Task Scheduler)")
     else:
         def quote(value):
             return json.dumps(str(value), ensure_ascii=False).replace("%", "%%")
@@ -267,9 +268,10 @@ def register_startup(root):
                       "\n[Install]\nWantedBy=default.target\n")
         subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
         subprocess.run(["systemctl", "--user", "enable", service.name], check=True)
-        print(f"  Start: systemctl --user start {service.name}")
-        print(f"  Stop:  systemctl --user stop {service.name}")
-        print("For startup before login, optionally enable systemd lingering for this user.")
+        ui.ok(f"Startup service enabled: {service.name}")
+        ui.setting("▶️", "Start", f"systemctl --user start {service.name}")
+        ui.setting("⏹️", "Stop", f"systemctl --user stop {service.name}")
+        ui.setting("🔁", "Start at boot without login", f"sudo loginctl enable-linger {getpass.getuser()}")
 
 
 def lan_address():
@@ -278,63 +280,85 @@ def lan_address():
             sock.connect(("192.0.2.1", 9))  # Select a local route; no datagram is sent.
             return sock.getsockname()[0]
         except OSError:
-            print("  No LAN address detected. Replace localhost with this PC's LAN IP on other devices.")
+            ui.warn("No LAN address detected. Replace localhost with this PC's LAN IP on other devices.")
             return "localhost"
 
 
 def setup(root):
-    section("ARKHIMEDES | LAN PARTY SETUP")
-    print("  New dedicated server + stats dashboard. No existing server or firewall rules are changed.")
-    section("1 / 3  Choose your server")
-    for i, name in enumerate(MAPS, start=1):
-        print(f"  {i:>2}. {name}" + ("  (paid DLC)" if name in PAID else ""))
-    print("  Paid DLC maps: the server is free, but every player must own the map.")
-    map_id = list(MAPS.values())[prompt("Map number", 1, number(1, len(MAPS))) - 1]
+    ui.banner("ARK: Survival Ascended LAN party server + live stats dashboard")
+    ui.setting("🖥️", "Platform", "Windows" if WINDOWS else "Linux (Wine)")
+    ui.setting("📁", "Install folder", str(root))
+    ui.setting("🛡️", "Firewall and router", "not changed")
+    ui.heading("🗺️", "Choose a map")
+    for i, title in enumerate(MAPS, start=1):
+        print(f"     {i:>2}. {title}" + (ui.paint("  (paid DLC)", "33") if title in PAID else ""))
+    print(ui.paint("     Paid DLC maps: the server is free, but every player must own the map.", "2"))
+    title = list(MAPS)[prompt("Map number", 1, number(1, len(MAPS))) - 1]
+    map_id = MAPS[title]
+    ui.heading("⚙️", "Server settings")
     name = prompt("Server name shown in ARK", "Arkhimedes LAN", server_name)
     players = prompt("Maximum players", 12, number(1, 70))
     mode = prompt("Game mode (pve/pvp)", "pve", choice("pve", "pvp"))
     while True:
-        join_password = getpass.getpass("  Player join password (hidden; Enter for none): ")
+        join_password = getpass.getpass(f"  {ui.icon('🔒', '?')}  Player join password (hidden; Enter for none): ")
         if not join_password or re.fullmatch(r"[A-Za-z0-9._-]{1,64}", join_password):
             break
-        print("  Use up to 64 letters, numbers, dots, underscores or dashes.")
+        ui.warn("Use up to 64 letters, numbers, dots, underscores or dashes.")
     game_port = prompt("Game port (UDP)", 7777, number(1024, 65534))
     web_port = prompt("Stats port (TCP)", 8791, number(1024, 65535))
     plugin = prompt("Install optional AsaApi and LivePositions (y/n)", "n", choice("y", "n")) == "y"
     autostart = prompt("Register automatic startup (y/n)", "n", choice("y", "n")) == "y"
-    print(f"  Install folder: {root}\n  SteamCMD downloads the dedicated server and its bundled maps.")
+
+    ui.heading("📋", "Using these settings")
+    ui.setting("🗺️", "Map", title + (" (paid DLC)" if title in PAID else ""))
+    ui.setting("🏷️", "Server name", name)
+    ui.setting("👥", "Max players", str(players))
+    ui.setting("⚔️", "Game mode", {"pve": "PvE", "pvp": "PvP"}[mode])
+    ui.setting("🔒", "Join password", "set" if join_password else "none")
+    ui.setting("🎮", "Game port", f"{game_port}/udp")
+    ui.setting("📊", "Stats port", f"{web_port}/tcp")
+    ui.setting("🧩", "Live map plugin", "AsaApi + LivePositions" if plugin else "off")
+    ui.setting("🔁", "Automatic startup",
+               ("Windows sign-in task" if WINDOWS else "systemd user service") if autostart else "off")
+    ui.setting("📁", "Install folder", str(root))
+    print(f"\n  {ui.icon('🚀', '>>')}  " + ui.paint("Creating an ARK: Survival Ascended LAN server using the above settings", "1;32"))
     if prompt("Download and configure now (y/n)", "y", choice("y", "n")) == "n":
-        print("Setup cancelled; no files were changed.")
+        ui.warn("Setup cancelled; no files were changed.")
         return
+    print()
     runtime()
+    ui.ok("Runtime requirements found" + ("" if WINDOWS else " (Wine, xvfb, xauth)"))
     settings = configure(root, name, map_id, players, mode, game_port, web_port, plugin, join_password)
-    section("2 / 3  Download dedicated server")
+    ui.ok("Server, dashboard and agent configuration written")
     update(root, settings)
-    section("3 / 3  Ready to start")
-    show_details(root, settings)
     if autostart:
         register_startup(root)
+    ui.heading("🎉", "Your LAN server is ready")
+    show_details(root, settings)
 
 
 def update(root, settings):
     download_game(root)
     if settings["plugin"] and not (root / WIN64 / LOADER).is_file():
+        ui.info("Installing AsaApi and LivePositions")
         install_plugin(root / "ark", with_asaapi=True)
+        ui.ok("AsaApi and LivePositions installed")
 
 
 def show_details(root, settings):
     launcher = "py -3" if WINDOWS else "python3"
     web_port = read_json(root / "config/server.json")["port"]
     game_port = settings["game_port"]
-    print(f"  Start now: {launcher} -m arkhimedes.setup_ark start --folder \"{root}\"")
-    print(f"  Stats (after starting): http://{lan_address()}:{web_port}/")
-    print(f"  LAN firewall: UDP {game_port} (game); TCP {web_port} (stats, LAN only).")
-    print(f"  If Steam discovery needs them: UDP {game_port + 1} (peer), UDP 27015 (query).")
-    print("  RCON is off. No router forwarding is needed for a LAN party.")
-    print(f"  Name, map and player cap: {root / 'config/ark.json'}")
-    print(f"  PvE/PvP, rates, join and admin passwords: {root / INI}")
-    print(f"  Stats and agent settings: {root / 'config'}")
-    print(f"  World saves: {root / SAVED / 'SavedArks'}")
+    ui.setting("▶️", "Start now", f'{launcher} -m arkhimedes.setup_ark start --folder "{root}"')
+    ui.setting("🌐", "Stats page (after starting)", f"http://{lan_address()}:{web_port}/")
+    ui.setting("🧱", "LAN firewall", f"UDP {game_port} (game), TCP {web_port} (stats, LAN only)")
+    ui.setting("📡", "If Steam discovery needs them", f"UDP {game_port + 1} (peer), UDP 27015 (query)")
+    ui.setting("🔐", "RCON", "off. No router forwarding is needed for a LAN party")
+    ui.heading("🗂️", "Config files")
+    ui.setting("📄", "Name, map and player cap", str(root / "config/ark.json"))
+    ui.setting("📄", "PvE/PvP, rates, join and admin passwords", str(root / INI))
+    ui.setting("📄", "Stats and agent settings", str(root / "config"))
+    ui.setting("💾", "World saves", str(root / SAVED / "SavedArks"))
 
 
 def main():

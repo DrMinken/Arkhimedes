@@ -629,14 +629,20 @@ namespace
 			}
 			if (player.empty())
 				player = U8(item->CrafterCharacterNameField());
+			if (player == "Unknown")
+				player.clear();
 			const std::string name = U8(item->DescriptiveNameBaseField());
 			if (name.empty())
 				return;
-			const int qty = std::max(1, item->ItemQuantityField());
-			Group("craft", player.empty() ? tribe : player, name, station,
-			      { {"player", player.empty() ? tribe : player}, {"tribe", tribe}, {"item", name}, {"station", station} }, qty);
+			// NotifyCraftedItem can receive the entire destination stack after merging.
+			Group("craft", player, name, station,
+			      { {"player", player}, {"tribe", tribe}, {"item", name}, {"station", station},
+			        {"unit", "completion"} }, 1);
 		}
-		catch (const std::exception&) {}
+		catch (const std::exception& e)
+		{
+			Log::GetLog()->warn("LivePositions: could not record crafting completion: {}", e.what());
+		}
 	}
 
 	DECLARE_HOOK(UPrimalHarvestingComponent_HandleHarvestingMilestones, void, UPrimalHarvestingComponent*,

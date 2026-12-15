@@ -241,7 +241,7 @@ const ACHIEVEMENTS=[
   {key:'tames',need:10,title:'Ranch Hand',desc:'Tame 10 creatures.',goal:'10 tames',icon:'paw',color:'#72d9a8'},
   {key:'dino_kills',need:25,title:'Dino Slayer',desc:'Record 25 player-attributed dino kills.',goal:'25 dino kills',icon:'skull',color:'#ffc850'},
   {key:'dino_kills',need:100,title:'Apex Hunter',desc:'Record 100 player-attributed dino kills.',goal:'100 dino kills',icon:'skull',color:'#ff9d4d'},
-  {key:'crafted',need:100,title:'Master Crafter',desc:'Craft 100 items.',goal:'100 items',icon:'hammer',color:'#b48cff'},
+  {key:'crafted',need:100,title:'Master Crafter',desc:'Complete 100 crafts.',goal:'100 crafts',icon:'hammer',color:'#b48cff'},
   {key:'playtime',need:86400,title:'Island Resident',desc:'Spend 24 hours on the island.',goal:'24 hours',icon:'clock',color:'#7aa8ff'},
   {key:'deaths',need:10,title:'Respawn Regular',desc:'Reach 10 recorded deaths.',goal:'10 deaths',icon:'heart',color:'#ff6470'},
   {key:'player_kills',need:1,title:'First Blood',desc:'Record your first player-versus-player kill.',goal:'1 player kill',icon:'users',color:'#ff6470'}
@@ -251,7 +251,7 @@ const badgePill=a=>`<span class="badge-pill" style="--bc:${a.color}" title="${es
 const HALLS=[
   {group:'fame',title:'Dino Hunter',desc:'Most player-attributed creature kills.',key:'dino_kills',unit:'dino kills',icon:'paw'},
   {group:'fame',title:'Top Tamer',desc:'Most creatures tamed.',key:'tames',unit:'tames',icon:'heart'},
-  {group:'fame',title:'Master Crafter',desc:'Most crafted items recorded.',key:'crafted',unit:'items',icon:'hammer'},
+  {group:'fame',title:'Master Crafter',desc:'Most crafting completions recorded.',key:'crafted',unit:'crafts',icon:'hammer'},
   {group:'fame',title:'Island Veteran',desc:'Most time spent on the island.',value:p=>p.playtime/3600,format:v=>v.toFixed(1),unit:'hours',icon:'clock'},
   {group:'fame',title:'Player Hunter',desc:'Most player kills recorded.',key:'player_kills',unit:'player kills',icon:'users'},
   {group:'shame',title:'Respawn Royalty',desc:'Most recorded deaths.',key:'deaths',unit:'deaths',icon:'skull'},
@@ -349,7 +349,7 @@ function feedLine(e){
     birth:()=>`${sIcon(e.species)}<b>${esc(e.dino||e.species||'A baby dino')}</b>${tr} was born`,
     gestation:()=>`${sIcon(e.species)}<b>${esc(e.dino||e.species||'A dino')}</b>${tr} began gestation`,
     join:()=>`${who} joined`, leave:()=>`${who} left`,
-    tribe_log:()=>`${tr} ${esc(e.text)}`, craft:()=>`${who} crafted ${e.qty||1}× <img class="ii" src="img/item?name=${encodeURIComponent(e.item||'')}" alt="" loading="lazy" onerror="this.remove()">${esc(e.item)}`}[e.type];
+    tribe_log:()=>`${tr} ${esc(e.text)}`, craft:()=>`${e.player?who:esc(e.station||'Unattributed')}: ${e.qty||1} crafting completion(s) for <img class="ii" src="img/item?name=${encodeURIComponent(e.item||'')}" alt="" loading="lazy" onerror="this.remove()">${esc(e.item)}`}[e.type];
   const cls=e.type==='tame_lost'?'lost':e.type;
   return `<div class="f-${cls}"><time>${tm(e.t)}</time><span class="${cls}">${txt?txt():esc(e.type)}</span></div>`;
 }
@@ -437,7 +437,7 @@ function profileTab(m){
   const pos=effPlayers().find(q=>q.name===p.name);
   const badges=earnedBadges(p);
   m.innerHTML=`<div class="card"><div class="profile-head"><div><h2>${esc(p.name)}</h2><p class="muted">${p.tribe?esc(p.tribe):'No tribe'}${p.platform?` · Platform: ${esc(p.platform)}`:''}</p></div><button onclick="go('players')">← Players</button></div>
-    <div class="grid">${tile(p.online?'Online':'Offline','Status')+tile(p.deaths,'Deaths')+tile(p.kills,'Total kills')+tile(p.dino_kills,'Dino kills')+tile(p.player_kills,'Player kills')+tile(p.tames,'Tames credited')+tile(p.crafted,'Items crafted')+tile(p.sessions,'Sessions')+tile(dur(p.playtime),'Playtime')+tile(p.online?'Now':ago(p.last_seen),'Last seen')}</div>
+    <div class="grid">${tile(p.online?'Online':'Offline','Status')+tile(p.deaths,'Deaths')+tile(p.kills,'Total kills')+tile(p.dino_kills,'Dino kills')+tile(p.player_kills,'Player kills')+tile(p.tames,'Tames credited')+tile(p.crafted,'Crafts completed')+tile(p.sessions,'Sessions')+tile(dur(p.playtime),'Playtime')+tile(p.online?'Now':ago(p.last_seen),'Last seen')}</div>
     <p class="muted">Most frequent cause of death: ${p.top_killer?playerLink(p.top_killer[0])+` ×${p.top_killer[1]}`:'None recorded'}</p>
     ${pos&&pos.zone?`<p>📍 ${esc(pos.zone)}${pos.online?'':' <span class="muted">(last seen)</span>'}</p>`:''}
     <h2>Achievements · ${badges.length}/${ACHIEVEMENTS.length}</h2><div class="badge-list">${badges.map(badgePill).join('')||'<span class="muted">No badges yet — visit Awards to see the milestones.</span>'}</div></div>
@@ -447,7 +447,7 @@ function profileTab(m){
 }
 function dailyTab(m){
   const d=D.daily||{}, today=D.feed.filter(e=>e.t>=(d.date||0));
-  m.innerHTML=`<div class="grid">${tile(d.tames||0,'Tames today')+tile(d.deaths||0,'Player deaths')+tile(d.tame_losses||0,'Tames lost')+tile(d.crafts||0,'Items crafted')+tile(d.joins||0,'Player joins')+tile(d.kills||0,'Player kills')+tile(d.structures_built||0,'Structures built')+tile(d.structures_destroyed||0,'Structures destroyed')+tile(d.births||0,'Tracked births')}</div>
+  m.innerHTML=`<div class="grid">${tile(d.tames||0,'Tames today')+tile(d.deaths||0,'Player deaths')+tile(d.tame_losses||0,'Tames lost')+tile(d.crafts||0,'Crafts completed')+tile(d.joins||0,'Player joins')+tile(d.kills||0,'Player kills')+tile(d.structures_built||0,'Structures built')+tile(d.structures_destroyed||0,'Structures destroyed')+tile(d.births||0,'Tracked births')}</div>
     <div class="card"><h2>Island recap · ${new Date((d.date||0)*1000).toLocaleDateString()}</h2><p class="muted">Counts are calculated from tracked events since midnight on the stats server. Structure and birth counts may be missing while their plugin hooks are disabled.</p></div>
     <div class="card"><h2>Recent events today</h2><div class="feed">${today.map(feedLine).join('')||'<p class="muted">No events recorded today.</p>'}</div></div>`;
 }
@@ -497,9 +497,14 @@ function render(){
   if(TAB==='tames') m.innerHTML=`<div class="cols"><div class="card"><h2>Most tamed species</h2>${bars(D.tamed_species)}</div>
     <div class="card"><h2>Species lost most</h2>${bars(D.lost_species,'red')}</div><div class="card"><h2>Tames killed by</h2>${bars(D.lost_by,'red')}</div></div>
     <div class="card"><h2>Recent tames and losses</h2><div class="feed">${D.feed.filter(e=>e.type==='tame'||e.type==='tame_lost'||(e.type==='kill'&&e.victim?.kind==='tame')).slice(0,50).map(feedLine).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
-  if(TAB==='crafting') m.innerHTML=D.crafting_source?Object.entries(D.crafted).map(([p,l])=>`<div class="card"><h2>${esc(p)}</h2>${bars(l,'craft',craftIcon)}</div>`).join('')
-    :`<div class="card"><h2>Crafting</h2><p>ARK doesn't write crafted items to its logs or save files, so there is no crafting data source on this server yet.</p>
-      <p class="muted">The stats server already accepts <code>craft</code> events (player, item, qty). Once a server plugin sends them, this tab fills in automatically.</p></div>`;
+  if(TAB==='crafting'){
+    const unattributed=D.unattributed_crafts||[];
+    m.innerHTML=`<div class="card"><h2>Crafting</h2><p>Counts completed crafts, not the number of items produced.</p>
+      ${D.legacy_crafts?'<p class="muted">Older crafting records used stack sizes and are excluded from totals.</p>':''}
+      ${D.crafting_source?'':'<p class="muted">No crafting completions recorded yet. Enable crafting tracking in an up-to-date LivePositions plugin.</p>'}</div>`
+      +Object.entries(D.crafted).map(([p,l])=>`<div class="card"><h2>${esc(p)}</h2>${bars(l,'craft',craftIcon)}</div>`).join('')
+      +(unattributed.length?`<div class="card"><h2>Unattributed crafting</h2><p class="muted">ARK did not identify a player for these crafts.</p>${bars(unattributed,'craft',craftIcon)}</div>`:'');
+  }
   if(TAB==='feed') m.innerHTML=`<div class="card"><h2>Activity</h2><div class="feed">${D.feed.map(feedLine).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
 }
 // ---------- map ----------
@@ -906,7 +911,7 @@ function kSide(){ const O=D.overview, el=document.getElementById('kside'); if(!e
       <div><b>${esc(p.name)}${pLvl(p.name)}</b><small>${p.zone&&!p.dead?'📍 '+esc(p.zone)+' · ':''}${p.dead?'<span class="lost">dead</span>':p.riding?'riding '+esc(p.riding_name&&p.riding_name!==p.riding?p.riding_name+' ('+p.riding+')':p.riding):'on foot'}${p.x!=null?' · '+fmtG(...gps(p.x,p.y)):''}</small></div></div>`).join('')||'<p class="muted">Nobody online – the dinos rule the island.</p>'}</div>
     <div class="card"><h2>Server</h2><div class="k-health"><div class="k-ring" style="--p:${Math.min(100,(fps||0)/30*100)};--c:${fc}"><span>${fps!=null?fps.toFixed(0):'–'}<small>FPS</small></span></div>
       <div class="k-hl"><div><span class="muted">Health</span><b style="color:${hc}">${esc(health.status||'unknown')}</b></div><div><span class="muted">Heartbeat</span><b>${health.age!=null?ago(D.now-health.age):'–'}</b></div><div><span class="muted">Frame time</span><b>${O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–'}</b></div><div><span class="muted">Lag spikes 24h</span><b>${O.spikes??'–'}</b></div><div><span class="muted">Avg save</span><b>${O.save_avg!=null?O.save_avg+' s':'–'}</b></div><div><span class="muted">Dinos on map</span><b>${O.dinos_now!=null?(O.dinos_now/1000).toFixed(1)+'k':'–'}</b></div></div></div></div>
-    <div class="card"><h2>Today</h2><div class="k-today"><div><b class="tame">${today.tames||0}</b><small>Tames</small></div><div><b class="death">${today.deaths||0}</b><small>Deaths</small></div><div><b class="lost">${today.tame_losses||0}</b><small>Tames lost</small></div><div><b class="craft">${today.crafts||0}</b><small>Crafted</small></div></div></div>
+    <div class="card"><h2>Today</h2><div class="k-today"><div><b class="tame">${today.tames||0}</b><small>Tames</small></div><div><b class="death">${today.deaths||0}</b><small>Deaths</small></div><div><b class="lost">${today.tame_losses||0}</b><small>Tames lost</small></div><div><b class="craft">${today.crafts||0}</b><small>Crafts</small></div></div></div>
     ${KC().facts?'<div class="card k-fact"><h2>Did you know?</h2><div class="f" id="kfact"></div></div>':''}`;
   kFact(true); }
 function kFacts(){ const F=[], top=(l)=>l&&l.length?l[0]:null;
@@ -938,16 +943,18 @@ function kStory(e){ const who=e.player||e.name||'A survivor', sp=e.species;
       if(v.kind==='tame') return {tag:'Tragedy',kc:'#7a0f1e',img:sImg(v.species,'dossier'),h:`${v.name||v.species} the ${v.species||'tame'} has fallen`,p:`Lvl ${v.level??'–'} · taken by ${kn}. ${v.tribe||'The tribe'} is in mourning.`};
       return {tag:'Hunter',kc:'#c98a00',img:sImg(v.species,'dossier'),h:`${kn} takes down a Lvl ${v.level??'–'} ${v.species||'creature'}!`,p:pick(['The island food chain has a new headline.','Witnesses report an impressive hunt.','Dinner is served.'])}; }
     case 'join': return {tag:'Arrival',kc:'#2f6bff',icon:IC.users,h:`${who} has washed ashore`,p:pick(['The island welcomes back a survivor.','Local dinos have been notified.','Lock up your berries.'])};
-    case 'craft': return {tag:'Workshop',kc:'#7b4dff',img:'img/item?name='+encodeURIComponent(e.item||''),iconImg:1,icon:IC.hammer,h:e.items>1?`${who} crafted ${e.items} items`:`${who} crafted ${e.qty>1?e.qty+'× ':''}${e.item}`,p:e.items>1?e.list:pick(['Fresh from the workbench.','Quality craftsmanship, they say.'])};
+    case 'craft': return {tag:'Workshop',kc:'#7b4dff',img:'img/item?name='+encodeURIComponent(e.item||''),iconImg:1,icon:IC.hammer,h:`${e.player||e.station||'Unattributed'}: ${e.qty||1} ${(e.qty||1)===1?'craft':'crafts'} completed`,p:e.list||e.item};
     case 'tribe_log': return {tag:'Tribe News',kc:'#c98a00',icon:IC.flag,h:(e.text||'').replace(/[!.]$/,'').slice(0,80),p:e.tribe||''};
     case 'build': return {tag:'Construction',kc:'#7b4dff',icon:IC.home2,h:`${who} built ${e.qty>1?e.qty+' ':''}${e.structure||'a structure'}`,p:e.tribe||'A new addition to the island.'};
     case 'destroyed': return {tag:'Breaking News',kc:'#7a0f1e',icon:IC.home2,h:`${e.qty>1?e.qty+' ':''}${e.structure||'A structure'} destroyed`,p:e.tribe||'The island has changed.'};
     case 'birth': return {tag:'New Arrival',kc:'#2e9b69',img:sImg(sp,'dossier'),h:`A ${sp||'baby dino'} has been born!`,p:`${e.dino||sp||'A new creature'} joins ${e.tribe||'the island'}.`};
     case 'gestation': return {tag:'Breeding News',kc:'#c98a00',img:sImg(sp,'dossier'),h:`${e.dino||sp||'A dino'} is expecting`,p:`${e.tribe||'A tribe'} has a new breeding project.`};
   } return null; }
-function kQueue(evs){ // evs oldest first; group crafts per player
-  const out=[], cr={}, nw=KC().news; for(const e of evs){ if(e.type==='leave'||nw[kType(e)]===false) continue;
-    if(e.type==='craft'){ const g=cr[e.player]; if(g){ g.items++; g.list+=', '+e.item; continue; } out.push(cr[e.player]={...e,items:1,list:e.item}); continue; } out.push(e); }
+function kQueue(evs){ // evs oldest first; group crafts by player or station
+  const out=[], cr=new Map(), nw=KC().news; for(const e of evs){ if(e.type==='leave'||nw[kType(e)]===false) continue;
+    if(e.type==='craft'){ const key=JSON.stringify([e.player||'',e.player?'':e.station||'']), g=cr.get(key);
+      if(g){ g.qty+=e.qty||1; g.list+=', '+e.item; continue; }
+      const story={...e,qty:e.qty||1,list:e.item}; cr.set(key,story); out.push(story); continue; } out.push(e); }
   for(const e of out.slice(-6)){ const s=kStory(e); if(s) KS.q.push(s); } kNext(); }
 function kCheckNews(){ if(!D) return; const keys=D.feed.map(kKey);
   if(!KS.seen){ KS.seen=new Set(keys); if(TAB==='kiosk'&&/[?&]demo/.test(location.search)) setTimeout(kDemo,1500); return; }
@@ -965,7 +972,7 @@ function kNext(){ const box=document.getElementById('knews'), wipe=document.getE
 const KTYPES=[['tame','Tames','A survivor tames a dino'],['tame_lost','Tames lost','A tamed dino dies or starves'],['death','Player deaths','A survivor dies'],
   ['kill_player','Player killed','A survivor is killed (plugin kill feed)'],['kill_tame','Tame killed','A tame is killed (plugin kill feed)'],['hunt','Hunts','A survivor or tame kills a wild dino – can be very chatty'],
   ['birth','Births','A baby dino is born'],['gestation','Gestation','A dino becomes pregnant'],['join','Joins','A survivor connects'],['leave','Leaves','A survivor disconnects (ticker only)'],
-  ['craft','Crafting','Items crafted'],['build','Building','Structures built'],['destroyed','Destroyed','Structures destroyed'],['tribe_log','Tribe log','Other tribe log lines (demolish, rank changes, …)']];
+  ['craft','Crafting','Crafts completed'],['build','Building','Structures built'],['destroyed','Destroyed','Structures destroyed'],['tribe_log','Tribe log','Other tribe log lines (demolish, rank changes, …)']];
 const KDEF={news:Object.fromEntries(KTYPES.map(([k])=>[k,k!=='leave'])),ticker:Object.fromEntries(KTYPES.map(([k])=>[k,true])),facts:true,autozoom:true,story_secs:9};
 const KC=()=>{ const k=(D&&D.kiosk)||{}; return {...KDEF,...k,news:{...KDEF.news,...k.news},ticker:{...KDEF.ticker,...k.ticker}}; };
 const kType=e=>e.type!=='kill'?e.type:(e.victim?.kind==='player'?'kill_player':e.victim?.kind==='tame'?'kill_tame':'hunt');

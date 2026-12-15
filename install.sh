@@ -14,14 +14,31 @@ CONF="${XDG_CONFIG_HOME:-$HOME/.config}/arkhimedes"
 UNITS="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
 YES=0
 MODE=both
-c_b=$'\e[1m'; c_g=$'\e[32m'; c_y=$'\e[33m'; c_r=$'\e[31m'; c_0=$'\e[0m'
-say()  { echo "${c_b}==>${c_0} $*"; }
-ok()   { echo "  ${c_g}✓${c_0} $*"; }
-warn() { echo "  ${c_y}!${c_0} $*"; }
-die()  { echo "${c_r}error:${c_0} $*" >&2; exit 1; }
+if [ -t 1 ] && [ -z "${NO_COLOR-}" ]; then
+  c_b=$'\e[1m'; c_g=$'\e[1;32m'; c_y=$'\e[33m'; c_r=$'\e[1;31m'; c_c=$'\e[1;36m'
+  c_l=$'\e[1;34m'; c_u=$'\e[4;1;32m'; c_a=$'\e[1;33m'; c_0=$'\e[0m'
+else
+  c_b=""; c_g=""; c_y=""; c_r=""; c_c=""; c_l=""; c_u=""; c_a=""; c_0=""
+fi
+banner() {
+  printf '%s' "$c_a"
+  cat <<'EOF'
+    ___         __   __    _                    __
+   /   |  _____/ /__/ /_  (_)___ ___  ___  ____/ /__  _____
+  / /| | / ___/ //_/ __ \/ / __ `__ \/ _ \/ __  / _ \/ ___/
+ / ___ |/ /  / ,< / / / / / / / / / /  __/ /_/ /  __(__  )
+/_/  |_/_/  /_/|_/_/ /_/_/_/ /_/ /_/\___/\__,_/\___/____/
+EOF
+  printf '%s\n  %s%s\n\n' "$c_0" "${c_c}$1" "$c_0"
+}
+setting() { echo "  $1  ${c_l}$2:${c_0} ${c_u}$3${c_0}"; }   # setting emoji label value
+say()  { echo; echo "  🔹  ${c_c}$*${c_0}"; }
+ok()   { echo "  ✔️   ${c_g}$*${c_0}"; }
+warn() { echo "  ⚠️   ${c_y}$*${c_0}"; }
+die()  { echo "  ✖️   ${c_r}$*${c_0}" >&2; exit 1; }
 ask() { # ask "question" default -> REPLY
   if [ "$YES" = 1 ]; then REPLY="$2"; return; fi
-  read -r -p "  $1 [${2}]: " REPLY </dev/tty || true; REPLY="${REPLY:-$2}"
+  read -r -p "  ❓  $1 [${2}]: " REPLY </dev/tty || true; REPLY="${REPLY:-$2}"
 }
 yesno() { # yesno "question" y|n
   ask "$1 (y/n)" "$2"; [[ "$REPLY" =~ ^[Yy] ]]
@@ -55,13 +72,30 @@ for a in "$@"; do
   esac
 done
 
+case "$MODE" in
+  server-only) WHAT="Website only (ARK runs on another machine)" ;;
+  agent-only)  WHAT="ARK agent only (website runs on another machine)" ;;
+  *)           WHAT="Website + agent for existing ARK servers on this machine" ;;
+esac
+banner "Live map, stats site and TV newsroom for ARK: Survival Ascended"
+setting "🦖" "Install type" "$WHAT"
+setting "🏷️ " "Version" "$(git -C "$REPO_DIR" describe --tags --always 2>/dev/null || echo 'from folder')"
+setting "🐧" "Operating system" "$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-Linux}" || uname -s)"
+setting "👤" "Runs as" "$USER (systemd user services, no root)"
+setting "📁" "Program files" "$DATA/app"
+setting "🗂️ " "Config files" "$CONF"
+if [ "$YES" = 1 ]; then setting "⚡" "Answers" "defaults (--yes)"; fi
+echo
+echo "  🚀  ${c_g}Installing Arkhimedes using the above settings${c_0}"
+echo
+
 # ---------------------------------------------------------------- requirements
 say "Checking requirements"
 command -v python3 >/dev/null || die "python3 is required (sudo apt install python3)"
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' || die "Python 3.9 or newer is required"
 python3 -c 'import sqlite3' || die "Python's sqlite3 module is missing (sudo apt install libsqlite3-0)"
 command -v systemctl >/dev/null || die "systemd is required for the background services"
-ok "python $(python3 -c 'import platform;print(platform.python_version())'), systemd"
+ok "Python $(python3 -c 'import platform;print(platform.python_version())') and systemd found"
 
 # ---------------------------------------------------------------- migrate an old "arkstats" install
 OLD_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/arkstats"
@@ -284,9 +318,10 @@ if [ "$MODE" = agent-only ]; then
 fi
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 echo
-say "${c_g}Arkhimedes is running:${c_0} http://${IP:-localhost}:$PORT/"
+echo "  🎉  ${c_g}Arkhimedes is running${c_0}"
+setting "🌐" "Stats page" "http://${IP:-localhost}:$PORT/"
 if ! ls "$DATA/maps"/*.png >/dev/null 2>&1; then
-  echo "  Tip: put a map picture in $DATA/maps/ to see it behind the live map (see docs/maps.md)."
+  echo "  💡  Tip: put a map picture in $DATA/maps/ to see it behind the live map (see docs/maps.md)."
 fi
-echo "  Admin key (for adding map pins): stored in $CONF/server.json"
-echo "  Logs: journalctl --user -u arkhimedes-server -f"
+setting "🔑" "Shared key (agents, map pins, kiosk)" "$CONF/server.json"
+setting "📜" "Logs" "journalctl --user -u arkhimedes-server -f"

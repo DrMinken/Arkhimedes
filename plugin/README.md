@@ -22,7 +22,7 @@ unavailable until it supports the new server build; do not force-load an incompa
 |---|---:|---|
 | `IntervalSeconds` | `2` | Live position update frequency |
 | `Events` | `true` | Base event collection |
-| `CraftingEvents` | `true` | Crafted item events |
+| `CraftingEvents` | `true` | Crafting completion events |
 | `KillEvents` | `true` | Player and tame kills/deaths |
 | `StructureEvents` | `false` | Structure changes |
 | `ResourceTracking` | `true` | Harvest type and location events |
@@ -33,6 +33,11 @@ unavailable until it supports the new server build; do not force-load an incompa
 
 Change one option at a time and verify it on your server. Some hooks depend on game/AsaApi internals
 and may need to be disabled after an ARK update. Restart the ARK server after changing the config.
+
+Crafting counts completions, not output units: ARK's notification can report the whole destination
+stack. Crafting without a known player is listed separately. Older crafting events are kept in
+storage but excluded from the dashboard's totals because stack sizes cannot be converted reliably
+to completions. Update both the dashboard and LivePositions to start recording the new counts.
 
 ## Build from source
 

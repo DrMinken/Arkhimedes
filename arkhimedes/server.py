@@ -556,7 +556,9 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
                        and abs(k["t"] - e["t"]) <= 15 for k in plugin_kills)
         return False
 
-    ev = [e for e in ev if not duplicate_legacy(e)]
+    legacy_crafts = any(e["type"] == "craft" and e.get("unit") != "completion" for e in ev)
+    ev = [e for e in ev if not duplicate_legacy(e)
+          and (e["type"] != "craft" or e.get("unit") == "completion")]
     starved = {(e["tribe_id"], e["dino"], e["level"]): e["t"] for e in ev if e["type"] == "tame_starved"}
     perf = store.events(inst, ["perf"], now - hours * 3600)
     latest_perf = perf[-1] if perf else store.events(inst, ["perf"])[-1:]
@@ -587,6 +589,7 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
                                               "lost_by": collections.Counter(), "last": 0})
     tamed_species, lost_species, lost_by, death_by, dino_kills_by = (collections.Counter() for _ in range(5))
     crafted = collections.defaultdict(collections.Counter)
+    unattributed_crafts = collections.Counter()
     feed = []
     map_kills = []
     species = collections.defaultdict(lambda: {"tamed": 0, "lost": 0, "starved": 0, "max_level": 0,
@@ -703,7 +706,9 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
         elif typ == "tribe_log":
             tribes[e["tribe"]]["last"] = e["t"]
         elif typ == "craft":
-            crafted[e.get("player") or "?"][e.get("item") or "?"] += int(e.get("qty", 1))
+            player = e.get("player")
+            counts = crafted[player] if player else unattributed_crafts
+            counts[e.get("item") or "?"] += int(e.get("qty", 1))
         if typ in ("join", "leave", "tame", "tame_lost", "death", "kill", "tribe_log", "craft",
                    "build", "destroyed", "birth", "gestation"):
             feed.append(e)
@@ -827,8 +832,10 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
         "lost_by": lost_by.most_common(10),
         "death_by": death_by.most_common(10),
         "crafted": {p: c.most_common(20) for p, c in crafted.items()},
+        "unattributed_crafts": unattributed_crafts.most_common(20),
         "dino_kills_by": dino_kills_by.most_common(10),
-        "crafting_source": bool(crafted),
+        "crafting_source": bool(crafted or unattributed_crafts),
+        "legacy_crafts": legacy_crafts,
         "feed": feed[-80:][::-1],
         "world": world,
     }
