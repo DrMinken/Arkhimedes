@@ -1,4 +1,5 @@
 import contextlib
+import json
 import tempfile
 import time
 import unittest
@@ -8,7 +9,7 @@ from arkhimedes.server import Store, summary
 
 
 class CraftingTests(unittest.TestCase):
-    def test_stack_sizes_are_excluded_and_unattributed_crafts_do_not_credit_players(self):
+    def test_stack_sizes_are_removed_and_unattributed_crafts_do_not_credit_players(self):
         now = int(time.time())
         events = [
             {"id": "join", "type": "join", "name": "A"},
@@ -21,15 +22,19 @@ class CraftingTests(unittest.TestCase):
              "item": "Metal Ingot", "qty": 3, "unit": "completion"},
         ]
         with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
-            store = Store(str(Path(tmp) / "stats.db"))
-            stack.enter_context(contextlib.closing(store.db))
+            path = str(Path(tmp) / "stats.db")
             for event in events:
                 event["t"] = now
-            store.ingest("Hog3", events[:4], None)
+            with contextlib.closing(Store(path).db) as db, db:  # rows stored by an older release
+                db.executemany("INSERT INTO events VALUES(?,?,?,?,?)",
+                               [(e["id"], "Hog3", now, e["type"], json.dumps(e)) for e in events[1:3]])
+            store = Store(path)
+            stack.enter_context(contextlib.closing(store.db))
+            store.ingest("Hog3", events[:1] + events[3:4], None)
             before = summary(store, "Hog3")
-            self.assertTrue(before["legacy_crafts"])
             self.assertFalse(before["crafting_source"])
             self.assertEqual(before["daily"]["crafts"], 0)
+            self.assertEqual(store.events("Hog3", ["craft"]), [])
 
             store.ingest("Hog3", events[4:], None)
             report = summary(store, "Hog3")
@@ -39,4 +44,4 @@ class CraftingTests(unittest.TestCase):
             self.assertEqual(report["daily"]["crafts"], 5)
             self.assertEqual([(p["name"], p["crafted"]) for p in report["players"]], [("A", 2)])
             self.assertEqual({e["id"] for e in report["feed"] if e["type"] == "craft"}, {"new-player", "new-forge"})
-            self.assertEqual(len(store.events("Hog3", ["craft"])), 5)
+            self.assertEqual(len(store.events("Hog3", ["craft"])), 2)

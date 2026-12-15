@@ -243,7 +243,7 @@ The version number lives in `arkhimedes/__init__.py`.
 
 **Updating ARK itself:** the page header shows the running ARK version next to **Kiosk** and turns gold
 (`⬆ ARK update v101.27 → v101.28`) when Steam has a newer build. Stop ARK, then run
-`./install.sh --update-ark` (it also offers to update AsaApi). LAN wizard servers restart daily at 04:00
+`./install.sh --update-ark` (it also offers to update AsaApi). LAN wizard servers warn players, back up the world and restart daily at 04:00
 and update themselves then. See [docs/updates.md](docs/updates.md).
 
 ## Development

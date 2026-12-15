@@ -103,26 +103,6 @@ python3 -c 'import sqlite3' || die "Python's sqlite3 module is missing (sudo apt
 command -v systemctl >/dev/null || die "systemd is required for the background services"
 ok "Python $(python3 -c 'import platform;print(platform.python_version())') and systemd found"
 
-# ---------------------------------------------------------------- migrate an old "arkstats" install
-OLD_CONF="${XDG_CONFIG_HOME:-$HOME/.config}/arkstats"
-OLD_DATA="${XDG_DATA_HOME:-$HOME/.local/share}/arkstats"
-if [ "$MODE" = both ] && [ -d "$OLD_CONF" ] && [ ! -e "$CONF/server.json" ]; then
-  say "Found an older ARK Stats install - moving it to Arkhimedes"
-  for u in $(systemctl --user list-units --all --plain --no-legend 'arkstats-*' | awk '{print $1}'); do
-    systemctl --user disable --now "$u" 2>/dev/null || true
-  done
-  mkdir -p "$CONF" "$DATA" "$HOME/.local/state/arkhimedes"
-  for f in "$OLD_CONF"/*.json; do
-    sed "s#/arkstats/#/arkhimedes/#g" "$f" > "$CONF/$(basename "$f")"
-  done
-  for d in stats.db stats.db-wal stats.db-shm maps species; do
-    [ -e "$OLD_DATA/$d" ] && [ ! -e "$DATA/$d" ] && mv "$OLD_DATA/$d" "$DATA/"
-  done
-  [ -d "$HOME/.local/state/arkstats" ] && cp -rn "$HOME/.local/state/arkstats/"* "$HOME/.local/state/arkhimedes/" 2>/dev/null || true
-  rm -f "$UNITS/arkstats-server.service" "$UNITS/arkstats-agent@.service"
-  ok "Moved config, database, maps and species cache (old program files left in $OLD_DATA)"
-fi
-
 # ---------------------------------------------------------------- program files
 say "Installing program files to $DATA/app"
 mkdir -p "$DATA/app" "$DATA/maps" "$CONF" "$UNITS"

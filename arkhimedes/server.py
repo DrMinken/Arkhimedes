@@ -126,7 +126,6 @@ def resource_category(item):
             return category
     return "Other"
 
-
 class Store:
     def __init__(self, path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -154,6 +153,9 @@ class Store:
             if not self.db.execute("SELECT 1 FROM pins LIMIT 1").fetchone():
                 self.db.executemany("INSERT INTO pins(map,layer,lat,lon,note) VALUES(?,?,?,?,?)", SEED_PINS)
                 self.db.commit()
+            # Plugins before 1.2.0 sent stack sizes instead of crafting completions.
+            self.db.execute("DELETE FROM events WHERE type='craft' AND json_extract(data, '$.unit') IS NOT 'completion'")
+            self.db.commit()
 
     def _heat_backfill(self):
         """Seed the heat map from the 30 s live samples stored before the heat table existed."""
@@ -273,7 +275,8 @@ class Store:
 
     def ingest(self, instance, events, roster):
         rows = [(e["id"], instance, int(e["t"]), e["type"], json.dumps(e)) for e in events
-                if isinstance(e, dict) and e.get("id") and e.get("type") and "t" in e]
+                if isinstance(e, dict) and e.get("id") and e.get("type") and "t" in e
+                and (e["type"] != "craft" or e.get("unit") == "completion")]
         with self.lock, self.db:
             fresh_resources = []
             seen = set()
@@ -577,9 +580,7 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
                        and abs(k["t"] - e["t"]) <= 15 for k in plugin_kills)
         return False
 
-    legacy_crafts = any(e["type"] == "craft" and e.get("unit") != "completion" for e in ev)
-    ev = [e for e in ev if not duplicate_legacy(e)
-          and (e["type"] != "craft" or e.get("unit") == "completion")]
+    ev = [e for e in ev if not duplicate_legacy(e)]
     starved = {(e["tribe_id"], e["dino"], e["level"]): e["t"] for e in ev if e["type"] == "tame_starved"}
     perf = store.events(inst, ["perf"], now - hours * 3600)
     latest_perf = perf[-1] if perf else store.events(inst, ["perf"])[-1:]
@@ -856,7 +857,6 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
         "unattributed_crafts": unattributed_crafts.most_common(20),
         "dino_kills_by": dino_kills_by.most_common(10),
         "crafting_source": bool(crafted or unattributed_crafts),
-        "legacy_crafts": legacy_crafts,
         "feed": feed[-80:][::-1],
         "world": world,
     }

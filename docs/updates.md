@@ -36,9 +36,11 @@ ARK never updates itself. Stop it first (it saves the world on shutdown), then u
   when already up to date (`--force` validates anyway), and offers to update AsaApi in the same go.
 - **Windows:** `py -3 -m arkhimedes.update_ark "C:\asa-server"`.
 - **LAN wizard servers** do it automatically at the **daily restart** (default 04:00, the time most
-  communities use): ARK is saved and stopped, updated if Steam has a newer build (AsaApi too, when used),
-  then started again. Change `"restart"` in `config/ark.json` (`"off"` disables it; `"auto_update": false`
-  restarts without updating). By hand: `python3 -m arkhimedes.setup_ark update`.
+  communities use): players get an on-screen warning 10, 5 and 1 minutes before, then ARK is saved and
+  stopped, the world is zipped to `backups/` (the last 7 are kept), ARK is updated if Steam has a newer
+  build (AsaApi too, when used), and started again. Change `"restart"` in `config/ark.json` (`"off"`
+  disables it; `"auto_update": false` restarts without updating; `"backups": 0` turns backups off).
+  By hand: `python3 -m arkhimedes.setup_ark update`.
 - **Server panels** (AscendedPanel and similar): use the panel's update button and restart schedule.
 - **Manually:** `steamcmd +force_install_dir <ark folder> +login anonymous +app_update 2430930 validate +quit`
 

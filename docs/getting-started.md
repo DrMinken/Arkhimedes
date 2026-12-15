@@ -47,9 +47,12 @@ runs longer than**. The dashboard and agent write to `arkhimedes.log` in the ins
 
 **Change settings:** Stop ARK before editing. The default install folder is `Arkhimedes-LAN` in
 your home directory. `config/ark.json` holds the name (`name`), map code (`map`), player cap
-(`players`), game port (`game_port`) and the daily restart time (`restart`, `"04:00"` or `"off"`). At
-the daily restart ARK is saved and stopped, updated when Steam has a newer build (`auto_update`), and
-started again. If you change the map, also update `save_dir` in `config/agent.json` to
+(`players`), game port (`game_port`) and the daily restart time (`restart`, `"04:00"` or `"off"`). Before
+the daily restart players are warned in game 10, 5 and 1 minutes ahead (over RCON on `rcon_port`, 27020;
+don't forward it on your router). Then ARK is saved and stopped, the live world, player profiles and
+tribes are zipped to `backups/` (the newest `backups`, 7 by default, are kept), ARK is updated when Steam
+has a newer build (`auto_update`), and started again. To restore, stop ARK and unzip a backup into
+`ark/ShooterGame/Saved/SavedArks/`. If you change the map, also update `save_dir` in `config/agent.json` to
 the matching map's save folder. Under `ark/ShooterGame/Saved/Config/WindowsServer/`,
 `GameUserSettings.ini` holds `ServerPVE`, `ServerPassword`, `ServerAdminPassword` and rates;
 `Game.ini` holds advanced game rules. Do not share the admin passwords or key. Your world lives in

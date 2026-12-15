@@ -526,7 +526,6 @@ function render(){
   if(TAB==='crafting'){
     const unattributed=D.unattributed_crafts||[];
     m.innerHTML=`<div class="card"><h2>Crafting</h2><p>Counts completed crafts, not the number of items produced.</p>
-      ${D.legacy_crafts?'<p class="muted">Older crafting records used stack sizes and are excluded from totals.</p>':''}
       ${D.crafting_source?'':'<p class="muted">No crafting completions recorded yet. Enable crafting tracking in an up-to-date LivePositions plugin.</p>'}</div>`
       +Object.entries(D.crafted).map(([p,l])=>`<div class="card"><h2>${esc(p)}</h2>${bars(l,'craft',craftIcon)}</div>`).join('')
       +(unattributed.length?`<div class="card"><h2>Unattributed crafting</h2><p class="muted">ARK did not identify a player for these crafts.</p>${bars(unattributed,'craft',craftIcon)}</div>`:'');

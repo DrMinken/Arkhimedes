@@ -11,16 +11,18 @@ import secrets
 import shutil
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import tarfile
 import time
 import urllib.request
+import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
 
-from . import ui
+from . import rcon, ui
 from .agent import installed_build, latest_build
 from .install_plugin import LOADER, install as install_plugin, stage
 
@@ -48,6 +50,8 @@ WIN64 = Path("ark/ShooterGame/Binaries/Win64")
 GAME_EXE = "ArkAscendedServer.exe"
 INI = SAVED / "Config/WindowsServer/GameUserSettings.ini"
 DEFAULT_FOLDER = Path.home() / "Arkhimedes-LAN"
+RCON_PORT = 27020
+WARN_MINUTES = (10, 5, 1)
 
 
 def prompt(label, default, parse=str):
@@ -127,7 +131,7 @@ def configure(root, name, map_id, players, mode, game_port, web_port, plugin, jo
         (root / folder).mkdir(parents=True)
     write_private(root / INI, f"[ServerSettings]\nServerPVE={'True' if mode == 'pve' else 'False'}\n"
                   f"ServerPassword={join_password}\n"
-                  f"ServerAdminPassword={secrets.token_urlsafe(18)}\nRCONEnabled=False\n")
+                  f"ServerAdminPassword={secrets.token_urlsafe(18)}\nRCONEnabled=True\nRCONPort={RCON_PORT}\n")
     write_json(config / "server.json", dict(
         key=key, port=web_port, public=False, db=str(root / "data/stats.db"),
         maps_dir=str(root / "data/maps"), species_dir=str(root / "data/species"),
@@ -138,7 +142,7 @@ def configure(root, name, map_id, players, mode, game_port, web_port, plugin, jo
         state=str(root / "data/agent-state.json"),
     ))
     settings = dict(name=name, map=map_id, players=players, game_port=game_port, plugin=plugin,
-                    restart=restart, auto_update=True)
+                    restart=restart, auto_update=True, backups=7, rcon_port=RCON_PORT)
     write_json(config / "ark.json", settings)
     return settings
 
@@ -213,7 +217,8 @@ def game_command(root, settings):
     map_id = settings["map"]
     if map_id not in MAPS.values():
         raise ValueError(f"Unsupported map in ark.json: {map_id}")
-    return [*runtime(), str(target), f'{map_id}?SessionName={server_name(settings["name"])}',
+    return [*runtime(), str(target), f'{map_id}?SessionName={server_name(settings["name"])}'
+            f'?RCONEnabled=True?RCONPort={int(settings.get("rcon_port", RCON_PORT))}',
             f'-port={int(settings["game_port"])}', f'-WinLiveMaxPlayers={int(settings["players"])}',
             "-ServerGameLog", "-ServerGameLogIncludeTribeLogs", "-log"]
 
@@ -266,6 +271,68 @@ def stop_game(game, timeout=180):
                     pass
         game.kill()
         return game.wait()
+
+
+def admin_password(root):
+    try:
+        text = (root / INI).read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None
+    match = re.search(r"^ServerAdminPassword=(.+?)\s*$", text, re.M)
+    return match.group(1) if match else None
+
+
+def tell_players(root, settings, text):
+    """Show a message on every player's screen; a failure never blocks the restart."""
+    password = admin_password(root)
+    if not password:
+        return False
+    try:
+        rcon.command(int(settings.get("rcon_port", RCON_PORT)), password, f"Broadcast {text}")
+        return True
+    except (OSError, ValueError, struct.error) as exc:
+        ui.warn(f"Could not message players over RCON ({exc})")
+        return False
+
+
+def wait_for_restart(game, settings, warn):
+    """Wait until the daily restart time, warning players before it.
+
+    Returns ARK's exit status if it stops by itself first, otherwise None."""
+    deadline = time.monotonic() + seconds_until(settings["restart"])
+    for minutes in (*WARN_MINUTES, 0):
+        left = deadline - time.monotonic() - minutes * 60
+        if minutes and left < 0:
+            continue  # ARK started too close to the restart for this warning
+        try:
+            return game.wait(timeout=max(0, left))
+        except subprocess.TimeoutExpired:
+            pass
+        if minutes:
+            warn(f"Daily server restart in {minutes} minute{'s' if minutes > 1 else ''}. "
+                 "The world is saved first; find a safe spot.")
+    return None
+
+
+def backup_saves(root, settings):
+    """Zip the live world, player profiles and tribes; keep the newest `backups` archives."""
+    keep = int(settings.get("backups", 7))
+    world = root / SAVED / "SavedArks" / settings["map"]
+    files = [world / f"{settings['map']}.ark", *world.glob("*.arkprofile"), *world.glob("*.arktribe")]
+    files = [f for f in files if f.is_file()]
+    if keep <= 0 or not files:
+        return None
+    folder = root / "backups"
+    folder.mkdir(exist_ok=True)
+    archive = folder / f"{settings['map']}-{datetime.datetime.now():%Y-%m-%d_%H%M}.zip"
+    part = archive.with_suffix(".part")
+    with zipfile.ZipFile(part, "w", zipfile.ZIP_DEFLATED) as zipped:
+        for file in files:
+            zipped.write(file, file.relative_to(world.parent))
+    part.replace(archive)
+    for old in sorted(folder.glob(f"{settings['map']}-*.zip"))[:-keep]:
+        old.unlink()
+    return archive
 
 
 def nightly_update(root, settings):
@@ -321,15 +388,23 @@ def launch(root):
                     time.sleep(0.2)
             else:
                 raise RuntimeError(f"The stats page did not start. Check {log_path}.")
-            restart = settings.get("restart", "off")
             flags = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {}
             while True:
                 game = subprocess.Popen(command, cwd=root / WIN64, env=env, **flags)
-                try:
-                    status = game.wait(timeout=None if restart == "off" else seconds_until(restart))
-                except subprocess.TimeoutExpired:
-                    ui.info(f"Scheduled restart ({restart}): saving and stopping ARK")
+                if settings.get("restart", "off") == "off":
+                    status = game.wait()
+                else:
+                    status = wait_for_restart(game, settings, lambda text: tell_players(root, settings, text))
+                if status is None:
+                    ui.info(f"Scheduled restart ({settings['restart']}): saving and stopping ARK")
+                    tell_players(root, settings, "Restarting now. See you in a few minutes!")
                     stop_game(game)
+                    try:
+                        archive = backup_saves(root, settings)
+                        if archive:
+                            ui.ok(f"World backed up to {archive}")
+                    except OSError as exc:
+                        ui.warn(f"World backup failed ({exc}); continuing")
                     if settings.get("auto_update", True):
                         nightly_update(root, settings)
                     command = game_command(root, settings)
@@ -468,15 +543,18 @@ def show_details(root, settings):
     ui.setting("🌐", "Stats page (after starting)", f"http://{lan_address()}:{web_port}/")
     ui.setting("🧱", "LAN firewall", f"UDP {game_port} (game), TCP {web_port} (stats, LAN only)")
     ui.setting("📡", "If Steam discovery needs them", f"UDP {game_port + 1} (peer), UDP 27015 (query)")
-    ui.setting("🔐", "RCON", "off. No router forwarding is needed for a LAN party")
+    ui.setting("🔐", "RCON", f"TCP {settings.get('rcon_port', RCON_PORT)}, admin password in the INI below. "
+               "Don't forward it on your router")
     restart = settings.get("restart", "off")
-    ui.setting("🌙", "Daily restart", f"{restart} (saves, updates ARK if needed, starts again)" if restart != "off" else "off")
+    ui.setting("🌙", "Daily restart", f"{restart}: warns players 10/5/1 min before, saves, backs up the world, "
+               "updates ARK if needed, starts again" if restart != "off" else "off")
     ui.setting("⬆️", "Update ARK by hand", f'{launcher} -m arkhimedes.setup_ark update --folder "{root}" (stop ARK first)')
     ui.heading("🗂️", "Config files")
-    ui.setting("📄", "Name, map, player cap, daily restart", str(root / "config/ark.json"))
+    ui.setting("📄", "Name, map, player cap, daily restart, backups", str(root / "config/ark.json"))
     ui.setting("📄", "PvE/PvP, rates, join and admin passwords", str(root / INI))
     ui.setting("📄", "Stats and agent settings", str(root / "config"))
     ui.setting("💾", "World saves", str(root / SAVED / "SavedArks"))
+    ui.setting("🗄️", f"Nightly backups (newest {settings.get('backups', 7)})", str(root / "backups"))
 
 
 def main():
