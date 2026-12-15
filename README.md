@@ -107,7 +107,7 @@ optionally add the live-map plugin with
 
 **Players**
 - Deaths, kills, tames, crafts, sessions and playtime per player
-- Profiles show level, XP, every stat with the points invested, and the gear they're wearing (quality and durability)
+- Profiles put status and totals in a compact header, with last known location and recent activity alongside level, XP, stats, and equipped gear (including quality and durability)
 - A character card draws each survivor's body shape and colours with their armour in place, an estimated height on a cm/feet ruler, and a dodo for scale (needs LivePositions 1.5)
 - **Awards**: Hall of Fame, Hall of Shame and unlockable badges
 

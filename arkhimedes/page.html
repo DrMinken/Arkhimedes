@@ -70,9 +70,25 @@ img.ii{width:22px;height:22px;vertical-align:-6px;margin:0 4px;object-fit:contai
 .chip.lost{color:var(--red);border-color:rgba(255,100,112,.3);background:rgba(255,100,112,.08)}
 .plink{display:inline;padding:0;background:transparent;border:0;border-radius:0;color:var(--acc);font:inherit;text-align:inherit;cursor:pointer}
 .plink:hover{background:transparent;border-color:transparent;text-decoration:underline;transform:none}
-.profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.card.profile-overview{padding:12px 20px}
+.profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
 .profile-head h2{margin:0 0 4px;font-size:22px}
 .profile-head p{margin:0}
+.profile-status.on{color:var(--acc)}
+.profile-metrics{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0;padding-top:8px;border-top:1px solid var(--line);font-size:12px}
+.profile-metrics div{display:flex;align-items:baseline;gap:6px}
+.profile-metrics dt{color:var(--dim)}.profile-metrics dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.profile-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,26%);grid-template-areas:"character context";align-items:start;gap:16px}
+.profile-character{grid-area:character;min-width:0}.profile-context{grid-area:context;min-width:0}
+.profile-context .card{padding:14px 16px}.profile-context h2{margin-bottom:8px}
+.profile-context p{margin:6px 0 0}.profile-context .badge-list{margin:8px 0 0}
+.profile-location{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.profile-context .feed div{display:block;padding:6px 0 6px 22px;overflow-wrap:anywhere}
+.profile-context .feed time{display:block}
+.profile-context summary{padding-top:8px;color:var(--acc);cursor:pointer;font-size:13px}
+@media(max-width:1250px){.profile-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"context" "character";gap:0}
+  .profile-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px}}
+@media(max-width:760px){.profile-context{display:block}}
 .award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .award-card{min-width:0;padding:14px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px}
 .award-card h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px}
@@ -98,7 +114,7 @@ img.ii{width:22px;height:22px;vertical-align:-6px;margin:0 4px;object-fit:contai
 .pd-slot .item-icon{width:34px;height:34px}.pd-slot.empty{border-style:dashed;box-shadow:none;background:rgba(10,15,20,.55);color:var(--dim);font-size:9px;letter-spacing:.06em;text-transform:uppercase}
 .pd-slot .dur{position:absolute;left:5px;right:5px;bottom:-8px;height:4px;border-radius:4px;background:rgba(0,0,0,.55);overflow:hidden}.pd-slot .dur b{display:block;height:100%}
 .pd-extra{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.pd-extra .pd-slot{position:relative;transform:none;width:44px;height:44px}.pd-extra .pd-slot .item-icon{width:32px;height:32px}
-.char-sum{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}.char-sum div{flex:1;min-width:92px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}.char-sum b{display:block;font-size:19px}.char-sum small{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.char-body .body-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:8px 0 0;font-size:12px}
 .badge-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--bc) 45%,transparent);border-radius:10px;background:color-mix(in srgb,var(--bc) 10%,transparent);color:var(--fg);font-size:12px;font-weight:650}
 .badge-pill svg{width:15px;height:15px;color:var(--bc)}
 .badge-holder{display:flex;flex-wrap:wrap;gap:5px}
@@ -494,7 +510,7 @@ const pLvl=n=>{ const d=(D&&D.player_details||{})[n]; return d&&d.level!=null?` 
 const fmtN=v=>v==null?'–':Math.abs(v)>=1000?Math.round(v).toLocaleString():(Math.round(v*10)/10).toFixed(1);
 // percentage stats are stored either as a bonus (0 = 100 %) or as a multiplier (1 = 100 %)
 function statPct(s,v){ const m=s.melee&&s.melee.max; return Math.round(((m!=null&&m<0.5)?v+1:v)*1000)/10; }
-function charCard(name,tribe){ const d=(D.player_details||{})[name]; if(!d) return '';
+function charCard(name){ const d=(D.player_details||{})[name]; if(!d) return '';
   const s=d.stats||{}, xpP=d.xp_next?Math.min(100,d.xp/d.xp_next*100):null;
   const stats=STAT_DEF.filter(([k])=>s[k]).map(([k,l,ic,mode])=>{ const v=s[k], val=mode==='%'?statPct(s,v.max)+' %':mode==='v'?fmtN(v.max):`${fmtN(v.cur)} / ${fmtN(v.max)}`;
     const fill=!mode&&v.max>0?Math.max(0,Math.min(100,v.cur/v.max*100)):100;
@@ -502,17 +518,16 @@ function charCard(name,tribe){ const d=(D.player_details||{})[name]; if(!d) retu
   const spent=Object.values(s).reduce((a,v)=>a+(v.pts||0),0);
   const gear=(d.gear||[]).slice().sort((a,b)=>(a.slot??99)-(b.slot??99)).map(g=>{ const q=QUALITY[g.quality]||null;
     return `<div class="gitem" style="--qc:${q?q[1]:'var(--line)'}">${craftIcon(g.name)}<div><b>${esc(g.name)}</b><small>${esc(SLOT[g.slot]||'Equipped')}${q?` · <span class="q">${q[0]}</span>`:''}${durTxt(g)?' · '+durTxt(g):''}</small></div></div>`; }).join('');
-  const sv=k=>s[k]?(k==='melee'?statPct(s,s[k].max)+' %':fmtN(s[k].max)):'–', traits=bodyTraits(d);
-  const chips=[[tribe||'No tribe','Tribe'],d.female!=null&&[d.female?'♀ Female':'♂ Male','Body'],d.body&&[(h=>`≈ ${Math.round(h)} cm · ${ftIn(h)}`)(bodyGeo(d).height),'Height'],
-    [sv('health'),'Health'],[sv('stamina'),'Stamina'],[sv('weight'),'Weight'],[sv('melee'),'Melee']].filter(Boolean).map(([v,l])=>`<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('');
+  const traits=bodyTraits(d), height=d.body?bodyGeo(d).height:null;
+  const bodyMeta=[d.female!=null?(d.female?'♀ Female':'♂ Male'):'',height!=null?`≈ ${Math.round(height)} cm · ${ftIn(height)}`:''].filter(Boolean);
   return `<div class="card"><h2>Character <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· updated ${ago(d.t)}</span></h2>
     <div class="char-head"><div class="char-lvl">${d.level??'–'}<small>LEVEL</small></div>
       <div class="xpbar"><div class="muted">XP ${fmtN(d.xp)}${d.xp_next?' / '+fmtN(d.xp_next):''}${d.points?` · <b style="color:var(--gold)">${d.points} point${d.points>1?'s':''} to spend</b>`:''}</div>${xpP!=null?`<i><b style="width:${xpP}%"></b></i>`:''}</div>
       <div class="muted">${spent} points invested</div></div>
-    <div class="char-sum">${chips}</div>
     <div class="char-body">
-      <div class="doll">${paperDoll(d)}${traits.length?`<p class="muted build">Build: ${esc(traits.join(', '))}</p>`:''}
-        ${d.body?'':'<p class="muted build">Height, body shape and colours appear once the player logs in with LivePositions 1.5 or newer.</p>'}</div>
+      <div class="doll">${paperDoll(d)}${bodyMeta.length?`<p class="body-meta">${bodyMeta.map(v=>`<span>${v}</span>`).join('')}</p>`:''}
+        ${traits.length?`<p class="muted build">Build: ${esc(traits.join(', '))}</p>`:''}
+        ${d.body?'':'<p class="muted build">Appearance hasn’t been captured yet. It updates when this player joins the game with LivePositions 1.5 or newer.</p>'}</div>
       <div class="wear"><h2>Wearing</h2>${gear?`<div class="gear">${gear}</div>`:'<p class="muted">Nothing equipped.</p>'}</div>
       <div class="cstats"><h2>Stats</h2><div class="stats">${stats}</div></div></div></div>`; }
 function profileTab(m){
@@ -522,14 +537,26 @@ function profileTab(m){
   const related=D.feed.filter(e=>[e.player,e.name,e.victim?.name,e.killer?.name].some(n=>n&&aliases.has(n))).slice(0,20);
   const pos=effPlayers().find(q=>q.name===p.name);
   const badges=earnedBadges(p);
-  m.innerHTML=`<div class="card"><div class="profile-head"><div><h2>${esc(p.name)}</h2><p class="muted">${p.tribe?esc(p.tribe):'No tribe'}${p.platform?` · Platform: ${esc(p.platform)}`:''}</p></div><button onclick="go('players')">← Players</button></div>
-    <div class="grid">${tile(p.online?'Online':'Offline','Status')+tile(p.deaths,'Deaths')+tile(p.kills,'Total kills')+tile(p.dino_kills,'Dino kills')+tile(p.player_kills,'Player kills')+tile(p.tames,'Tames credited')+tile(p.crafted,'Crafts completed')+tile(p.sessions,'Sessions')+tile(dur(p.playtime),'Playtime')+tile(p.online?'Now':ago(p.last_seen),'Last seen')}</div>
-    <p class="muted">Most frequent cause of death: ${p.top_killer?playerLink(p.top_killer[0])+` ×${p.top_killer[1]}`:'None recorded'}</p>
-    ${pos&&pos.zone?`<p>📍 ${esc(pos.zone)}${pos.online?'':' <span class="muted">(last seen)</span>'}</p>`:''}
-    <h2>Achievements · ${badges.length}/${ACHIEVEMENTS.length}</h2><div class="badge-list">${badges.map(badgePill).join('')||'<span class="muted">No badges yet — visit Awards to see the milestones.</span>'}</div></div>
-    ${charCard(p.name,p.tribe)}
-    ${pos&&pos.x!=null&&pos.y!=null?`<div class="card"><h2>Last known location ${pos.online?'· Online now':'· From world save'}</h2><p>GPS ${fmtG(...gps(pos.x,pos.y))} ${pos.riding?'· riding '+esc(pos.riding_name||pos.riding):''}</p><button onclick="showOnMap(${Number(pos.x)},${Number(pos.y)})">Show on map</button></div>`:''}
-    <div class="card"><h2>Recent activity</h2><div class="feed">${related.map(feedLine).join('')||'<p class="muted">No recent activity in the latest event feed.</p>'}</div></div>`;
+  const activity=m.querySelector('.profile-activity details');
+  const expanded=activity?.dataset.player===p.name&&activity.open;
+  const metrics=[['Playtime',dur(p.playtime)],['Sessions',p.sessions],['Deaths',p.deaths],['Total kills',p.kills],['Dino kills',p.dino_kills],
+    ['Player kills',p.player_kills],['Tames credited',p.tames],['Crafts completed',p.crafted]];
+  m.innerHTML=`<div class="card profile-overview"><div class="profile-head"><div><h2>${esc(p.name)}</h2>
+    <p class="muted"><strong class="profile-status${p.online?' on':''}">${p.online?'Online':'Offline'}</strong>${!p.online&&p.last_seen?' · Last seen '+ago(p.last_seen):''} · ${esc(p.tribe||'No tribe')}${p.platform?` · Platform: ${esc(p.platform)}`:''}</p>
+    </div><button onclick="go('players')">← Players</button></div>
+    <dl class="profile-metrics">${metrics.map(([label,value])=>`<div><dt>${label}</dt><dd>${value??'–'}</dd></div>`).join('')}</dl></div>
+    <div class="profile-layout"><div class="profile-context">
+      <section class="card"><h2>${pos?.live?'Current location':'Last known location'}</h2>
+        ${pos?.x!=null&&pos.y!=null?`<div class="profile-location"><div><strong>GPS ${fmtG(...gps(pos.x,pos.y))}</strong>
+          <p class="muted">${pos.live?'Live position':'From world save'}${pos.zone?' · '+esc(pos.zone):''}${pos.riding?' · Riding '+esc(pos.riding_name||pos.riding):''}</p></div>
+          <button onclick="showOnMap(${Number(pos.x)},${Number(pos.y)})">Show on map</button></div>`:'<p class="muted">No position recorded yet.</p>'}</section>
+      <section class="card profile-activity"><h2>Recent activity</h2>
+        ${related.length?`<div class="feed">${related.slice(0,4).map(feedLine).join('')}</div>`:'<p class="muted">No recent activity in the latest event feed.</p>'}
+        ${related.length>4?`<details data-player="${esc(p.name)}"${expanded?' open':''}><summary>Show older activity (${related.length-4})</summary><div class="feed">${related.slice(4).map(feedLine).join('')}</div></details>`:''}</section>
+      <section class="card"><h2>Achievements · ${badges.length}/${ACHIEVEMENTS.length}</h2>
+        <div class="badge-list">${badges.map(badgePill).join('')||'<span class="muted">No badges yet — visit Awards to see the milestones.</span>'}</div>
+        <p class="muted">Most frequent cause of death: ${p.top_killer?playerLink(p.top_killer[0])+` ×${p.top_killer[1]}`:'None recorded'}</p></section>
+    </div><div class="profile-character">${charCard(p.name)||'<section class="card"><h2>Character</h2><p class="muted">No character details recorded yet.</p></section>'}</div></div>`;
 }
 function dailyTab(m){
   const d=D.daily||{}, today=D.feed.filter(e=>e.t>=(d.date||0));
