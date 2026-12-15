@@ -422,7 +422,7 @@ def plugin_events(cfg, inst, state, state_path):
     if progressed:
         state["plugin_events"] = next_cursor
         tmp = state_path + ".tmp"
-        with open(tmp, "w") as fh:
+        with open(tmp, "w", encoding="utf-8") as fh:
             json.dump(state, fh)
         os.replace(tmp, state_path)
     return progressed
@@ -452,12 +452,12 @@ def live_loop(cfg, inst):
 
 
 def run(cfg_path):
-    cfg = json.load(open(os.path.expanduser(cfg_path)))
+    cfg = json.load(open(os.path.expanduser(cfg_path), encoding="utf-8-sig"))
     inst = cfg["instance"]
     state_path = os.path.expanduser(cfg.get("state", "~/.local/state/arkhimedes/agent-%s.json" % inst))
     os.makedirs(os.path.dirname(state_path), exist_ok=True)
     try:
-        state = json.load(open(state_path))
+        state = json.load(open(state_path, encoding="utf-8"))
     except (OSError, ValueError):
         state = {}
     tail = Tail(os.path.expanduser(cfg["log_dir"]), state.setdefault("tail", {}))
@@ -488,7 +488,7 @@ def run(cfg_path):
                 roster_mtime, last_roster = mt, time.time()
             commit()
             tmp = state_path + ".tmp"
-            json.dump(state, open(tmp, "w"))
+            json.dump(state, open(tmp, "w", encoding="utf-8"))
             os.replace(tmp, state_path)
             busy = bool(lines)
         except Exception as exc:  # noqa: BLE001 - keep running, retry next round
@@ -531,6 +531,6 @@ def positions(cfg, inst, save_dir, state, state_path):
     mark()
     del done[:-500]
     tmp = state_path + ".tmp"
-    json.dump(state, open(tmp, "w"))
+    json.dump(state, open(tmp, "w", encoding="utf-8"))
     os.replace(tmp, state_path)
     return bool(todo)

@@ -706,7 +706,7 @@ function setupMap(){
     if(pr){ const p=effPlayers().find(q=>q.name===pr.dataset.p); if(p){ if(!p.online&&!LS.offline){ LS.offline=true; saveLS(); MS.sig=''; layersPanel(); } showOnMap(p.x,p.y); } return; }
     const a=e.target.dataset.a; if(!a) return;
     if(a==='all'||a==='none'){ (D.world.pins||[]).forEach(p=>LS.res[p.layer]=a==='all'); saveLS(); MS.sig=''; layersPanel(); drawMap(); }
-    if(a==='edit'){ if(!localStorage.getItem('arkhimedes-key')){ const k=prompt('Admin key (the "key" value in ~/.config/arkhimedes/server.json):'); if(!k) return; localStorage.setItem('arkhimedes-key',k.trim()); }
+    if(a==='edit'){ if(!localStorage.getItem('arkhimedes-key')){ const k=prompt('Admin key (the "key" value in your Arkhimedes server.json):'); if(!k) return; localStorage.setItem('arkhimedes-key',k.trim()); }
       MS.edit=true; MS.sig=''; layersPanel(); cv.classList.add('edit'); }
     if(a==='done'){ MS.edit=false; MS.sig=''; layersPanel(); cv.classList.remove('edit'); } });
   document.querySelector('.mapctl').addEventListener('click',e=>{ const z=e.target.dataset.z; if(!z) return;
@@ -994,7 +994,7 @@ function kioskSetupTab(m,force){ if(!force&&document.getElementById('ks')) retur
 function kSetMsg(t){ const el=document.getElementById('ksmsg'); if(el) el.textContent=t; }
 function kRerender(m,msg){ kioskSetupTab(m,true); kSetMsg(msg); }
 async function kSave(m){
-  if(!localStorage.getItem('arkhimedes-key')){ const k=prompt('Admin key (the "key" value in ~/.config/arkhimedes/server.json):'); if(!k) return; localStorage.setItem('arkhimedes-key',k.trim()); }
+  if(!localStorage.getItem('arkhimedes-key')){ const k=prompt('Admin key (the "key" value in your Arkhimedes server.json):'); if(!k) return; localStorage.setItem('arkhimedes-key',k.trim()); }
   const r=await fetch('api/kiosk',{method:'POST',headers:{'Content-Type':'application/json','X-Stats-Key':localStorage.getItem('arkhimedes-key')||''},body:JSON.stringify(KDRAFT)});
   if(r.status===403){ localStorage.removeItem('arkhimedes-key'); return kSetMsg('Wrong admin key – click Save to try again.'); }
   if(!r.ok) return kSetMsg('Saving failed ('+r.status+')');

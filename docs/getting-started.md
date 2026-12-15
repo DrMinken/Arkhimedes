@@ -2,6 +2,7 @@
 
 This guide assumes a Linux machine running ARK: Survival Ascended and a user account that can read
 the server's log and save folders. Arkhimedes does not need root privileges to run.
+Running the ARK server on a Windows PC? Follow [Running on Windows](windows.md) instead.
 
 ## 1. Install Arkhimedes
 
@@ -16,12 +17,11 @@ Clone the repository and run the installer as the same Linux account that owns o
 server:
 
 ```bash
-git clone https://github.com/YOUR-USER/Arkhimedes.git
+git clone https://github.com/DrMinken/Arkhimedes.git
 cd Arkhimedes
 ./install.sh
 ```
 
-Replace the clone URL with the HTTPS or SSH URL for your own Arkhimedes repository.
 The installer asks for a web port, searches common locations for ARK servers, and offers to configure
 an agent and the optional plugin. Leave the page LAN-only unless you have read
 [Public access and HTTPS](public.md). The installer generates a random key and creates user-level
@@ -48,7 +48,7 @@ historical activity is not reconstructed from before installation.
 ## 3. Add the live map and detailed tracking (optional)
 
 For live player locations, the in-game clock/weather, resources and richer events, install AsaApi
-and the LivePositions plugin. Follow [Plugin setup](plugin.md). After restarting ARK, check that
+(not included, a separate free plugin loader) and the LivePositions plugin (included in every release). Follow [Plugin setup](plugin.md). After restarting ARK, check that
 the plugin is loaded and that fresh data appears in the Map tab.
 
 ## 4. Add a map picture

@@ -4,11 +4,31 @@ The web app and agent work without a plugin, using events and positions availabl
 save files. The optional LivePositions plugin adds a frequent live map, map GPS calibration, the
 in-game clock/weather, harvest locations, and additional player, breeding and kill details.
 
+## Do I need it? Is AsaApi included?
+
+| | Without plugin | With AsaApi + LivePositions |
+|---|---|---|
+| Player positions on the map | from each world autosave | **every 2 seconds**, plus what they ride, zone and temperature |
+| In-game clock, day, weather, fog of war that clears as you fly | – | ✅ |
+| Resource atlas (where metal, crystal, oil… was harvested) | – | ✅ |
+| Kills, breeding progress, player level, stats and gear | – | ✅ |
+| Map lines up automatically on any (modded) map | uses built-in map list | ✅ reports the map's own GPS settings |
+| Tames, deaths, tribes, playtime, dino dex, awards, server health | ✅ | ✅ |
+
+- **AsaApi is not included.** It is a separate, free plugin loader for ARK servers
+  ([AsaApi on GitHub](https://github.com/ArkServerApi/AsaApi)). Some server managers, for example
+  AscendedPanel, can install and enable it with one setting. Otherwise follow AsaApi's own install guide.
+- **LivePositions is included.** Each Arkhimedes release has a ready-made `LivePositions.zip`; you
+  don't have to build anything.
+- It only reads game data and writes two small files (`live.json`, `events.jsonl`). It does not change
+  gameplay, and players don't need to install anything.
+
 ## Requirements
 
-- A running ARK: Survival Ascended dedicated server on Linux.
+- A running ARK: Survival Ascended dedicated server on Linux (via Proton/Wine) or Windows. The plugin is
+  the same file for both.
 - AsaApi installed and compatible with the exact current ARK server build.
-- Permission for the Linux account running Arkhimedes to read the ARK log, save and plugin folders.
+- Permission for the account running Arkhimedes to read the ARK log, save and plugin folders.
 
 AsaApi can lag behind game updates. If ARK won't start with AsaApi after an update, start it without
 AsaApi until a compatible release is out; see [When ARK updates](updates.md).
@@ -18,7 +38,7 @@ AsaApi until a compatible release is out; see [When ARK updates](updates.md).
 1. Back up the ARK server and its current AsaApi plugin folder.
 2. In your server manager (for example AscendedPanel), enable AsaApi for the correct instance.
 3. Stop the ARK server before copying files.
-4. Download `LivePositions.zip` from an Arkhimedes release, or build it as described in
+4. Download `LivePositions.zip` from the [Releases](https://github.com/DrMinken/Arkhimedes/releases) page, or build it as described in
    [plugin/README.md](../plugin/README.md).
 5. Extract the `LivePositions` folder beneath:
 

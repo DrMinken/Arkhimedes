@@ -1,3 +1,5 @@
+import contextlib
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -5,6 +7,16 @@ from pathlib import Path
 from arkhimedes.agent import read_roster
 from arkhimedes.server import (GEO_SCALE, MAPS, RESOURCE_MERGE_RADIUS, Store, clean_kiosk, clean_live, map_cal, map_data,
                                resource_category)
+
+
+@contextlib.contextmanager
+def tmpdir():
+    path = tempfile.mkdtemp()
+    try:
+        yield path
+    finally:
+        # Windows cannot delete a SQLite file that is still open.
+        shutil.rmtree(path, ignore_errors=True)
 
 
 class ResourceMapTests(unittest.TestCase):
@@ -27,7 +39,7 @@ class ResourceMapTests(unittest.TestCase):
                            "geo": {"lat_origin": -300000, "lat_scale": 6000 / GEO_SCALE,
                                    "lon_origin": -500000, "lon_scale": 6000 / GEO_SCALE}})
         live["recv"] = 0
-        with tempfile.TemporaryDirectory() as tmp:
+        with tmpdir() as tmp:
             world = map_data(Store(str(Path(tmp) / "stats.db")), "I", set(), MAPS, live=live)
         cal = world["cal"]
         self.assertEqual((world["map"], cal["title"]), ("SomeMod_WP", "SomeMod"))
@@ -48,7 +60,7 @@ class ResourceMapTests(unittest.TestCase):
         self.assertEqual(resource_category("Unclassified Resource"), "Other")
 
     def test_harvest_locations_merge_across_types_and_ignore_duplicate_events(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tmpdir() as tmp:
             store = Store(str(Path(tmp) / "stats.db"))
             events = [
                 {"id": "metal-1", "t": 1, "type": "resource", "map": "Dragontopia_WP",
@@ -114,7 +126,7 @@ class ResourceMapTests(unittest.TestCase):
         self.assertNotIn("xp_next", d)
         self.assertEqual(d["stats"], {"health": {"cur": 200, "max": 200, "pts": 10}, "melee": {"max": 0, "pts": 0}})
         self.assertEqual(d["gear"], [{"name": "Hide Hat", "slot": 0, "quality": 0, "dur": 0.9}])
-        with tempfile.TemporaryDirectory() as tmp:
+        with tmpdir() as tmp:
             store = Store(str(Path(tmp) / "stats.db"))
             store.set_details("Hog3", [("A", 100, d)])
             store.set_details("Hog3", [("A", 200, dict(d, level=73))])
@@ -125,7 +137,7 @@ class ResourceMapTests(unittest.TestCase):
     def test_kiosk_settings_merge_validate_and_persist(self):
         with self.assertRaises(ValueError):
             clean_kiosk([])
-        with tempfile.TemporaryDirectory() as tmp:
+        with tmpdir() as tmp:
             path = str(Path(tmp) / "stats.db")
             store = Store(path)
             self.assertTrue(store.kiosk()["news"]["hunt"])
@@ -143,7 +155,7 @@ class ResourceMapTests(unittest.TestCase):
         self.assertEqual(k["story_secs"], 9)
 
     def test_roster_survives_unreadable_save_files_after_game_update(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tmpdir() as tmp:
             # a truncated/changed-format file and a non-numeric tribe file name
             Path(tmp, "123.arktribe").write_bytes(b"\x05\x00\x00\x00Tribe")
             Path(tmp, "broken.arktribe").write_bytes(b"\xff" * 64)

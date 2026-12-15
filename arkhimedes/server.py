@@ -60,7 +60,7 @@ def _ip(text):
 
 def load_json(path):
     try:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             return json.load(fh)
     except (OSError, ValueError):
         return {}
@@ -68,13 +68,13 @@ def load_json(path):
 
 def save_json(path, data):
     tmp = path + ".tmp"
-    with open(tmp, "w") as fh:
+    with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(data, fh)
     os.replace(tmp, path)
 
 
 def load_maps(extra=None):
-    with open(os.path.join(HERE, "maps.json")) as fh:
+    with open(os.path.join(HERE, "maps.json"), encoding="utf-8") as fh:
         maps = {k: v for k, v in json.load(fh).items() if not k.startswith("_")}
     for name, c in (extra or {}).items():
         maps[name] = {**maps.get(name, {}), **c}
@@ -333,7 +333,7 @@ class Wiki:
     def info(self, name):
         fp = os.path.join(self.dir, name + ".json")
         try:
-            d = json.load(open(fp))
+            d = json.load(open(fp, encoding="utf-8"))
             if d.get("ok") or time.time() - d.get("t", 0) < 86400:
                 return d
         except (OSError, ValueError):
@@ -351,7 +351,7 @@ class Wiki:
         except (OSError, ValueError, KeyError, StopIteration):
             d["error"] = True
         if d["ok"] or not d.get("error"):
-            with open(fp + ".tmp", "w") as fh:
+            with open(fp + ".tmp", "w", encoding="utf-8") as fh:
                 json.dump(d, fh)
             os.replace(fp + ".tmp", fp)
         return d
@@ -1024,7 +1024,7 @@ def tls_context(cert, key):
 
 
 def run(cfg_path):
-    cfg = json.load(open(os.path.expanduser(cfg_path)))
+    cfg = json.load(open(os.path.expanduser(cfg_path), encoding="utf-8-sig"))
     store = Store(os.path.expanduser(cfg.get("db", os.path.join(DATA_HOME, "stats.db"))))
     geo_path = os.path.join(os.path.dirname(store.path), "geo.json")
     shared = dict(

@@ -69,25 +69,43 @@ Named after Archimedes, whose spiral is the shape of the ammonite in the logo.
 
 *All screenshots use made-up demo players.*
 
+## What you need (and what's included)
+
+| | Included? | Needed? |
+|---|---|---|
+| **Arkhimedes** (agent, web server, page) | ✅ this repository | Yes. Needs Python 3.9+, nothing else to install |
+| **LivePositions plugin** | ✅ ready-made `LivePositions.zip` on the [Releases](https://github.com/DrMinken/Arkhimedes/releases) page | No, optional, but it powers the *live* map |
+| **[AsaApi](https://github.com/ArkServerApi/AsaApi)** (the plugin loader for ARK servers) | ❌ not included, it's a separate free project | Only if you want the plugin |
+| **A map picture** | ❌ game art can't be shared | No, the map works without one, see [docs/maps.md](docs/maps.md) |
+
+**Without the plugin** you still get tames, deaths, tribes, players, playtime, dino dex, awards,
+server performance and positions from each autosave.
+**With AsaApi + LivePositions** you also get player positions every 2 seconds, the in-game clock and
+weather, resource harvest locations, kills, breeding progress, and player level/stats/gear.
+Some server managers (for example AscendedPanel) can install and enable AsaApi for you with one setting.
+
 ## Quick start
 
-On the Linux machine that runs your ARK server:
+**Linux** (on the machine that runs your ARK server):
 
 ```bash
-git clone https://github.com/YOUR-USER/Arkhimedes.git
+git clone https://github.com/DrMinken/Arkhimedes.git
 cd Arkhimedes
 ./install.sh
 ```
 
-Replace the clone URL with the HTTPS or SSH URL for your own Arkhimedes repository.
 The installer asks a few questions (each has a sensible default) and then prints the address of your
 page, usually `http://<server-ip>:8791`. That's it.
+
+**Windows**: Arkhimedes runs the same way with Python for Windows; there is no installer script
+yet, so follow the short step-by-step guide in **[docs/windows.md](docs/windows.md)**.
 
 New to running an ARK server? Start with **[docs/getting-started.md](docs/getting-started.md)**.
 
 | I want to… | Read |
 |---|---|
 | set up from scratch, step by step | [docs/getting-started.md](docs/getting-started.md) |
+| run it on a Windows PC | [docs/windows.md](docs/windows.md) |
 | get live positions, the clock/weather, resources, kills and player details | [docs/plugin.md](docs/plugin.md) |
 | use a map other than Dragontopia, or add a map picture | [docs/maps.md](docs/maps.md) |
 | let friends outside my home see the page, with HTTPS | [docs/public.md](docs/public.md) |
@@ -110,7 +128,7 @@ New to running an ARK server? Start with **[docs/getting-started.md](docs/gettin
 - **Agent** (`python3 -m arkhimedes agent`): one per ARK server. It reads the server's logs and save files,
   plus the plugin's `live.json` and `events.jsonl` when present, and sends new events to the server.
 - **Server** (`python3 -m arkhimedes server`): stores everything in SQLite and serves the page and API.
-  Only addresses on its allow list may send data, and every upload needs the shared key.
+  Only addresses on its allow list may send data, and every upload needs the key (see below).
 - **LivePositions plugin** (optional, [AsaApi](https://github.com/ArkServerApi/AsaApi)): adds live positions,
   the in-game clock and weather, harvests, kills, breeding and player details. Without it you still get
   everything that can be read from logs and saves: tames, deaths, tribes, playtime, performance, and
@@ -126,7 +144,7 @@ Ready-made examples are in [config/](config/).
 
 | Key | Default | Meaning |
 |---|---|---|
-| `key` | *(random)* | Shared secret. Agents send it, and the page asks for it before you edit pins or kiosk settings. |
+| `key` | *(random)* | Your site's own password, made up by the installer. See [The key](#the-key). |
 | `host` / `port` | `0.0.0.0` / `8791` | Where the page listens. `"port": 0` disables plain HTTP. |
 | `allow` | private ranges | Networks allowed to open the page (unless `public`) and to send data |
 | `public` | `false` | `true` lets anyone open the page. Uploads still need the allow list and the key. |
@@ -149,6 +167,20 @@ Ready-made examples are in [config/](config/).
 | `live`, `live_file`, `plugin_events`, `events_file` | Plugin data: on by default, with the files found next to the plugin |
 
 **Kiosk setup** (which news appears on the TV) is stored on the server and edited from the **Kiosk setup** tab.
+
+### The key
+
+Every Arkhimedes installation gets its own random `key`, a password that nobody else has or needs.
+It is used for two things:
+
+1. **Agents prove who they are.** The agent puts the key in every upload, so a stranger can't send fake
+   deaths or positions to your page. That's why `key` must be the same in `server.json` and every
+   `agent-<name>.json`. The installer does this for you.
+2. **Admin actions on the page.** Viewing is open to everyone allowed in. Editing map pins or the kiosk
+   setup asks for the key once, and the browser remembers it.
+
+You never type it in-game and players don't need it. Treat it like a password: don't post it, and if it
+leaks, put a new random value in all the config files and restart the services.
 
 ## Updating
 
