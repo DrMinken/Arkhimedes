@@ -13,6 +13,7 @@ import ssl
 import sys
 import threading
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime
@@ -374,9 +375,10 @@ class Wiki:
         if os.path.isfile(fp) and (os.path.getsize(fp) or time.time() - os.path.getmtime(fp) < 86400):
             return open(fp, "rb").read() or None
         info = self.info(name)
-        files = ([name + ".png", info.get("title", name) + ".png"] if kind in ("icon", "item") else
+        files = ([name + ".png", info.get("title", name) + ".png"] + ([name + " Skin.png"] if kind == "item" else [])
+                 if kind in ("icon", "item") else
                  [info.get("thumb"), "Dossier_%s.png" % info.get("title", name), "ASA_%s_Doss.png" % info.get("title", name)])
-        data = b""
+        data, failed = b"", False
         for f in filter(None, files):
             try:
                 body, ctype = self._get(WIKI + "/wiki/Special:FilePath/" + urllib.parse.quote(f.replace(" ", "_")) +
@@ -384,9 +386,11 @@ class Wiki:
                 if ctype.startswith("image/"):
                     data = body
                     break
+            except urllib.error.HTTPError as e:
+                failed |= e.code != 404  # rate limits and outages are retried, not cached as "no picture"
             except OSError:
-                continue
-        if data or info.get("ok") or not info.get("error"):
+                failed = True
+        if data or not failed and (info.get("ok") or not info.get("error")):
             with open(fp, "wb") as fh:  # empty file = no picture on the wiki
                 fh.write(data)
         return data or None

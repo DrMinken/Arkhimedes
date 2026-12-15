@@ -89,7 +89,9 @@ img.ii{width:22px;height:22px;vertical-align:-6px;margin:0 4px;object-fit:contai
 .stat .si{font-size:15px;text-align:center}.stat .sv{font-variant-numeric:tabular-nums;font-weight:600}.stat i{grid-column:2/4;margin-top:0}.stat i b{background:var(--acc)}.stat .pts{font-size:11px;color:var(--gold);font-weight:700;margin-left:6px}
 .gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.gitem{display:flex;gap:10px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-left:3px solid var(--qc,var(--dim));border-radius:10px;background:rgba(255,255,255,.025)}
 .gitem .item-icon{width:34px;height:34px}.gitem b{display:block;font-size:13px}.gitem small{color:var(--dim);font-size:11px}.gitem .q{color:var(--qc)}
-.char-body{display:grid;grid-template-columns:minmax(230px,280px) 1fr;gap:22px;align-items:start}@media(max-width:720px){.char-body{grid-template-columns:1fr}}
+.char-body{display:grid;grid-template-columns:1fr minmax(240px,290px) 1fr;gap:20px;align-items:start}.char-body>.doll{grid-column:2;grid-row:1}.char-body>.wear{grid-column:1;grid-row:1}.char-body>.cstats{grid-column:3;grid-row:1}
+.char-body h2{margin-top:0}.char-body .gear,.char-body .stats{grid-template-columns:1fr;gap:7px}.char-body .gitem{padding:6px 10px}.char-body .stat{padding:5px 10px}.char-body .build{text-align:center;font-size:12px;margin:10px 0 0}
+@media(max-width:1000px){.char-body{grid-template-columns:1fr 1fr}.char-body>.doll{grid-column:1/3}.char-body>.wear,.char-body>.cstats{grid-row:2}.char-body>.cstats{grid-column:2}}@media(max-width:640px){.char-body{grid-template-columns:1fr}.char-body>.doll,.char-body>.wear,.char-body>.cstats{grid-column:1;grid-row:auto}}
 .paperdoll{position:relative;width:100%;max-width:280px;aspect-ratio:7/10;margin:0 auto;border:1px solid var(--line);border-radius:14px;background:radial-gradient(ellipse at 50% 40%,rgba(45,212,191,.10),transparent 65%),rgba(255,255,255,.02)}
 .paperdoll svg.fig{position:absolute;inset:0;width:100%;height:100%;color:var(--dim)}.paperdoll text{font-size:5px;fill:var(--dim)}.paperdoll .hlabel{fill:var(--gold);font-size:6px;font-weight:700}.paperdoll .dlabel{font-size:4.5px}
 .pd-slot{position:absolute;width:46px;height:46px;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:12px;border:2px solid var(--qc,var(--line));background:color-mix(in srgb,var(--qc,#1b2530) 16%,#121a22);box-shadow:0 0 14px color-mix(in srgb,var(--qc,transparent) 35%,transparent)}
@@ -271,11 +273,16 @@ const HALLS=[
 function bars(list,cls='',icon=()=> ''){ if(!list.length) return '<p class="muted">Nothing recorded yet.</p>';
   const max=Math.max(...list.map(x=>x[1])); return list.map(([k,v])=>`<div class="bar ${cls}"><span title="${esc(k)}">${icon(k)}${esc(k)}</span><i style="width:${Math.max(4,v/max*60)}%"></i><span>${v}</span></div>`).join(''); }
 const CRAFT_ICONS=[
+  [/\b(cape|cloak)\b/i,'M8 3h8l4 18H4ZM8 3c1 3 7 3 8 0'],
+  [/\b(hat|hood|helmet|cap)\b/i,'M3 17h18M6 17c0-7 3-11 6-11s6 4 6 11'],
+  [/\b(pants|trousers|leggings)\b/i,'M7 3h10l1 18h-4l-2-11-2 11H6Z'],
+  [/\b(boots?|shoes?)\b/i,'M7 3h6v10l7 4v4H4V17l3-2Z M4 18h16'],
+  [/\b(gloves?|gauntlets?)\b/i,'M8 21v-5L5 12V9l3 2V4h2v6V3h2v7V4h2v6V6h2v9l-2 6Z'],
   [/\bcrossbow\b/i,'M2 5c3 4 6 6 10 6s7-2 10-6L12 8Z M12 21V3m-3 3 3-3 3 3'],
   [/\b(bow|arrow|bolt)\b/i,'M6 3c15 3 15 15 0 18l3-9Z M2 12h19m-3-3 3 3-3 3'],
   [/\b(pick|pickaxe|hatchet|axe|sickle|hammer)\b/i,'m5 21 12-15M4 7c5-4 11-5 16 1'],
   [/\b(torch|campfire)\b/i,'M12 21v-7m0 0c-7-1-5-6-2-8 0 2 2 3 2 3-1-3 2-5 2-7 4 6 5 11-2 12Z'],
-  [/\b(shirt|boots|gloves|helmet|armor|leggings|gauntlets)\b/i,'m8 4-6 4 3 5 3-2v9h8v-9l3 2 3-5-6-4c-1 3-7 3-8 0Z'],
+  [/\b(shirt|armor|armour|chestpiece)\b/i,'m8 4-6 4 3 5 3-2v9h8v-9l3 2 3-5-6-4c-1 3-7 3-8 0Z'],
   [/\b(wall|foundation|ceiling|roof|door|window|pillar)\b/i,'M3 4h18v16H3zM3 9h18M3 15h18M8 4v5m8 0v6m-8 0v5']
 ];
 function craftIcon(name){
@@ -421,7 +428,7 @@ function awardsTab(m){
 }
 const STAT_DEF=[['health','Health','➕'],['stamina','Stamina','⚡'],['oxygen','Oxygen','🫧'],['food','Food','🍖'],['water','Water','💧'],['weight','Weight','🎒'],['melee','Melee damage','👊','%'],['crafting','Crafting skill','🛠️','%'],['fortitude','Fortitude','🛡️','v'],['speed','Movement speed','👟','%'],['torpidity','Torpidity','💤']];
 const QUALITY=[['Primitive','#9aa5b1'],['Ramshackle','#5fd068'],['Apprentice','#4aa3ff'],['Journeyman','#b57cff'],['Mastercraft','#ffd34d'],['Ascendant','#45e0e0']];
-const SLOT={0:'Hat',1:'Chest',2:'Legs',3:'Boots',4:'Gloves',6:'Trophy',7:'Costume',8:'Shield',9:'Weapon',11:'Pet'};
+const SLOT={0:'Hat',1:'Chest',2:'Legs',3:'Boots',4:'Gloves',6:'Trophy',7:'Costume',8:'Shield',9:'Weapon',11:'Pet',14:'Cape'};
 const hasDur=g=>(g.dur||0)>0||(g.rating||0)>0;  // skins and costumes report neither
 const durTxt=g=>!hasDur(g)?'':g.dur>0?`${Math.round(g.dur*100)}% durability`:'Broken';
 // Body sliders (RawBoneModifiers, -0.5..0.5, 0 = default); region numbers from ark.wiki.gg/wiki/Body_Regions
@@ -450,13 +457,13 @@ function figure(d){ const g=bodyGeo(d), {f,fem}=g, S=.8, G=192, Y=c=>G-c*S, cx=6
     +[50,100,150,200].map(c=>`<text x="16" y="${r(Y(c)+1.8)}">${c}</text>`).join('')
     +Array.from({length:7},(_,i)=>`<path d="M10 ${r(Y(i*30.48))}h-3"/>${i?`<text x="1" y="${r(Y(i*30.48)+1.8)}">${i}′</text>`:''}`).join('');
   const top=Y(g.height), dsc=DODO_CM*S/42;
-  const pos={0:[cx,hy],1:[cx,shY+(hipY-shY)*.35],4:[cx-handX,handY],hand:[cx+handX,handY],2:[cx,kneeY],3:[cx,Y(g.foot)-3]};
+  const pos={cape:[cx+shW+9,shY-2],0:[cx,hy],1:[cx,shY+(hipY-shY)*.35],4:[cx-handX,handY],hand:[cx+handX,handY],2:[cx,kneeY],3:[cx,Y(g.foot)-3]};
   for(const [a,b] of [[2,3],[1,2],[0,1]]) pos[a][1]=Math.min(pos[a][1],pos[b][1]-26);
   for(const key in pos) pos[key]=[pos[key][0]/1.4,pos[key][1]/2];
   return {pos,height:g.height,svg:`<svg class="fig" viewBox="0 0 140 200" aria-hidden="true">
     <g class="ruler" stroke="currentColor" stroke-width=".5" fill="currentColor"><path d="M10 ${Y(0)}V${r(Y(200))}"/>${ticks}</g>
-    <path d="M10 ${r(top)}H${r(cx+hr+3)}" stroke="var(--gold)" stroke-width=".6" stroke-dasharray="2 1.5"/>
-    <text x="16" y="${r(top-2)}" class="hlabel">≈ ${Math.round(g.height)} cm · ${ftIn(g.height)}</text>
+    ${d.body?`<path d="M10 ${r(top)}H${r(cx+hr+3)}" stroke="var(--gold)" stroke-width=".6" stroke-dasharray="2 1.5"/>
+    <text x="16" y="${r(top-2)}" class="hlabel">≈ ${Math.round(g.height)} cm · ${ftIn(g.height)}</text>`:''}
     <g fill="${fill}" stroke="${fill}" stroke-linecap="round" opacity="${skin?.6:1}">
       ${fem?`<rect x="${r(cx-hr*1.2)}" y="${r(hy-headH*.35)}" width="${r(hr*2.4)}" height="${r(shY-hy+headH*.35+10*S)}" rx="${r(hr)}" fill="${hair}" stroke="none"/>`:''}
       <path d="M${r(cx-shW)} ${r(shY)}Q${cx} ${r(shY-4*S)} ${r(cx+shW)} ${r(shY)}Q${r(cx+waist)} ${r(wY)} ${r(cx+hipW)} ${r(hipY)}Q${cx} ${r(hipY+5*S)} ${r(cx-hipW)} ${r(hipY)}Q${r(cx-waist)} ${r(wY)} ${r(cx-shW)} ${r(shY)}Z" stroke="none"/>
@@ -477,10 +484,12 @@ function pdSlot(g,label,pos){ const st=pos?`left:${pos[0]}%;top:${pos[1]}%;`:'';
   return `<div class="pd-slot" style="${st}--qc:${q?q[1]:'var(--line)'}" title="${esc(tip)}">${craftIcon(g.name)}${hasDur(g)?`<i class="dur"><b style="width:${Math.max(4,d*100)}%;background:${dc}"></b></i>`:''}</div>`; }
 function paperDoll(d){ const by={}; for(const g of d.gear||[]) if(!(g.slot in by)) by[g.slot]=g;
   const hand=by[8]||by[9], used=new Set([0,1,2,3,4,hand&&hand.slot]), fig=figure(d);
-  const extras=(d.gear||[]).filter(g=>!used.has(g.slot)||by[g.slot]!==g);
+  let extras=(d.gear||[]).filter(g=>!used.has(g.slot)||by[g.slot]!==g);
+  const cape=extras.find(g=>g.slot===14||/\b(cape|cloak)\b/i.test(g.name)); extras=extras.filter(g=>g!==cape);
+  const inside=extras.slice(0,4).map((g,i)=>pdSlot(g,'',[86,10+i*13])).join(''), below=extras.slice(4);
   const place=[[0,'Hat'],[1,'Chest'],[4,'Gloves'],[2,'Legs'],[3,'Boots']];
-  return `<div><div class="paperdoll">${fig.svg}${place.map(([s,l])=>pdSlot(by[s],l,fig.pos[s])).join('')}${hand?pdSlot(hand,'',fig.pos.hand):''}</div>
-    ${extras.length?`<div class="pd-extra">${extras.map(g=>pdSlot(g)).join('')}</div>`:''}</div>`; }
+  return `<div><div class="paperdoll">${fig.svg}${place.map(([s,l])=>pdSlot(by[s],l,fig.pos[s])).join('')}${hand?pdSlot(hand,'',fig.pos.hand):''}${cape?pdSlot(cape,'',fig.pos.cape):''}${inside}</div>
+    ${below.length?`<div class="pd-extra">${below.map(g=>pdSlot(g)).join('')}</div>`:''}</div>`; }
 const pLvl=n=>{ const d=(D&&D.player_details||{})[n]; return d&&d.level!=null?` <span class="muted">Lv ${d.level}</span>`:''; };
 const fmtN=v=>v==null?'–':Math.abs(v)>=1000?Math.round(v).toLocaleString():(Math.round(v*10)/10).toFixed(1);
 // percentage stats are stored either as a bonus (0 = 100 %) or as a multiplier (1 = 100 %)
@@ -494,18 +503,18 @@ function charCard(name,tribe){ const d=(D.player_details||{})[name]; if(!d) retu
   const gear=(d.gear||[]).slice().sort((a,b)=>(a.slot??99)-(b.slot??99)).map(g=>{ const q=QUALITY[g.quality]||null;
     return `<div class="gitem" style="--qc:${q?q[1]:'var(--line)'}">${craftIcon(g.name)}<div><b>${esc(g.name)}</b><small>${esc(SLOT[g.slot]||'Equipped')}${q?` · <span class="q">${q[0]}</span>`:''}${durTxt(g)?' · '+durTxt(g):''}</small></div></div>`; }).join('');
   const sv=k=>s[k]?(k==='melee'?statPct(s,s[k].max)+' %':fmtN(s[k].max)):'–', traits=bodyTraits(d);
-  const chips=[[tribe||'No tribe','Tribe'],[d.female==null?'–':d.female?'♀ Female':'♂ Male','Body'],[d.body?(h=>`≈ ${Math.round(h)} cm · ${ftIn(h)}`)(bodyGeo(d).height):'–','Height'],
-    [sv('health'),'Health'],[sv('stamina'),'Stamina'],[sv('weight'),'Weight'],[sv('melee'),'Melee']].map(([v,l])=>`<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('');
+  const chips=[[tribe||'No tribe','Tribe'],d.female!=null&&[d.female?'♀ Female':'♂ Male','Body'],d.body&&[(h=>`≈ ${Math.round(h)} cm · ${ftIn(h)}`)(bodyGeo(d).height),'Height'],
+    [sv('health'),'Health'],[sv('stamina'),'Stamina'],[sv('weight'),'Weight'],[sv('melee'),'Melee']].filter(Boolean).map(([v,l])=>`<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('');
   return `<div class="card"><h2>Character <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">· updated ${ago(d.t)}</span></h2>
     <div class="char-head"><div class="char-lvl">${d.level??'–'}<small>LEVEL</small></div>
       <div class="xpbar"><div class="muted">XP ${fmtN(d.xp)}${d.xp_next?' / '+fmtN(d.xp_next):''}${d.points?` · <b style="color:var(--gold)">${d.points} point${d.points>1?'s':''} to spend</b>`:''}</div>${xpP!=null?`<i><b style="width:${xpP}%"></b></i>`:''}</div>
       <div class="muted">${spent} points invested</div></div>
     <div class="char-sum">${chips}</div>
-    <div class="char-body">${paperDoll(d)}<div>
-      ${traits.length?`<p class="muted">Build: ${esc(traits.join(', '))}</p>`:''}
-      <h2>Wearing</h2>${gear?`<div class="gear">${gear}</div>`:'<p class="muted">Nothing equipped.</p>'}
-      ${d.body?'':'<p class="muted">Height, body shape and colours appear after the server runs LivePositions 1.5 or newer.</p>'}</div></div>
-    <h2 style="margin-top:18px">Stats</h2><div class="stats">${stats}</div></div>`; }
+    <div class="char-body">
+      <div class="doll">${paperDoll(d)}${traits.length?`<p class="muted build">Build: ${esc(traits.join(', '))}</p>`:''}
+        ${d.body?'':'<p class="muted build">Height, body shape and colours appear once the player logs in with LivePositions 1.5 or newer.</p>'}</div>
+      <div class="wear"><h2>Wearing</h2>${gear?`<div class="gear">${gear}</div>`:'<p class="muted">Nothing equipped.</p>'}</div>
+      <div class="cstats"><h2>Stats</h2><div class="stats">${stats}</div></div></div></div>`; }
 function profileTab(m){
   const p=D.players.find(q=>q.name===PROFILE);
   if(!p){ m.innerHTML=`<div class="card"><p class="muted">Player profile not found.</p><button onclick="go('players')">Back to players</button></div>`; return; }

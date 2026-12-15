@@ -63,3 +63,35 @@ class CleanDetailBodyTest(unittest.TestCase):
         self.assertNotIn("female", out)
         self.assertNotIn("body", out)
         self.assertEqual(out["colors"], [])
+
+
+class WikiItemSkinTest(unittest.TestCase):
+    def test_falls_back_to_skin_picture(self):
+        from arkhimedes.server import Wiki
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Wiki(tmp)
+            w.info = lambda name: {"name": name, "ok": False, "t": 0}
+            tried = []
+
+            def get(url, limit=0):
+                tried.append(url)
+                if url.endswith("Ranger_Hood_Skin.png"):
+                    return b"PNG", "image/png"
+                raise OSError("404")
+            w._get = get
+            self.assertEqual(w.image("Ranger Hood", "item"), b"PNG")
+            self.assertTrue(tried[0].endswith("Ranger_Hood.png"))
+
+    def test_rate_limit_is_not_cached_as_missing(self):
+        import os
+        import urllib.error
+        from arkhimedes.server import Wiki
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Wiki(tmp)
+            w.info = lambda name: {"name": name, "ok": False, "t": 0}
+
+            def get(url, limit=0):
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, None)
+            w._get = get
+            self.assertIsNone(w.image("Ranger Boots", "item"))
+            self.assertFalse(os.path.exists(os.path.join(tmp, "Ranger Boots.item.png")))
