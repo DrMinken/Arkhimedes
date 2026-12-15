@@ -13,6 +13,8 @@ import threading
 import time
 import urllib.request
 
+from . import patch_notes
+
 TS_RE = re.compile(r"^\[(\d{4})\.(\d\d)\.(\d\d)-(\d\d)\.(\d\d)\.(\d\d):\d+\]\[\s*\d+\]")
 GAME_PREFIX_RE = re.compile(r"^\d{4}\.\d\d\.\d\d_\d\d\.\d\d\.\d\d: ")
 JOIN_RE = re.compile(r"^(.+?) \[UniqueNetId:\w+ Platform:\w+\] (joined|left) this ARK!")
@@ -486,8 +488,14 @@ def official_version(timeout=30):
     return max(counts, key=counts.get) if counts else None
 
 
+def _version_parts(version):
+    if not version or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", version):
+        return ()
+    return tuple(map(int, version.split(".")))
+
+
 def game_version(cfg, inst, known):
-    """One 'gamever' event per installed/latest combination; the page flags an update when they differ."""
+    """Report changes in the installed build, available update or matching patch notes."""
     have = installed_build(cfg)
     if not have:
         return None
@@ -495,19 +503,33 @@ def game_version(cfg, inst, known):
         known.update(latest_build())
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print("agent update-check: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
-    if known.get("build") and known["build"] != have["build"] and known.get("version_for") != known["build"]:
+    latest = known.get("build") or ""
+    pending = latest.isdecimal() and int(latest) > int(have["build"])
+    new_version = known.get("new_version") if pending and known.get("version_for") == latest else None
+    current_parts = _version_parts(have["version"])
+    if pending and _version_parts(new_version) <= current_parts:
+        new_version = None
         try:
-            known.update(new_version=official_version(), version_for=known["build"])
+            official = official_version()
+            if _version_parts(official) > current_parts:
+                new_version = official
+                known.update(new_version=official, version_for=latest)
         except (OSError, ValueError, TypeError) as exc:
             print("agent update-check: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
-    latest = known
-    new_version = latest.get("new_version") if latest.get("version_for") == latest.get("build") else None
-    if new_version == have["version"]:
-        new_version = None  # official servers haven't moved to the new build yet
-    ev = {"id": _eid("gamever", inst, have["build"], have["version"], latest.get("build"), new_version),
+
+    target_version = new_version if pending else have["version"]
+    if target_version and known.get("notes_for") != target_version:
+        try:
+            heading = patch_notes.fetch_heading(target_version)
+            if heading:
+                known.update(notes_for=target_version, notes_heading=heading)
+        except (OSError, ValueError) as exc:
+            print("agent patch-notes: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
+    notes_heading = known.get("notes_heading") if target_version and known.get("notes_for") == target_version else None
+    ev = {"id": _eid("gamever", inst, have["build"], have["version"], latest or None, new_version, notes_heading),
           "t": int(time.time()), "type": "gamever", "build": have["build"], "version": have["version"],
-          "installed": have["updated"], "latest": latest.get("build"), "released": latest.get("released"),
-          "latest_version": new_version}
+          "installed": have["updated"], "latest": latest or None, "released": known.get("released"),
+          "latest_version": new_version, "notes_heading": notes_heading}
     post(cfg["server_url"], cfg["key"], {"instance": inst, "events": [ev], "roster": None})
     return ev
 

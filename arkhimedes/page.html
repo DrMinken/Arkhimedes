@@ -471,10 +471,14 @@ function gameBadge(){ const g=D.game, el=document.getElementById('gamever'); el.
   el.title=g.update?'A new ARK: Survival Ascended server release is out. Click for how to update.':'ARK server is up to date with Steam'; }
 function gameCard(){ const g=D.game;
   if(!g) return `<div class="card"><h2>ARK server version</h2><p class="muted">No version report yet. The agent checks the installed ARK build against Steam every hour.</p></div>`;
-  const rel=g.released?' (released '+tm(g.released)+')':'';
+  const rel=g.released?' (released '+tm(g.released)+')':'', notes=g.patch_notes;
+  const changelog=notes?`<p><b>Server changelog:</b>
+    ${notes.version?'':`<span class="muted">No official notes matched to ${g.update?'this update':'the running version'} yet.</span> `}
+    <a href="${esc(notes.url)}" target="_blank" rel="noopener noreferrer">${notes.version?`Read Wildcard’s patch notes for v${esc(notes.version)}`:'Browse Wildcard’s ASA server patch notes'}</a></p>`:'';
   return `<div class="card"><h2>ARK server version</h2>
     <p style="font-weight:700;color:${g.update?'var(--gold)':'var(--acc)'}">${g.update?`Update available: ${esc(gvName(g.version,g.build))} → ${esc(gvName(g.latest_version,g.latest))}`:`Up to date: ${esc(gvName(g.version,g.build))}`}</p>
     <p class="muted">Running ${esc(gvName(g.version))} · installed Steam build ${esc(g.build||'–')}${g.installed?' from '+tm(g.installed):''} · newest Steam build ${esc(g.latest||'–')}${esc(rel)}</p>
+    ${changelog}
     ${g.update?`<p>ARK does not update itself. Stop the ARK server (players should log out; the world is saved on shutdown), then update it:</p>
     <ul><li><b>Arkhimedes installer:</b> <code>./install.sh --update-ark</code> on the ARK machine (Windows: <code>py -3 -m arkhimedes.update_ark "C:\\asa-server"</code>)</li>
     <li><b>Server panel</b> (AscendedPanel and similar): use its update button</li>

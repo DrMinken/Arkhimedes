@@ -17,7 +17,7 @@ import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import __version__
+from . import __version__, patch_notes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY_MAX_FAILS, KEY_LOCKOUT = 10, 600  # wrong admin keys per address before a 10 minute lockout
@@ -546,9 +546,12 @@ def game_status(ev):
         return None
     build, latest = str(ev.get("build") or ""), str(ev.get("latest") or "")
     newer = build.isdigit() and latest.isdigit() and int(latest) > int(build)
+    notes_version = ev.get("latest_version") if newer else ev.get("version")
+    notes_url = patch_notes.link(notes_version, ev.get("notes_heading"))
     return {"version": ev.get("version"), "build": build or None, "installed": ev.get("installed"),
             "latest": latest or None, "latest_version": ev.get("latest_version") if newer else None,
-            "released": ev.get("released"), "checked": ev.get("t"), "update": newer}
+            "released": ev.get("released"), "checked": ev.get("t"), "update": newer,
+            "patch_notes": {"version": notes_version if notes_url else None, "url": notes_url or patch_notes.TOPIC}}
 
 
 def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None):

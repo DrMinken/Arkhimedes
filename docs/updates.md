@@ -23,7 +23,9 @@ build on Steam every hour (`update_check_hours` in the agent config; `0` turns i
 shows the running version next to the **Kiosk** button, for example `ARK v101.27 ✓`. When Steam has a newer
 build it turns gold and shows `⬆ ARK update v101.27 → v101.28` (the new version number comes from the
 official servers; if they haven't updated yet it shows the Steam build number). Click it for the details
-on the **Server** tab.
+on the **Server** tab. **Server changelog** links to Wildcard's official ASA server patch notes for the
+update (or for the running version when there is no newer build). If Steam only reports a build ID or
+Wildcard hasn't posted matching notes, the link opens the general changelog without claiming a match.
 
 ## Updating the ARK server
 
