@@ -285,16 +285,17 @@ nav .nbadge{background:var(--red);color:#fff;border-radius:99px;font-size:10px;f
 .kw{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);cursor:pointer;min-height:0;overflow:hidden;transition:border-color .4s,box-shadow .4s}
 .kw:hover{border-color:var(--acc)}.kw.hot{border-color:#e3203a;box-shadow:0 0 0 2px rgba(227,32,58,.35),var(--shadow);animation:kwhot 1.2s ease 2}
 @keyframes kwhot{50%{box-shadow:0 0 0 6px rgba(227,32,58,.15),var(--shadow)}}
+.kw-grid.tall .kw{grid-template-columns:1fr;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr)}
 .kw canvas{width:100%;height:100%;min-height:0;border-radius:10px;background:#0b1116}
 .kw-info{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:hidden}
-.kw-info header{display:flex;align-items:center;gap:8px;font-size:17px}.kw-info header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kw-hd{display:flex;align-items:center;gap:8px;font-size:17px}.kw-hd b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kw-cl{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:1px 6px;white-space:nowrap}
 .kw-fps{margin-left:auto;font-weight:800;font-size:13px;white-space:nowrap}.kw-sub{color:var(--dim);font-size:12px;margin-top:-4px}
 .kw-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kw-stats div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
 .kw-stats b{display:block;font-size:20px;font-weight:800;line-height:1.1}.kw-stats small{color:var(--dim);font-size:10px}
 .kw-pl{display:flex;flex-wrap:wrap;gap:5px}.kw-pl span{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.05);border-left:3px solid var(--c,var(--dim))}
 .kw-feed{flex:1;min-height:0;overflow:hidden;font-size:12px;mask-image:linear-gradient(#000 75%,transparent)}.kw-feed>div{padding:4px 0;border-bottom:1px solid var(--line)}
-.k-back{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt,inherit);font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.k-back[hidden]{display:none}
+.k-back{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt,inherit);font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.k-back{white-space:nowrap;padding:6px 12px}.k-back svg{width:16px;height:16px;flex:0 0 16px}.k-back[hidden]{display:none}
 @media (max-width:900px){.kw{grid-template-columns:1fr}.kw canvas{height:180px}}
 .k-snd{position:fixed;right:22px;top:86px;z-index:60;background:rgba(227,32,58,.92);color:#fff;border:0;font-weight:700}
 /* kiosk transitions per event */
@@ -1260,7 +1261,7 @@ async function kSave(m){
 // ---------- split-screen kiosk (several servers) ----------
 const kUrlSrv=()=>new URLSearchParams(location.search).get('server');
 const kOnline=s=>{ const t=KS.wall&&KS.wall.servers.find(x=>x.instance===s.instance); return t?t.online.length:(s.players||0); };
-function kWallList(){ const K=KC(), all=[...SV.servers].sort((a,b)=>(a.cluster||'~'+a.name).localeCompare(b.cluster||'~'+b.name)||a.name.localeCompare(b.name));
+function kWallList(){ const K=KC(), all=[...SV.servers].sort((a,b)=>(!a.cluster-!b.cluster)||(a.cluster||'').localeCompare(b.cluster||'')||a.name.localeCompare(b.name));
   if(!K.only_active) return all;
   const key=s=>s.cluster||'#'+s.instance, on=new Set(all.filter(s=>kOnline(s)>0).map(key)), act=all.filter(s=>on.has(key(s)));
   return act.length?act:all; }
@@ -1304,15 +1305,15 @@ function kWallTab(m){ const W=KS.wall, L=kWallList();
   kSoundHint();
   const on=L.reduce((n,s)=>n+kOnline(s),0), cl=new Set(L.map(s=>s.cluster).filter(Boolean));
   document.getElementById('ksrv').textContent=`${L.length} servers${cl.size?' · '+cl.size+' cluster'+(cl.size>1?'s':''):''} · ${on} online${KC().only_active&&L.length<SV.servers.length?' · showing servers with players':''}`;
-  const g=document.getElementById('kwgrid'), n=L.length, cols=n<=2?n:n<=4?2:n<=9?3:4; g.style.setProperty('--cols',cols); g.style.setProperty('--rows',Math.ceil(n/cols));
+  const g=document.getElementById('kwgrid'), n=L.length, cols=n<=3?n:n<=4?2:n<=9?3:4; g.style.setProperty('--cols',cols); g.classList.toggle('tall',cols>=3&&innerWidth/innerHeight<2.4&&Math.ceil(n/cols)===1); g.style.setProperty('--rows',Math.ceil(n/cols));
   if(!W){ g.innerHTML='<p class="muted" style="padding:20px">Loading every server…</p>'; KS.wallT=0; kWallLoad(); return; }
   const sig=L.map(s=>s.instance).join('|'); if(g.dataset.sig!==sig){ g.dataset.sig=sig; g.innerHTML=L.map(s=>`<section class="kw" data-kw="${esc(s.instance)}"><canvas></canvas><div class="kw-info"></div></section>`).join(''); }
   for(const s of L){ const t=W.servers.find(x=>x.instance===s.instance)||{...s,online:[],feed:[],today:{}}, el=g.querySelector(`[data-kw="${CSS.escape(s.instance)}"]`); if(!el) continue;
     const fps=t.fps, fc=fps==null?'var(--dim)':fps>=25?'var(--acc)':fps>=15?'var(--gold)':'var(--red)', K=KC();
     const isle=t.day_time?`${esc(t.day_time.day?('Day '+t.day_time.day).replace(/^Day Day/,'Day'):'')} ${String(t.day_time.hour).padStart(2,'0')}:${String(t.day_time.minute).padStart(2,'0')}`:'';
     el.classList.toggle('hot',Date.now()-(KS.hot[s.instance]||0)<8000);
-    el.querySelector('.kw-info').innerHTML=`<header><span class="dot ${repDot(s)}"></span><b>${esc(t.name||s.name)}</b>${t.cluster?`<span class="kw-cl">${esc(t.cluster)}</span>`:''}<span class="kw-fps" style="color:${fc}">${fps!=null?fps.toFixed(0)+' FPS':''}</span></header>
-      <div class="kw-sub">${esc(t.title||'')}${isle?' · '+isle:''}</div>
+    el.querySelector('.kw-info').innerHTML=`<div class="kw-hd"><span class="dot ${repDot(s)}"></span><b>${esc(t.name||s.name)}</b>${t.cluster?`<span class="kw-cl">${esc(t.cluster)}</span>`:''}<span class="kw-fps" style="color:${fc}">${fps!=null?fps.toFixed(0)+' FPS':''}</span></div>
+      <div class="kw-sub">${[t.title&&t.title!==(t.name||s.name)?esc(t.title):'',isle].filter(Boolean).join(' · ')}</div>
       <div class="kw-stats"><div><b>${t.online.length}</b><small>Online</small></div><div><b class="tame">${t.today.tames||0}</b><small>Tames 24h</small></div><div><b class="death">${t.today.deaths||0}</b><small>Deaths 24h</small></div><div><b class="tame">${t.today.births||0}</b><small>Births 24h</small></div></div>
       <div class="kw-pl">${t.online.slice(0,6).map(p=>`<span style="--c:${kHashCol(p.tribe)}">${esc(p.name)}${p.dead?' 💀':''}</span>`).join('')||'<span class="muted">Nobody online</span>'}${t.online.length>6?`<span class="muted">+${t.online.length-6}</span>`:''}</div>
       <div class="kw-feed">${t.feed.filter(e=>K.ticker[kType(e)]!==false).slice(0,4).map(e=>feedLine(e)).join('')||'<p class="muted">No news yet.</p>'}</div>`; }
