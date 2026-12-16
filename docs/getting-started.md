@@ -93,6 +93,17 @@ an agent and install the optional AsaApi loader and LivePositions plugin. Leave 
 [Public access and HTTPS](public.md). The installer generates a random key and creates user-level
 systemd services.
 
+On the first install it also asks for an **admin username and password** for the Admin page (console,
+restarts, tribe pages and other admins). Existing logins are kept when you run it again. With `--yes`
+this step is skipped; create the login later with:
+
+```bash
+PYTHONPATH=~/.local/share/arkhimedes/app python3 -m arkhimedes admin ~/.config/arkhimedes/server.json
+```
+
+Running that command for an existing username sets a new password. More admins, each with only the
+access you tick, can be added on **Admin → Admin users**.
+
 Open the address printed at the end, typically `http://<server-LAN-IP>:8791/`. If the service should
 continue running after you log out, enable user lingering when prompted:
 

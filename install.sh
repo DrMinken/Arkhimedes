@@ -144,6 +144,22 @@ if [ "$MODE" = both ]; then
   SERVER_URL="http://127.0.0.1:$PORT"
 fi
 
+# ---------------------------------------------------------------- first admin login
+if [ "$MODE" != agent-only ]; then
+  ADMIN_CMD="PYTHONPATH=$DATA/app python3 -m arkhimedes admin $CONF/server.json"
+  if PYTHONPATH="$DATA/app" python3 -c 'import sys
+from arkhimedes.auth import db_path, has_admin
+sys.exit(0 if has_admin(db_path(sys.argv[1])) else 1)' "$CONF/server.json"; then
+    ok "keeping existing admin login(s)"
+  elif [ "$YES" = 1 ] || ! { : </dev/tty; } 2>/dev/null; then
+    warn "no admin login yet - create one later with: $ADMIN_CMD"
+  else
+    say "Create your admin login for the Admin page (server console, restarts, users, tribe pages)"
+    PYTHONPATH="$DATA/app" python3 -m arkhimedes admin "$CONF/server.json" </dev/tty \
+      || warn "admin login not created - run later: $ADMIN_CMD"
+  fi
+fi
+
 # ---------------------------------------------------------------- find ARK servers
 INSTANCES=()
 remote_connection() {
@@ -306,8 +322,7 @@ IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 echo
 echo "  🎉  ${c_g}Arkhimedes is running${c_0}"
 setting "🌐" "Stats page" "http://${IP:-localhost}:$PORT/"
-if ! ls "$DATA/maps"/*.png >/dev/null 2>&1; then
-  echo "  💡  Tip: put a map picture in $DATA/maps/ to see it behind the live map (see docs/maps.md)."
-fi
+setting "🛡️ " "Admin page (local network)" "http://${IP:-localhost}:$PORT/#admin"
+echo "  💡  Map pictures for the official maps download automatically; for mod maps see docs/maps.md."
 setting "🔑" "Shared key (agents, map pins, kiosk)" "$CONF/server.json"
 setting "📜" "Logs" "journalctl --user -u arkhimedes-server -f"
