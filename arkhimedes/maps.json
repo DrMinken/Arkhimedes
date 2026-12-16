@@ -1,14 +1,14 @@
 {
-  "_comment": "Fallback calibration per map, used until the LivePositions plugin reports the map's own GPS settings. GPS lat = (y - lat0) / latdiv, lon = (x - lon0) / londiv. The map image (maps_dir/<image>) must cover GPS 0-100 on both axes. 'verified': checked against in-game GPS on ASA.",
-  "TheIsland_WP":     {"title": "The Island",     "image": "TheIsland_WP.png",     "gps": 8000,  "verified": false},
-  "ScorchedEarth_WP": {"title": "Scorched Earth", "image": "ScorchedEarth_WP.png", "gps": 8000,  "verified": false},
-  "TheCenter_WP":     {"title": "The Center",     "image": "TheCenter_WP.png",     "lat0": -290779, "latdiv": 9584, "lon0": -528960, "londiv": 9600, "verified": false},
-  "Aberration_WP":    {"title": "Aberration",     "image": "Aberration_WP.png",    "gps": 8000,  "verified": false},
-  "Extinction_WP":    {"title": "Extinction",     "image": "Extinction_WP.png",    "gps": 6850,  "verified": false},
-  "Ragnarok_WP":      {"title": "Ragnarok",       "image": "Ragnarok_WP.png",      "gps": 13100, "verified": false},
-  "Valguero_WP":      {"title": "Valguero",       "image": "Valguero_WP.png",      "gps": 8161,  "verified": false},
-  "Astraeos_WP":      {"title": "Astraeos",       "image": "Astraeos_WP.png",      "verified": false},
-  "LostColony_WP":    {"title": "Lost Colony",    "image": "LostColony_WP.png",    "verified": false},
-  "Genesis_WP":       {"title": "Genesis: Part 1", "image": "Genesis_WP.png",      "verified": false},
-  "Dragontopia_WP":   {"title": "Dragontopia",    "image": "Dragontopia_WP.png",   "gps": 38000, "verified": true}
+  "_comment": "Fallback calibration per map, used until the LivePositions plugin reports the map's own GPS settings. GPS lat = (y - lat0) / latdiv, lon = (x - lon0) / londiv. The map image (maps_dir/<image>) must cover GPS 0-100 on both axes. 'verified': checked against in-game GPS on ASA. 'wiki': file on ark.wiki.gg that the server downloads (once) when maps_dir has no image yet.",
+  "TheIsland_WP":     {"title": "The Island", "image": "TheIsland_WP.png", "gps": 8000, "verified": false, "wiki": "The Island map ASA.jpg"},
+  "ScorchedEarth_WP": {"title": "Scorched Earth", "image": "ScorchedEarth_WP.png", "gps": 8000, "verified": false, "wiki": "Scorched Earth map ASA.jpg"},
+  "TheCenter_WP":     {"title": "The Center", "image": "TheCenter_WP.png", "lat0": -290779, "latdiv": 9584, "lon0": -528960, "londiv": 9600, "verified": false, "wiki": "The Center map ASA.jpg"},
+  "Aberration_WP":    {"title": "Aberration", "image": "Aberration_WP.png", "gps": 8000, "verified": false, "wiki": "Aberration map ASA.jpg"},
+  "Extinction_WP":    {"title": "Extinction", "image": "Extinction_WP.png", "gps": 6850, "verified": false, "wiki": "Extinction map ASA.jpg"},
+  "Ragnarok_WP":      {"title": "Ragnarok", "image": "Ragnarok_WP.png", "gps": 13100, "verified": false, "wiki": "Ragnarok map ASA.jpg"},
+  "Valguero_WP":      {"title": "Valguero", "image": "Valguero_WP.png", "gps": 8161, "verified": false, "wiki": "Valguero map ASA.jpg"},
+  "Astraeos_WP":      {"title": "Astraeos", "image": "Astraeos_WP.png", "verified": false, "wiki": "Astraeos Map ASA.jpg"},
+  "LostColony_WP":    {"title": "Lost Colony", "image": "LostColony_WP.png", "verified": false, "wiki": "Lost Colony Map ASA.jpg"},
+  "Genesis_WP":       {"title": "Genesis: Part 1", "image": "Genesis_WP.png", "verified": false},
+  "Dragontopia_WP":   {"title": "Dragontopia", "image": "Dragontopia_WP.png", "gps": 38000, "verified": true, "wiki": "Dragontopia map.png"}
 }

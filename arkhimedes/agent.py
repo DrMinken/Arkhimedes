@@ -1,5 +1,6 @@
 """Arkhimedes agent: runs next to the ARK server, reads its logs and save files,
 and pushes parsed events to an Arkhimedes server (local or on another machine)."""
+import collections
 import datetime
 import glob
 import hashlib
@@ -557,6 +558,165 @@ def live_loop(cfg, inst):
             failed = True
 
 
+STATUS_EVERY = 30
+CONSOLE_KEEP = 400
+SECRET_RE = re.compile(r"(?i)((?:Server)?(?:Admin)?Password\s*[=:]\s*)[^?&\s\"']+")
+MOD_DIR_RE = re.compile(r"^(\d+)_(\d+)$")
+GUS = os.path.join("ShooterGame", "Saved", "Config", "WindowsServer", "GameUserSettings.ini")
+
+
+def redact(line):
+    return SECRET_RE.sub(r"\1***", line.rstrip("\r\n"))[:600]
+
+
+def ini_values(cfg):
+    try:
+        with open(os.path.join(ark_root(cfg), GUS), encoding="utf-8-sig", errors="replace") as fh:
+            text = fh.read()
+    except OSError:
+        return {}
+    return {k.casefold(): v.strip() for k, v in re.findall(r"^\s*([A-Za-z]+)\s*=(.*)$", text, re.M)}
+
+
+def game_args(cfg):
+    """Command line of this instance's running ARK process (Linux /proc, including Wine/Proton)."""
+    root = os.path.normpath(ark_root(cfg))
+    marks = {root.casefold(), root.replace("/", "\\").casefold()}
+    for path in glob.glob("/proc/[0-9]*/cmdline"):
+        try:
+            with open(path, "rb") as fh:
+                args = fh.read().replace(b"\0", b" ").decode(errors="replace")
+        except OSError:
+            continue
+        low = args.casefold()
+        if ("arkascendedserver" in low or "asaapiloader" in low) and any(m in low for m in marks):
+            return args
+    return ""
+
+
+def installed_mods(cfg, args, ini):
+    """Mods in ShooterGame/Binaries/Win64/ShooterGame/Mods/<game>/<mod id>_<file id>/<name>."""
+    found = {}
+    base = os.path.join(ark_root(cfg), "ShooterGame", "Binaries", "Win64", "ShooterGame", "Mods")
+    for folder in glob.glob(os.path.join(base, "*", "*")):
+        m = MOD_DIR_RE.match(os.path.basename(folder))
+        if not m or not os.path.isdir(folder):
+            continue
+        names = [n for n in os.listdir(folder) if os.path.isdir(os.path.join(folder, n))]
+        mod = {"id": m.group(1), "file": m.group(2), "name": names[0] if names else None,
+               "installed": int(os.path.getmtime(folder))}
+        if mod["id"] not in found or int(mod["file"]) > int(found[mod["id"]]["file"]):
+            found[mod["id"]] = mod
+    active = re.search(r"-mods=([\d,]+)", args, re.I)
+    active = (active.group(1) if active else ini.get("activemods", "")).split(",")
+    active = [a.strip() for a in active if a.strip().isdecimal()]
+    for mod_id in active:
+        found.setdefault(mod_id, {"id": mod_id, "file": None, "name": None, "installed": None})
+    for mod in found.values():
+        mod["active"] = mod["id"] in active
+    return sorted(found.values(), key=lambda m: (not m["active"], (m["name"] or m["id"]).casefold()))
+
+
+def agent_status(cfg, inst):
+    args, ini = game_args(cfg), ini_values(cfg)
+    cluster = cfg.get("cluster")
+    if cluster is None:
+        m = re.search(r"-clusterid=(\S+)", args, re.I)
+        cluster = m.group(1) if m else ""
+    lf = live_file(cfg)
+    try:
+        plugin_age = time.time() - os.path.getmtime(lf)
+    except OSError:
+        plugin_age = None
+    from . import __version__
+    return {"version": __version__, "host": os.uname().nodename if hasattr(os, "uname") else "",
+            "running": bool(args), "cluster": str(cluster)[:64], "session": ini.get("sessionname", "")[:120],
+            "map": os.path.basename(os.path.normpath(os.path.expanduser(cfg["save_dir"]))),
+            "plugin_age": plugin_age, "mods": installed_mods(cfg, args, ini),
+            "can_restart": bool(cfg.get("restart_command"))}
+
+
+def rcon_settings(cfg):
+    ini, args = ini_values(cfg), game_args(cfg)
+    m = re.search(r"[?\s]ServerAdminPassword=([^?\s]+)", args)
+    port = re.search(r"[?\s]RCONPort=(\d+)", args)
+    return (int(cfg.get("rcon_port") or (port.group(1) if port else ini.get("rconport") or 27020)),
+            ini.get("serveradminpassword") or (m.group(1) if m else ""))
+
+
+def safe_restart(cfg, report):
+    """Warn players, save the world, then run the configured restart command (never through a shell)."""
+    import shlex
+    import subprocess
+    from . import rcon
+    port, password = rcon_settings(cfg)
+    warn = max(0, min(int(cfg.get("restart_warning", 60)), 600))
+    say = lambda text: rcon.command(port, password, text, timeout=10)  # noqa: E731
+    try:
+        if warn:
+            say("Broadcast Server restart in %d seconds. The world is saved first." % warn)
+            report("warned players, restarting in %d s" % warn)
+            time.sleep(warn)
+        saves = glob.glob(os.path.join(os.path.expanduser(cfg["save_dir"]), "*.ark"))
+        before = max([os.path.getmtime(f) for f in saves] or [0])
+        say("SaveWorld")
+        deadline = time.time() + 180
+        while time.time() < deadline:
+            time.sleep(3)
+            now = max([os.path.getmtime(f) for f in glob.glob(os.path.join(os.path.expanduser(cfg["save_dir"]),
+                                                                           "*.ark"))] or [0])
+            if now > before and time.time() - now > 5:
+                break
+        else:
+            raise TimeoutError("the world save did not finish within 3 minutes; restart cancelled")
+    except (OSError, ValueError, PermissionError, struct.error) as exc:
+        return report("restart cancelled: %s" % exc, False)
+    report("world saved, restarting")
+    done = subprocess.run(shlex.split(cfg["restart_command"]), capture_output=True, text=True, timeout=300)
+    if done.returncode:
+        return report("restart command failed (%d): %s" % (done.returncode, (done.stderr or done.stdout)[-300:]), False)
+    return report("restart command finished", True)
+
+
+def status_loop(cfg, inst, console):
+    """Heartbeat with server details and new console lines; runs commands queued on the admin page."""
+    url = cfg["server_url"].rstrip("/") + "/api/status"
+    sent, result, busy = 0, None, threading.Lock()
+    while True:
+        try:
+            st = agent_status(cfg, inst)
+            seq = console["seq"]
+            lines = list(console["lines"])[-min(CONSOLE_KEEP, seq - sent):] if seq > sent else []
+            body = {"instance": inst, "status": st, "console": lines, "result": result}
+            req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
+                                         headers={"Content-Type": "application/json", "X-Stats-Key": cfg["key"]})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                reply = json.loads(r.read() or b"{}")
+            sent = seq
+            for cmd in reply.get("commands") or []:
+                if cmd.get("op") == "restart" and st["can_restart"] and busy.acquire(blocking=False):
+                    def report(msg, ok=None, cid=cmd.get("id")):
+                        nonlocal result
+                        result = {"id": cid, "ok": ok, "msg": msg, "t": int(time.time())}
+                        if ok is not None:
+                            busy.release()
+                    report("restart started")
+
+                    def work(report=report):
+                        try:
+                            safe_restart(cfg, report)
+                        except Exception as exc:  # noqa: BLE001
+                            report("restart failed: %s" % exc, False)
+                    threading.Thread(target=work, daemon=True).start()
+                elif cmd.get("op") == "restart":
+                    result = {"id": cmd.get("id"), "ok": False, "t": int(time.time()),
+                              "msg": "restart is not enabled for this agent" if not st["can_restart"]
+                              else "a restart is already running"}
+        except Exception as exc:  # noqa: BLE001 - the heartbeat must never stop the agent
+            print("agent status: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
+        time.sleep(STATUS_EVERY)
+
+
 def run(cfg_path):
     cfg = json.load(open(os.path.expanduser(cfg_path), encoding="utf-8-sig"))
     inst = cfg["instance"]
@@ -574,10 +734,15 @@ def run(cfg_path):
     print("Arkhimedes agent %s -> %s" % (inst, cfg["server_url"]), flush=True)
     if cfg.get("live", True):
         threading.Thread(target=live_loop, args=(cfg, inst), daemon=True).start()
+    console = {"lines": collections.deque(maxlen=CONSOLE_KEEP), "seq": 0}
+    if cfg.get("status", True):
+        threading.Thread(target=status_loop, args=(cfg, inst, console), daemon=True).start()
     while True:
         busy = False
         try:
             lines, commit = tail.poll()
+            console["lines"].extend(redact(ln) for ln in lines if ln.strip())
+            console["seq"] += sum(1 for ln in lines if ln.strip())
             events = [e for e in (parse_line(ln, inst) for ln in lines) if e]
             roster = None
             mt = max([os.path.getmtime(f) for f in glob.glob(os.path.join(save_dir, "*.ark*"))

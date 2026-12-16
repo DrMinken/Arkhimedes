@@ -4,6 +4,25 @@ Arkhimedes identifies a map by the save-folder name, commonly ending in `_WP`, f
 `TheIsland_WP`. The bundled [maps.json](../arkhimedes/maps.json) contains fallback titles and GPS
 calibration for several maps. It does not contain game map images.
 
+## Map pictures from the ARK wiki
+
+For The Island, Scorched Earth, The Center, Aberration, Extinction, Ragnarok, Valguero, Astraeos,
+Lost Colony and Dragontopia, the server downloads the map picture from the
+[ARK wiki](https://ark.wiki.gg) the first time a page asks for it and keeps it in the maps directory
+(default `~/.local/share/arkhimedes/maps/`). The wiki file name is the `wiki` key in
+[maps.json](../arkhimedes/maps.json). A picture that is already in the maps directory is never replaced.
+
+To fetch them ahead of time, for example on a server that is offline later:
+
+```sh
+python3 -m arkhimedes maps ~/.config/arkhimedes/server.json            # every map
+python3 -m arkhimedes maps ~/.config/arkhimedes/server.json Ragnarok_WP # one map
+```
+
+The pictures belong to their creators and the ARK wiki editors; they are not part of this repository.
+Only the Dragontopia calibration has been checked against in-game GPS so far. Genesis: Part 1 has
+no edge-to-edge picture on the wiki, so add your own.
+
 ## Add a map picture
 
 1. Obtain a PNG map image that you are permitted to use. Map images are not distributed with

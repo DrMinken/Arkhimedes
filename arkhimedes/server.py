@@ -20,6 +20,8 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import __version__, patch_notes
+from . import tribes as tribelinks
+from .auth import PERMS, Accounts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEY_MAX_FAILS, KEY_LOCKOUT = 10, 600  # wrong admin keys per address before a 10 minute lockout
@@ -185,13 +187,22 @@ class Store:
         if days:
             q += " AND day>=?"
             args.append(int(time.time()) // 86400 - days + 1)
-        if player:
+        only = None
+        if isinstance(player, (list, tuple, set)):
+            only = set(player)
+            if not only:
+                return {"cell": HEAT_CELL, "cells": [], "players": []}
+            q += " AND player IN (%s)" % ",".join("?" * len(only))
+            args += sorted(only)
+        elif player:
             q += " AND player=?"
             args.append(player)
         with self.lock:
             cells = [[r[0], r[1], round(r[2])] for r in self.db.execute(q + " GROUP BY cx, cy", args)]
             names = [r[0] for r in self.db.execute("SELECT DISTINCT player FROM heat WHERE instance=? ORDER BY player",
                                                    (instance,))]
+        if only is not None:
+            names = [n for n in names if n in only]
         return {"cell": HEAT_CELL, "cells": cells, "players": names}
 
     def kiosk(self):
@@ -328,6 +339,198 @@ class Store:
             r = self.db.execute("SELECT data FROM events WHERE instance=? AND type=? ORDER BY t DESC LIMIT 1",
                                 (instance, etype)).fetchone()
         return json.loads(r[0]) if r else None
+
+    def setting(self, key, default=None):
+        with self.lock:
+            row = self.db.execute("SELECT data FROM settings WHERE key=?", (key,)).fetchone()
+        try:
+            return json.loads(row[0]) if row else default
+        except ValueError:
+            return default
+
+    def setting_set(self, key, value):
+        with self.lock, self.db:
+            self.db.execute("INSERT OR REPLACE INTO settings VALUES(?, ?)", (key, json.dumps(value)))
+
+    def last_events(self):
+        with self.lock:
+            return dict(self.db.execute("SELECT instance, MAX(t) FROM events GROUP BY instance"))
+
+    def history(self, instances, types=None, text="", player="", since=0, until=0, before=None, limit=100, who=None):
+        """Newest first; `before` is the (t, id) of the last row already shown; `who` = (tribe, member names)
+        keeps only that tribe's events."""
+        types = [t for t in (types or HISTORY_TYPES) if t in HISTORY_TYPES] or list(HISTORY_TYPES)
+        q = ("SELECT id, instance, data FROM events WHERE instance IN (%s) AND type IN (%s)"
+             % (",".join("?" * len(instances)), ",".join("?" * len(types))))
+        args = [*instances, *types]
+        if since:
+            q += " AND t>=?"
+            args.append(int(since))
+        if until:
+            q += " AND t<=?"
+            args.append(int(until))
+        if before:
+            q += " AND (t<? OR (t=? AND id<?))"
+            args += [int(before[0]), int(before[0]), str(before[1])]
+        if player:
+            q += (" AND EXISTS (SELECT 1 FROM json_tree(events.data) WHERE key IN ('player','name') "
+                  "AND type='text' AND lower(value)=lower(?))")
+            args.append(player)
+        if text:
+            q += (" AND EXISTS (SELECT 1 FROM json_tree(events.data) WHERE type='text' AND key NOT IN ('id','type') "
+                  "AND instr(lower(value), lower(?))>0)")
+            args.append(text)
+        if who:
+            tribe, members = who
+            conds = ["lower(json_extract(data,'$.%s'))=lower(?)" % k for k in ("tribe", "victim.tribe", "killer.tribe")]
+            args += [tribe] * 3
+            members = sorted({m.casefold() for m in members})
+            if members:
+                ph = ",".join("?" * len(members))
+                conds += ["lower(json_extract(data,'$.%s')) IN (%s)" % (k, ph) for k in ("player", "name")]
+                conds += ["(json_extract(data,'$.%s.kind')='player' AND lower(json_extract(data,'$.%s.name')) IN (%s))"
+                          % (k, k, ph) for k in ("victim", "killer")]
+                args += members * 4
+            q += " AND (" + " OR ".join(conds) + ")"
+        q += " ORDER BY t DESC, id DESC LIMIT ?"
+        args.append(int(limit))
+        with self.lock:
+            rows = self.db.execute(q, args).fetchall()
+        out = []
+        for eid, inst, data in rows:
+            e = json.loads(data)
+            e.update(id=eid, instance=inst)
+            if e["type"] == "kill":
+                k = e.get("killer") or {}
+                e["killer_label"] = k.get("name") or k.get("species") or k.get("kind") or "unknown"
+            out.append(e)
+        return out
+
+
+    def tribe_resources(self, instance, map_name, tribe):
+        """Resource map markers built only from one tribe's own harvests."""
+        with self.lock:
+            rows = self.db.execute("SELECT data FROM events WHERE instance=? AND type='resource' "
+                                   "AND lower(json_extract(data,'$.tribe'))=lower(?) AND json_extract(data,'$.map')=? "
+                                   "ORDER BY t", (instance, tribe, map_name)).fetchall()
+        r2, cell, grid, out = RESOURCE_MERGE_RADIUS ** 2, RESOURCE_MERGE_RADIUS, {}, []
+        for (data,) in rows:
+            e = json.loads(data)
+            cat = resource_category(e.get("item"))
+            if cat is None or not isinstance(e.get("x"), (int, float)) or not isinstance(e.get("y"), (int, float)):
+                continue
+            cx, cy = int(e["x"] // cell), int(e["y"] // cell)
+            best, bd = None, r2
+            for gx in (cx - 1, cx, cx + 1):
+                for gy in (cy - 1, cy, cy + 1):
+                    for m in grid.get((gx, gy), ()):
+                        d = (m["x"] - e["x"]) ** 2 + (m["y"] - e["y"]) ** 2
+                        if d <= bd:
+                            best, bd = m, d
+            if best is None:
+                best = {"id": "t%d" % len(out), "x": e["x"], "y": e["y"], "hits": 0, "last_seen": 0, "resources": {}}
+                out.append(best)
+                grid.setdefault((cx, cy), []).append(best)
+            n = best["hits"] + 1
+            best.update(x=(best["x"] * best["hits"] + e["x"]) / n, y=(best["y"] * best["hits"] + e["y"]) / n, hits=n,
+                        last_seen=max(best["last_seen"], int(e["t"])))
+            best["resources"].setdefault(cat, {"hits": 0})["hits"] += 1
+        return sorted(out, key=lambda m: -m["last_seen"])
+
+    def tribe_collected(self, instance, tribe):
+        with self.lock:
+            rows = self.db.execute("SELECT json_extract(data,'$.item'), SUM(COALESCE(json_extract(data,'$.qty'),1)) "
+                                   "FROM events WHERE instance=? AND type='resource' "
+                                   "AND lower(json_extract(data,'$.tribe'))=lower(?) GROUP BY 1 ORDER BY 2 DESC LIMIT 30",
+                                   (instance, tribe)).fetchall()
+        return [[item or "?", int(n)] for item, n in rows]
+
+    def tribe_board(self, instance):
+        """Per-tribe totals for the optional leaderboard: only counts, never positions or names of members."""
+        with self.lock:
+            q = ("SELECT json_extract(data,'$.tribe'), type, COUNT(*) FROM events WHERE instance=? "
+                 "AND type IN ('tame','tame_lost','birth') AND json_extract(data,'$.tribe')<>'' GROUP BY 1, 2")
+            counts = self.db.execute(q, (instance,)).fetchall()
+        _, roster = self.roster(instance)
+        board = {tr["name"]: {"name": tr["name"], "members": len(tr.get("members") or []), "dinos_now": tr.get("dinos"),
+                              "tames": 0, "lost": 0, "births": 0} for tr in roster.get("tribes", [])}
+        for tribe, typ, n in counts:
+            row = board.setdefault(tribe, {"name": tribe, "members": None, "dinos_now": None,
+                                           "tames": 0, "lost": 0, "births": 0})
+            row[{"tame": "tames", "tame_lost": "lost", "birth": "births"}[typ]] = n
+        return sorted(board.values(), key=lambda r: (-r["tames"], r["name"]))
+
+
+def image_type(data):
+    return ("image/jpeg" if data[:3] == b"\xff\xd8\xff" else "image/webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP"
+            else "image/png")
+
+
+class MapImages:
+    """Map pictures in maps_dir; a missing one is downloaded once from the ARK wiki (maps.json "wiki")."""
+
+    def __init__(self, folder, maps):
+        self.dir, self.maps, self.lock, self.failed = folder, maps, threading.Lock(), {}
+
+    def get(self, image):
+        info = next((m for m in self.maps.values() if m.get("image") == image), None)
+        if not info:
+            return None
+        fp = os.path.join(self.dir, image)
+        if os.path.isfile(fp):
+            with open(fp, "rb") as fh:
+                return fh.read()
+        if not info.get("wiki") or time.time() - self.failed.get(image, 0) < 3600:
+            return None
+        with self.lock:
+            if not os.path.isfile(fp):
+                try:
+                    self.download(image, info["wiki"])
+                except (OSError, ValueError) as exc:
+                    self.failed[image] = time.time()
+                    print("map image %s: %s" % (image, exc), file=sys.stderr)
+                    return None
+        with open(fp, "rb") as fh:
+            return fh.read()
+
+    def download(self, image, wiki_file):
+        url = WIKI + "/wiki/Special:FilePath/" + urllib.parse.quote(wiki_file.replace(" ", "_"))
+        req = urllib.request.Request(url, headers={"User-Agent": WIKI_UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read(40_000_000)
+        if not r.headers.get("Content-Type", "").startswith("image/") or len(data) < 10_000:
+            raise ValueError("the wiki did not return a picture")
+        os.makedirs(self.dir, exist_ok=True)
+        fp = os.path.join(self.dir, image)
+        with open(fp + ".tmp", "wb") as fh:
+            fh.write(data)
+        os.replace(fp + ".tmp", fp)
+        return len(data)
+
+
+def download_maps(cfg_path, only=None):
+    """python3 -m arkhimedes maps SERVER_CONFIG.json [MAP]: fetch every map picture that is not there yet."""
+    with open(cfg_path, encoding="utf-8") as fh:
+        cfg = json.load(fh)
+    maps = load_maps(cfg.get("maps"))
+    imgs = MapImages(os.path.expanduser(cfg.get("maps_dir", os.path.join(DATA_HOME, "maps"))), maps)
+    bad = 0
+    for name, m in sorted(maps.items()):
+        if only and only not in (name, m.get("title")) or not m.get("image"):
+            continue
+        fp = os.path.join(imgs.dir, m["image"])
+        if os.path.isfile(fp):
+            print("%-18s already there (%s)" % (name, fp))
+        elif not m.get("wiki"):
+            print("%-18s no wiki picture known - add your own %s" % (name, fp))
+        else:
+            try:
+                print("%-18s downloaded %.1f MB from the ARK wiki" % (name, imgs.download(m["image"], m["wiki"]) / 1e6))
+            except (OSError, ValueError) as exc:
+                bad += 1
+                print("%-18s failed: %s" % (name, exc))
+    print("Map pictures come from the ARK wiki (https://ark.wiki.gg) - credit its editors, and keep them for your own server.")
+    return 1 if bad else 0
 
 
 class Wiki:
@@ -507,8 +710,12 @@ def clean_live(data):
 
 KIOSK_TYPES = ("tame", "tame_lost", "death", "kill_player", "kill_tame", "hunt", "birth", "gestation",
                "join", "leave", "craft", "build", "destroyed", "tribe_log")
+KIOSK_FOCUS = ("tame", "tame_lost", "death", "kill_player", "kill_tame", "birth", "destroyed")
+KIOSK_LAYOUTS = ("auto", "single", "split")
 KIOSK_DEFAULTS = {"news": {t: t != "leave" for t in KIOSK_TYPES}, "ticker": {t: True for t in KIOSK_TYPES},
-                  "facts": True, "autozoom": True, "story_secs": 9}
+                  "focus": {t: t in KIOSK_FOCUS for t in KIOSK_TYPES},
+                  "facts": True, "autozoom": True, "story_secs": 9, "sound": False, "volume": 60, "fx": True,
+                  "layout": "auto", "focus_secs": 150, "only_active": False}
 
 
 def clean_kiosk(data, base=None):
@@ -516,22 +723,334 @@ def clean_kiosk(data, base=None):
     out = json.loads(json.dumps(base or KIOSK_DEFAULTS))
     if not isinstance(data, dict):
         raise ValueError("kiosk settings must be an object")
-    for group in ("news", "ticker"):
+    out.setdefault("focus", dict(KIOSK_DEFAULTS["focus"]))
+    for k in ("layout", "focus_secs", "only_active"):
+        out.setdefault(k, KIOSK_DEFAULTS[k])
+    for group in ("news", "ticker", "focus"):
         for t, on in (data.get(group) or {}).items():
             if t in KIOSK_TYPES and isinstance(on, bool):
                 out[group][t] = on
-    for k in ("facts", "autozoom"):
+    if data.get("layout") in KIOSK_LAYOUTS:
+        out["layout"] = data["layout"]
+    if _num(data.get("focus_secs"), 30, 900):
+        out["focus_secs"] = int(data["focus_secs"])
+    for k in ("facts", "autozoom", "sound", "fx", "only_active"):
         if isinstance(data.get(k), bool):
             out[k] = data[k]
     if _num(data.get("story_secs"), 3, 60):
         out["story_secs"] = int(data["story_secs"])
+    if _num(data.get("volume"), 0, 100):
+        out["volume"] = int(data["volume"])
     return out
+
+
+PAGE_TABS = ("overview", "map", "resources", "dinos", "breeding", "daily", "server", "tribes", "players",
+             "awards", "tames", "crafting", "feed", "history", "kiosk", "kiosksetup")
+
+
+def clean_tabs(data, base=None):
+    """Which page tabs LAN and outside visitors see; Admin is never shown outside the LAN."""
+    out = {aud: {t: True for t in PAGE_TABS} for aud in ("lan", "public")}
+    for aud, tabs in list((base or {}).items()) + list((data or {}).items()):
+        if aud in out and isinstance(tabs, dict):
+            out[aud].update({t: v for t, v in tabs.items() if t in PAGE_TABS and isinstance(v, bool)})
+    for aud in out:
+        out[aud]["overview"] = True
+    return out
+
+
+HISTORY_TYPES = ("join", "leave", "tame", "tame_lost", "death", "kill", "tribe_log", "craft",
+                 "build", "destroyed", "birth", "gestation", "start")
+STATUS_STALE = 120     # seconds without an agent heartbeat before a server counts as not reporting
+NAME_RE = re.compile(r"^[^\x00-\x1f<>]{0,40}$")
+
+
+def clean_servers(data, base, known):
+    """Admin choices: display names, cluster overrides (missing = use the detected ClusterId) and the kiosk server."""
+    if not isinstance(data, dict):
+        raise ValueError("server settings must be an object")
+    out = {"names": dict(base.get("names") or {}), "clusters": dict(base.get("clusters") or {}),
+           "kiosk": base.get("kiosk") or ""}
+    for group in ("names", "clusters"):
+        for inst, value in (data.get(group) or {}).items():
+            if inst not in known:
+                continue
+            if value is None:
+                out[group].pop(inst, None)
+            elif isinstance(value, str) and NAME_RE.match(value.strip()):
+                out[group][inst] = value.strip()
+            else:
+                raise ValueError("bad %s value for %s" % (group[:-1], inst))
+    out["tabs"] = clean_tabs(data.get("tabs"), base.get("tabs"))
+    out["public_page"] = base.get("public_page", True)
+    if isinstance(data.get("public_page"), bool):
+        out["public_page"] = data["public_page"]
+    if "kiosk" in data:
+        if data["kiosk"] not in ("", *known):
+            raise ValueError("unknown kiosk server")
+        out["kiosk"] = data["kiosk"]
+    return out
+
+
+def servers_view(store, status, live, maps=MAPS):
+    """Every server with its cluster, as the page header and admin page need it (nothing secret)."""
+    cfg = store.setting("servers", {}) or {}
+    last = store.last_events()
+    now = time.time()
+    out = []
+    for inst in sorted(last):
+        st = status.get(inst) or {}
+        detected = st.get("cluster") or ""
+        cluster = (cfg.get("clusters") or {}).get(inst, detected)
+        mapname = st.get("map") or ""
+        title = (maps.get(mapname) or {}).get("title") or re.sub(r"_WP$", "", mapname).replace("_", " ")
+        lv = live_view(live.get(inst))
+        heartbeat = st.get("recv")
+        if heartbeat:
+            reporting = "ok" if now - heartbeat <= STATUS_STALE else "stale"
+        else:
+            reporting = "ok" if last[inst] and now - last[inst] <= 1800 else "unknown"
+        out.append({"instance": inst, "name": (cfg.get("names") or {}).get(inst) or title or inst,
+                    "map": mapname, "cluster": cluster, "detected_cluster": detected,
+                    "cluster_set": inst in (cfg.get("clusters") or {}), "reporting": reporting,
+                    "heartbeat": heartbeat, "last_event": last[inst], "running": st.get("running"),
+                    "players": len(lv["players"]) if lv and lv.get("players") is not None else None})
+    return {"servers": out, "kiosk": cfg.get("kiosk") or "", "tabs": clean_tabs(None, cfg.get("tabs")),
+            "public_page": cfg.get("public_page", True)}
+
+
+WALL_TYPES = ("join", "tame", "tame_lost", "death", "kill", "birth", "gestation", "build", "destroyed", "tribe_log")
+
+
+def wall_view(store, status, live, maps=MAPS, geo=None, override=None):
+    """One compact tile per server for the split-screen kiosk: map, who is online and the latest news."""
+    view = servers_view(store, status, live, maps)
+    now = time.time()
+    for srv in view["servers"]:
+        inst = srv["instance"]
+        lv = live_view(live.get(inst))
+        mapname = (live.get(inst) or {}).get("map") or srv["map"] or (store.latest(inst, "pos") or {}).get("map")
+        c = map_cal(mapname, maps, (geo or {}).get(mapname) or (live.get(inst) or {}).get("geo"),
+                    override) if mapname else None
+        players = []
+        if lv and lv.get("players") is not None:
+            for p in lv["players"]:
+                q = {k: p[k] for k in ("name", "tribe", "zone", "riding", "dead") if p.get(k)}
+                if c and "min" in c and p.get("x") is not None:
+                    span = c["max"] - c["min"]
+                    q.update(fx=round((p["x"] - c["min"]) / span, 4), fy=round((p["y"] - c["ymin"]) / span, 4))
+                players.append(q)
+        else:
+            t, roster = store.roster(inst)
+            if t and now - t < 900:
+                players = [{"name": p.get("name")} for p in roster.get("players", []) if p.get("online")]
+        perf = store.latest(inst, "perf") or {}
+        day = store.history([inst], ["tame", "death", "kill", "birth"], since=now - 86400, limit=2000)
+        srv.update(map=mapname or "", title=(c or {}).get("title") or srv["name"], image=(c or {}).get("image"),
+                   online=players, fps=perf.get("fps") if now - perf.get("t", 0) < 900 else None,
+                   day_time=(lv or {}).get("day_time"), weather=(lv or {}).get("weather"),
+                   today={"tames": sum(e["type"] == "tame" for e in day),
+                          "deaths": sum(e["type"] == "death" or (e["type"] == "kill" and
+                                        (e.get("victim") or {}).get("kind") == "player") for e in day),
+                          "births": sum(e["type"] == "birth" for e in day)},
+                   feed=store.history([inst], WALL_TYPES, limit=8))
+    return view
+
+
+def server_alerts(view, status, mods):
+    alerts = []
+    for s in view["servers"]:
+        st = status.get(s["instance"]) or {}
+        if s["reporting"] == "stale":
+            alerts.append(("critical", s["instance"], "The agent has not reported for %s." % _age(s["heartbeat"])))
+        elif s["reporting"] == "unknown":
+            alerts.append(("warning", s["instance"], "No heartbeat yet – update the agent on this server to 1.6."))
+        if st and st.get("running") is False:
+            alerts.append(("critical", s["instance"], "The ARK server process is not running."))
+        age = st.get("plugin_age")
+        if st.get("running") and age is not None and age > 60:
+            alerts.append(("warning", s["instance"], "LivePositions stopped writing live data %s ago." % _age(time.time() - age)))
+        for m in st.get("mods") or []:
+            info = mods.get(m["id"]) or {}
+            if m.get("active") and not m.get("file"):
+                alerts.append(("warning", s["instance"], "Mod %s is enabled but not downloaded yet." % m["id"]))
+            elif m.get("file") and info.get("latest_file") and int(info["latest_file"]) > int(m["file"]):
+                alerts.append(("info", s["instance"], "Update available for %s." % (info.get("name") or m.get("name"))))
+    return [{"level": lv, "instance": i, "text": t} for lv, i, t in alerts]
+
+
+def _age(t):
+    s = max(0, int(time.time() - (t or 0)))
+    return "%d min" % (s // 60) if s < 5400 else "%d h" % (s // 3600) if s < 172800 else "%d days" % (s // 86400)
+
+
+def history_csv(rows, names):
+    import csv
+    import io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["time_utc", "server", "type", "player", "tribe", "subject", "level", "details"])
+    for e in rows:
+        v, k = e.get("victim") or {}, e.get("killer") or {}
+        player = e.get("player") or e.get("name") or (v.get("name") if v.get("kind") == "player" else "") or ""
+        subject = (e.get("dino") or e.get("species") or e.get("item") or e.get("structure")
+                   or v.get("name") or v.get("species") or "")
+        details = e.get("text") or e.get("killer_label") or (k if isinstance(k, str) else "") or e.get("cause") or ""
+        if e["type"] == "craft":
+            details = "x%s" % (e.get("qty") or 1)
+        row = [datetime.utcfromtimestamp(e["t"]).strftime("%Y-%m-%d %H:%M:%S"),
+               names.get(e["instance"], e["instance"]), e["type"], player, e.get("tribe") or v.get("tribe") or "",
+               subject, e.get("level") or v.get("level") or "", details]
+        w.writerow([("'" + c) if isinstance(c, str) and c[:1] in "=+-@" else c for c in row])
+    return buf.getvalue().encode("utf-8-sig")
+
+
+class ModCheck:
+    """Latest CurseForge file per mod, refreshed every few hours when the server has a curseforge_key."""
+    API = "https://api.curseforge.com/v1/mods/"
+
+    def __init__(self, path, key, every=6 * 3600):
+        self.path, self.key, self.every = path, key, every
+        self.data = load_json(path)
+        self.lock = threading.Lock()
+        self.wanted = set()
+
+    def get(self):
+        with self.lock:
+            return dict(self.data)
+
+    def want(self, ids):
+        new = {str(i) for i in ids if str(i).isdecimal()} - self.wanted
+        if new and self.key:
+            self.wanted |= new
+            threading.Thread(target=self.refresh, args=(new,), daemon=True).start()
+
+    def refresh(self, ids=None):
+        for mod_id in sorted(ids or self.wanted):
+            with self.lock:
+                if time.time() - (self.data.get(mod_id) or {}).get("checked", 0) < self.every:
+                    continue
+            try:
+                req = urllib.request.Request(self.API + mod_id, headers={"x-api-key": self.key, "Accept": "application/json",
+                                                                         "User-Agent": WIKI_UA})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    d = json.loads(r.read())["data"]
+                files = {f["id"]: f for f in d.get("latestFiles") or []}
+                main = files.get(d.get("mainFileId")) or max(files.values(), key=lambda f: f.get("fileDate", ""), default={})
+                info = {"checked": int(time.time()), "name": d.get("name"), "url": (d.get("links") or {}).get("websiteUrl"),
+                        "latest_file": str(main.get("id") or d.get("mainFileId") or ""),
+                        "latest_name": main.get("displayName"), "latest_date": main.get("fileDate"),
+                        "downloads": d.get("downloadCount")}
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                info = dict(self.data.get(mod_id) or {}, checked=int(time.time()), error=str(exc)[:200])
+            with self.lock:
+                self.data[mod_id] = info
+                save_json(self.path, self.data)
+
+    def loop(self):
+        while True:
+            time.sleep(1800)
+            if self.key and self.wanted:
+                self.refresh()
 
 
 def live_view(live):
     if not live or time.time() - live["recv"] > LIVE_FRESH:
         return None
     return {k: live[k] for k in ("t", "interval", "players", "day_time", "weather", "breeding") if k in live}
+
+
+def tribe_event(e, tribe, members, plat2char=None):
+    """Does this event belong to the tribe (its own tames, deaths, crafts, tribe log, members' joins)?"""
+    if e.get("type") == "start":
+        return True
+    tf, who, p2c = tribe.casefold(), {m.casefold() for m in members}, plat2char or {}
+    for obj in (e, e.get("victim"), e.get("killer")):
+        if isinstance(obj, dict) and str(obj.get("tribe") or "").casefold() == tf:
+            return True
+    names = [e.get("player"), e.get("name")]
+    for k in ("victim", "killer"):
+        if isinstance(e.get(k), dict) and e[k].get("kind") == "player":
+            names.append(e[k].get("name"))
+    return any(isinstance(n, str) and p2c.get(n, n).casefold() in who for n in names)
+
+
+def known_tribes(store):
+    """Tribes from every server's roster: {name: {instances, members (character and platform names), dinos}}."""
+    out = {}
+    for inst in store.instances():
+        _, roster = store.roster(inst)
+        char2plat = {p["character"]: p["platform"] for p in roster.get("players", [])
+                     if p.get("platform") and p.get("character")}
+        for tr in roster.get("tribes", []):
+            if not tr.get("name"):
+                continue
+            t = out.setdefault(tr["name"], {"instances": [], "members": set(), "characters": set(), "dinos": 0})
+            t["instances"].append(inst)
+            for m in tr.get("members") or []:
+                t["characters"].add(m)
+                t["members"].update((m, char2plat.get(m, m)))
+            t["dinos"] += tr.get("dinos") or 0
+    return out
+
+
+FEED_SECTION = {"craft": "crafting", "death": "deaths", "tame_lost": "deaths", "kill": "deaths", "tame": "dinos",
+                "birth": "breeding", "gestation": "breeding"}
+SERVER_FIELDS = ("dinos_now", "structures_now", "fps", "frame_ms", "spikes", "saves", "save_avg", "save_max")
+
+
+def tribe_view(store, inst, res, tribe, members, sections):
+    """Cut a (tribe-filtered) summary down to what this tribe's link may show: never other tribes' players,
+    dinos, positions or discovery."""
+    S, tf = set(sections), tribe.casefold()
+    who = {m.casefold() for m in members}
+
+    def mine(p):
+        return str(p.get("tribe") or "").casefold() == tf or str(p.get("name") or "").casefold() in who
+
+    def flive(lv):
+        if not lv:
+            return lv
+        lv = dict(lv)
+        if lv.get("players") is not None:
+            lv["players"] = [p for p in lv["players"] if mine(p)]
+        if "breeding" not in S:
+            lv.pop("breeding", None)
+        return lv
+
+    res["tribes"] = [r for r in res["tribes"] if r["name"].casefold() == tf]
+    res["players"] = [p for p in res["players"] if mine(p)]
+    names = {p["name"] for p in res["players"]}
+    res["player_details"] = {k: v for k, v in (res.get("player_details") or {}).items() if k in names}
+    O = res["overview"]
+    O.update(online=[n for n in O["online"] if n in names], tribes=1, players_known=len(names))
+    if "server" not in S:
+        O.update({k: None for k in SERVER_FIELDS})
+        res.update(perf=[], saves=[], game=None,
+                   health={"status": "unknown", "message": "", "age": None, "fps": None})
+    res["live"] = flive(res.get("live"))
+    W = res.get("world")
+    if W and not S & {"map", "discovery", "resources", "kiosk"}:
+        res["world"] = None
+    elif W:
+        W["players"] = [p for p in W["players"] if mine(p)]
+        W["dinos"] = [d for d in W["dinos"] if str(d.get("tribe") or "").casefold() == tf]
+        W["live"] = flive(W.get("live"))
+        W["resources"] = store.tribe_resources(inst, W["map"], tribe) if "resources" in S else []
+        if "deaths" not in S:
+            W["kills"], W["death_trails"] = [], []
+    if "dinos" not in S:
+        res.update(species={}, tamed_species=[])
+    if "deaths" not in S:
+        res.update(death_by=[], lost_by=[], lost_species=[], dino_kills_by=[])
+    if "crafting" not in S:
+        res.update(crafted={}, unattributed_crafts=[], crafting_source=False)
+    feed_on = S & {"overview", "history", "kiosk"}
+    res["feed"] = [e for e in res["feed"] if feed_on and FEED_SECTION.get(e["type"], "overview") in S | {"overview"}]
+    res["tribe"] = {"name": tribe, "sections": sorted(S), "members": sorted(names),
+                    "collected": store.tribe_collected(inst, tribe) if "resources" in S else [],
+                    "leaderboard": store.tribe_board(inst) if "leaderboard" in S else None}
+    return res
 
 
 def map_cal(name, maps, geo=None, override=None):
@@ -574,7 +1093,7 @@ def game_status(ev):
             "patch_notes": {"version": notes_version if notes_url else None, "url": notes_url or patch_notes.TOPIC}}
 
 
-def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None):
+def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None, tribe=None, members=()):
     now = int(time.time())
     ev = store.events(inst, ["start", "join", "leave", "tame", "tame_lost", "tame_starved", "death", "kill",
                              "tribe_log", "craft", "build", "destroyed", "birth", "gestation"])
@@ -620,6 +1139,8 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
         players[ch]["platform"] = pl
     for ch, tn in char_tribe.items():
         players[ch]["tribe"] = tn
+    if tribe:
+        ev = [e for e in ev if tribe_event(e, tribe, members, plat2char)]
 
     open_s = {}
     starts = [e["t"] for e in ev if e["type"] == "start"]
@@ -900,16 +1421,46 @@ class Handler(BaseHTTPRequestHandler):
         ip = self._ip()
         return ip is not None and any(ip in net for net in self.server.allow)
 
+    def _locked(self):
+        """Too many wrong keys, passwords or tribe links from this address in the last 10 minutes."""
+        now, fails = time.time(), self.server.key_fails
+        recent = [t for t in fails.get(str(self._ip()), []) if now - t < KEY_LOCKOUT]
+        fails[str(self._ip())] = recent
+        return len(recent) >= KEY_MAX_FAILS
+
+    def _fail(self):
+        self.server.key_fails.setdefault(str(self._ip()), []).append(time.time())
+
     def _key_ok(self):
-        """Admin key check, with a lockout after repeated wrong keys from one address."""
-        ip, now, fails = str(self._ip()), time.time(), self.server.key_fails
-        recent = [t for t in fails.get(ip, []) if now - t < KEY_LOCKOUT]
-        if len(recent) >= KEY_MAX_FAILS:
+        """Shared key check (agents, installer, scripts), with a lockout after repeated wrong keys."""
+        if self._locked():
             return False
         if hmac.compare_digest(self.headers.get("X-Stats-Key", ""), self.server.key):
             return True
-        fails[ip] = recent + [now]
+        self._fail()
         return False
+
+    def _session_user(self):
+        return self.server.accounts.session(self.headers.get("X-Arkhimedes-Session", ""))
+
+    def _who(self):
+        """(name, owner, permissions) for a logged-in admin or the shared key, else None."""
+        user = self._session_user()
+        if user:
+            owner, perms = self.server.accounts.access(user)
+            return user, owner, perms
+        if self.headers.get("X-Stats-Key") and self._key_ok():
+            return "shared key", True, set(PERMS)
+        return None
+
+    def _can(self, *perms):
+        who = self._who()
+        return bool(who) and (who[1] or all(p in who[2] for p in perms))
+
+    def _page_open(self):
+        """Visitors from outside see the normal page unless the admin made it private (tribe links still work)."""
+        return self._allowed() or (self.server.store.setting("servers", {}) or {}).get("public_page", True) \
+            or bool(self._session_user())
 
     def _send(self, code, body, ctype="application/json", cache=False):
         if isinstance(body, (dict, list)):
@@ -939,6 +1490,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, "local network only\n", "text/plain")
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
+        if u.path.startswith("/api/") and q.get("t", [""])[0]:
+            return self._tribe_get(u.path, q, q["t"][0])
+        if u.path == "/api/auth":
+            user = self._session_user()
+            owner, perms = self.server.accounts.access(user)
+            return self._send(200, {"admin": self.server.accounts.has_admin(), "user": user, "owner": owner,
+                                    "perms": sorted(perms), "lan": self._allowed()})
+        if u.path.startswith("/api/") and u.path != "/api/species" and not self._page_open():
+            if u.path == "/api/servers":
+                return self._send(200, {"servers": [], "private": True, "audience": "public", "tabs": {}, "kiosk": ""})
+            return self._send(403, {"error": "this page is private - ask the admin for your tribe link"})
         if u.path == "/":
             with open(os.path.join(HERE, "page.html"), "rb") as fh:
                 page = fh.read().replace(b"__ARKHIMEDES_VERSION__", __version__.encode())
@@ -958,6 +1520,30 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, res)
         if u.path == "/api/kiosk":
             return self._send(200, self.server.store.kiosk())
+        if u.path == "/api/servers":
+            view = servers_view(self.server.store, self.server.status, self.server.live, self.server.maps)
+            aud = "lan" if self._allowed() else "public"
+            view.update(audience=aud, tabs=view["tabs"][aud])
+            return self._send(200, view)
+        if u.path == "/api/wall":
+            if not self._tab_on("kiosk"):
+                return self._send(403, {"error": "the kiosk is turned off for this network"})
+            return self._send(200, wall_view(self.server.store, self.server.status, self.server.live,
+                                             self.server.maps, self.server.geo, self.server.map_override))
+        if u.path == "/api/history":
+            if not self._tab_on("history"):
+                return self._send(403, {"error": "history is turned off for this network"})
+            return self._history(q)
+        if u.path in ("/api/admin", "/api/console"):
+            if not self._allowed() or not self._who():
+                return self._send(403, {"error": "forbidden"})
+            if u.path == "/api/console" and not self._can("console"):
+                return self._send(403, {"error": "your admin account does not have access to this"})
+            if u.path == "/api/console":
+                after = int(q.get("after", ["0"])[0] or 0)
+                lines = [ln for ln in self.server.console.get(q.get("instance", [""])[0], ()) if ln[0] > after]
+                return self._send(200, {"lines": lines[-1000:]})
+            return self._send(200, self._admin())
         if u.path == "/api/live":
             return self._send(200, live_view(self.server.live.get(q.get("instance", [""])[0])) or {"players": None})
         if u.path == "/api/heat":
@@ -979,23 +1565,31 @@ class Handler(BaseHTTPRequestHandler):
             img = self.server.wiki.image(name, "dossier" if q.get("kind", [""])[0] == "dossier" else "icon")
             return self._send(200, img, "image/png", cache=True) if img else self._send(404, {"error": "no image"})
         if u.path.startswith("/maps/"):
-            name = os.path.basename(u.path)
-            if name in {m.get("image") for m in self.server.maps.values()}:
-                fp = os.path.join(self.server.maps_dir, name)
-                if os.path.isfile(fp):
-                    with open(fp, "rb") as fh:
-                        return self._send(200, fh.read(), "image/png", cache=True)
+            data = self.server.map_images.get(os.path.basename(u.path))
+            if data:
+                return self._send(200, data, image_type(data), cache=True)
         return self._send(404, {"error": "not found"})
 
     def do_POST(self):  # noqa: N802
         path = urllib.parse.urlparse(self.path).path
-        if path not in ("/api/ingest", "/api/pins", "/api/live", "/api/kiosk"):
+        if path.startswith("/api/auth/"):
+            return self._auth_post(path)
+        if path not in ("/api/ingest", "/api/pins", "/api/live", "/api/kiosk", "/api/status",
+                        "/api/admin/servers", "/api/admin/restart", "/api/admin/tribes"):
             return self._send(404, {"error": "not found"})
-        # agents may only post from the allow list; pins and kiosk settings can be edited (with the key)
-        # from anywhere the page is visible
-        page_edit = path in ("/api/pins", "/api/kiosk")
-        if not (self._allowed() or (page_edit and self.server.public)) or not self._key_ok():
-            return self._send(403, {"error": "forbidden"})
+        # agents only with the shared key and from the allow list; the admin page only from the allow list;
+        # pins and kiosk settings can be edited by a logged-in admin from anywhere the page is visible
+        if path in ("/api/ingest", "/api/live", "/api/status"):
+            if not self._allowed() or not self._key_ok():
+                return self._send(403, {"error": "forbidden"})
+        else:
+            page_edit = path in ("/api/pins", "/api/kiosk")
+            need = {"/api/pins": "pins", "/api/kiosk": "kiosk", "/api/admin/restart": "restart",
+                    "/api/admin/tribes": "tribes"}.get(path)
+            if not (self._allowed() or (page_edit and self.server.public)) or not self._who():
+                return self._send(403, {"error": "forbidden"})
+            if not self._can(*filter(None, [need])):
+                return self._send(403, {"error": "your admin account does not have access to this"})
         n = int(self.headers.get("Content-Length") or 0)
         if n > 20_000_000:
             return self._send(413, {"error": "too large"})
@@ -1005,14 +1599,272 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"ok": True, "result": self.server.store.pin_edit(data)})
             if path == "/api/kiosk":
                 return self._send(200, {"ok": True, "kiosk": self.server.store.kiosk_set(data)})
+            if path == "/api/admin/servers":
+                need = [p for p, keys in (("servers", ("names", "clusters", "kiosk")), ("tabs", ("tabs", "public_page")))
+                        if any(k in data for k in keys)]
+                if not self._can(*need):
+                    return self._send(403, {"error": "your admin account does not have access to this"})
+                known = self.server.store.last_events().keys()
+                new = clean_servers(data, self.server.store.setting("servers", {}) or {}, set(known))
+                self.server.store.setting_set("servers", new)
+                return self._send(200, {"ok": True, **self._admin()})
+            if path == "/api/admin/restart":
+                return self._restart(str(data["instance"]))
+            if path == "/api/admin/tribes":
+                return self._tribe_admin(data)
             inst = str(data["instance"])[:64]
             if path == "/api/live":
                 return self._send(200, {"ok": True, "trail": self._live(inst, data)})
+            if path == "/api/status":
+                return self._send(200, {"ok": True, "commands": self._status(inst, data)})
             added = self.server.store.ingest(inst, data.get("events") or [], data.get("roster"))
         except (ValueError, KeyError, TypeError) as exc:
             return self._send(400, {"error": str(exc)})
         return self._send(200, {"ok": True, "added": added})
 
+
+    def _tab_on(self, tab):
+        tabs = clean_tabs(None, (self.server.store.setting("servers", {}) or {}).get("tabs"))
+        return tabs["lan" if self._allowed() else "public"].get(tab, True)
+
+    def _history(self, q, who=None, allowed=None):
+        arg = lambda k, d="": q.get(k, [d])[0]  # noqa: E731
+        known = set(self.server.store.last_events()) if allowed is None else set(allowed)
+        insts = [i for i in arg("instance").split(",") if i in known]
+        if not insts:
+            return self._send(404, {"error": "unknown instance"})
+        csv_out = arg("format") == "csv"
+        try:
+            since, until = int(arg("from", "0") or 0), int(arg("to", "0") or 0)
+            before = arg("before").split(":", 1) if arg("before") else None
+            if before:
+                before = (int(before[0]), before[1])
+            limit = min(50000 if csv_out else 200, max(1, int(arg("limit", "100") or 100)))
+        except ValueError:
+            return self._send(400, {"error": "bad filter"})
+        rows = self.server.store.history(insts, [t for t in arg("type").split(",") if t], arg("q")[:80],
+                                         arg("player")[:64], since, until, before, limit, who)
+        if csv_out:
+            names = {s["instance"]: s["name"] for s in
+                     servers_view(self.server.store, self.server.status, self.server.live, self.server.maps)["servers"]}
+            body = history_csv(rows, names)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header("Content-Disposition", 'attachment; filename="arkhimedes-history.csv"')
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(body)
+            return None
+        return self._send(200, {"events": rows, "more": len(rows) == limit})
+
+    def _status(self, inst, data):
+        st = data.get("status") if isinstance(data.get("status"), dict) else {}
+        txt = lambda v, n=120: str(v)[:n] if v is not None else None  # noqa: E731
+        mods = []
+        for m in (st.get("mods") or [])[:200]:
+            if isinstance(m, dict) and str(m.get("id", "")).isdecimal():
+                mods.append({"id": str(m["id"]), "file": txt(m.get("file"), 20) if str(m.get("file") or "").isdecimal() else None,
+                             "name": txt(m.get("name"), 80), "active": bool(m.get("active")),
+                             "installed": int(m["installed"]) if _num(m.get("installed")) else None})
+        prev = self.server.status.get(inst) or {}
+        clean = {"recv": time.time(), "version": txt(st.get("version"), 20), "host": txt(st.get("host"), 64),
+                 "running": bool(st.get("running")), "cluster": txt(st.get("cluster") or "", 64),
+                 "session": txt(st.get("session")), "map": txt(st.get("map"), 64),
+                 "plugin_age": st.get("plugin_age") if _num(st.get("plugin_age")) else None,
+                 "can_restart": bool(st.get("can_restart")), "mods": mods, "result": prev.get("result")}
+        res = data.get("result")
+        if isinstance(res, dict) and res.get("id"):
+            clean["result"] = {"id": txt(res["id"], 40), "ok": res.get("ok") if isinstance(res.get("ok"), bool) else None,
+                               "msg": txt(res.get("msg"), 400), "t": int(res["t"]) if _num(res.get("t")) else int(time.time())}
+        with self.server.status_lock:
+            self.server.status[inst] = clean
+            buf = self.server.console.setdefault(inst, collections.deque(maxlen=1000))
+            for line in (data.get("console") or [])[-400:]:
+                if isinstance(line, str):
+                    self.server.console_seq[0] += 1
+                    buf.append([self.server.console_seq[0], int(time.time()), line[:600]])
+            commands = self.server.commands.pop(inst, [])
+            snapshot = dict(self.server.status)
+        self.server.store.setting_set("status", snapshot)
+        self.server.mods.want(m["id"] for m in mods)
+        return commands
+
+    def _restart(self, inst):
+        st = self.server.status.get(inst)
+        if not st or time.time() - st["recv"] > STATUS_STALE:
+            return self._send(409, {"error": "this server's agent is not reporting"})
+        if not st.get("can_restart"):
+            return self._send(409, {"error": "restart is not enabled - set restart_command in the agent config"})
+        if (st.get("result") or {}).get("ok") is None and (st.get("result") or {}).get("id") \
+                and time.time() - (st["result"].get("t") or 0) < 900:
+            return self._send(409, {"error": "a restart is already in progress"})
+        cid = "r%d" % (time.time() * 1000)
+        with self.server.status_lock:
+            self.server.commands.setdefault(inst, []).append({"id": cid, "op": "restart"})
+            st["result"] = {"id": cid, "ok": None, "msg": "waiting for the agent (up to 30 s)", "t": int(time.time())}
+        return self._send(200, {"ok": True, "id": cid})
+
+    def _admin(self):
+        view = servers_view(self.server.store, self.server.status, self.server.live, self.server.maps)
+        mods = self.server.mods.get()
+        details = {}
+        for s in view["servers"]:
+            st = dict(self.server.status.get(s["instance"]) or {})
+            st["mods"] = [dict(m, **{k: v for k, v in (mods.get(m["id"]) or {}).items()
+                                     if k in ("url", "latest_file", "latest_name", "latest_date", "checked", "error")},
+                               title=(mods.get(m["id"]) or {}).get("name"),
+                               update=bool(m.get("file") and (mods.get(m["id"]) or {}).get("latest_file")
+                                           and int(mods[m["id"]]["latest_file"]) > int(m["file"])))
+                         for m in st.get("mods") or []]
+            st["console_lines"] = len(self.server.console.get(s["instance"], ()))
+            details[s["instance"]] = st
+        who = self._who() or ("", False, set())
+        return {**view, "details": details, "alerts": server_alerts(view, self.server.status, mods),
+                "curseforge": bool(self.server.mods.key), "now": time.time(),
+                "me": {"user": who[0], "owner": who[1], "perms": sorted(who[2])}, "all_perms": list(PERMS),
+                "users": self.server.accounts.listing() if who[1] else None,
+                "tribes": self._tribes_admin() if who[1] or "tribes" in who[2] else None}
+
+    def _tribes_admin(self):
+        known, links = known_tribes(self.server.store), self.server.tribes
+        cfgs = links.all()
+        out = []
+        for n in sorted(set(known) | set(cfgs), key=str.casefold):
+            k, c = known.get(n) or {}, cfgs.get(n) or {}
+            out.append({"name": n, "servers": k.get("instances", []), "members": sorted(k.get("characters", ())),
+                        "dinos": k.get("dinos"), "token": c.get("token"), "created": c.get("created"),
+                        "sections": c.get("sections") or list(tribelinks.DEFAULT_SECTIONS), "stats": links.stats(n)})
+        return out
+
+    def _tribe_admin(self, data):
+        name, op, links = str(data.get("tribe") or ""), data.get("op"), self.server.tribes
+        if name not in known_tribes(self.server.store) and name not in links.all():
+            return self._send(404, {"error": "unknown tribe"})
+        if op == "link":
+            links.link(name, new=bool(data.get("new")))
+        elif op == "revoke":
+            links.revoke(name)
+        elif op == "sections":
+            links.set_sections(name, data.get("sections"))
+        else:
+            return self._send(400, {"error": "unknown op"})
+        return self._send(200, {"ok": True, "tribes": self._tribes_admin()})
+
+    def _tribe_get(self, path, q, token):
+        """Everything a secret tribe link can read: only that tribe, only the sections the admin allowed."""
+        if self._locked():
+            return self._send(429, {"error": "too many wrong links - wait 10 minutes"})
+        links, store = self.server.tribes, self.server.store
+        name = links.find(token)
+        if not name:
+            self._fail()
+            return self._send(404, {"error": "this tribe link is not valid any more - ask the admin for a new one"})
+        S = set((links.get(name) or {}).get("sections") or ())
+        info = known_tribes(store).get(name) or {"instances": [], "members": set()}
+        insts, members = info["instances"], info["members"]
+        if path == "/api/servers":
+            view = servers_view(store, self.server.status, self.server.live, self.server.maps)
+            view["servers"] = [s for s in view["servers"] if s["instance"] in insts]
+            view.update(audience="tribe", tabs=tribelinks.tabs_for(S), kiosk=insts[0] if insts else "",
+                        tribe={"name": name, "sections": sorted(S)})
+            return self._send(200, view)
+        if path == "/api/kiosk" and "kiosk" in S:
+            return self._send(200, store.kiosk())
+        if path == "/api/history":
+            if "history" not in S:
+                return self._send(403, {"error": "history is not shared with this tribe"})
+            return self._history(q, (name, members), insts)
+        inst = q.get("instance", [""])[0]
+        if path not in ("/api/summary", "/api/live", "/api/heat"):
+            return self._send(403, {"error": "not available on a tribe link"})
+        if inst not in insts:
+            return self._send(404, {"error": "unknown instance"})
+        live = self.server.live.get(inst)
+        if path == "/api/summary":
+            if q.get("view", [""])[0] == "1":
+                links.count(name, str(self._ip()), self.headers.get("User-Agent", "")[:200])
+            hours = min(168, max(1, int(q.get("hours", ["24"])[0] or 24)))
+            mapname = (live or {}).get("map") or self.server.geo.get("_last", {}).get(inst)
+            res = summary(store, inst, hours, self.server.maps, live, self.server.geo.get(mapname),
+                          self.server.map_override, tribe=name, members=members)
+            res["kiosk"] = store.kiosk()
+            return self._send(200, tribe_view(store, inst, res, name, members, S))
+        if path == "/api/live":
+            lv = tribe_view(store, inst, {"tribes": [], "players": [], "overview": {"online": []}, "feed": [],
+                                          "live": live_view(live)}, name, members, S | {"server"})["live"]
+            return self._send(200, lv or {"players": None})
+        if "discovery" not in S:
+            return self._send(200, {"cell": HEAT_CELL, "cells": [], "players": []})
+        days = int(q.get("days", ["0"])[0] or 0)
+        player = q.get("player", [""])[0]
+        return self._send(200, store.heat(inst, max(0, min(days, 3650)), [player] if player in members else members))
+
+    def _auth_post(self, path):
+        if not (self._allowed() or self.server.public):
+            return self._send(403, {"error": "forbidden"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 10_000:
+            return self._send(413, {"error": "too large"})
+        try:
+            data = json.loads(self.rfile.read(n) or b"{}")
+            if not isinstance(data, dict):
+                raise ValueError
+        except ValueError:
+            return self._send(400, {"error": "bad request"})
+        acc = self.server.accounts
+        user, pw = str(data.get("user") or "").strip(), str(data.get("password") or "")
+        try:
+            if path == "/api/auth/setup":
+                if not self._allowed():
+                    return self._send(403, {"error": "create the first admin from the local network"})
+                if acc.has_admin():
+                    return self._send(409, {"error": "an admin already exists - log in instead"})
+                acc.set_password(user, pw, owner=True)
+                return self._send(200, {"ok": True, "user": user, "session": acc.login(user, pw)})
+            if path == "/api/auth/login":
+                if self._locked():
+                    return self._send(429, {"error": "too many wrong tries - wait 10 minutes"})
+                token = acc.login(user, pw)
+                if not token:
+                    self._fail()
+                    return self._send(403, {"error": "wrong username or password"})
+                return self._send(200, {"ok": True, "user": user, "session": token})
+            if path == "/api/auth/logout":
+                acc.logout(self.headers.get("X-Arkhimedes-Session", ""))
+                return self._send(200, {"ok": True})
+            if path != "/api/auth/users":
+                return self._send(404, {"error": "not found"})
+            who = self._who() if self._allowed() else None
+            if not who:
+                return self._send(403, {"error": "forbidden"})
+            op, out = data.get("op"), {"ok": True}
+            if op == "password" and user == who[0]:
+                acc.set_password(user, pw)
+                out["session"] = acc.login(user, pw)
+            elif not who[1]:
+                return self._send(403, {"error": "only an owner can manage admin users"})
+            elif op == "add":
+                if user in acc.users():
+                    return self._send(409, {"error": "that user already exists"})
+                acc.set_password(user, pw, owner=bool(data.get("owner")), perms=data.get("perms") or [])
+            elif op == "password":
+                if user not in acc.users():
+                    return self._send(404, {"error": "no such admin"})
+                acc.set_password(user, pw)
+            elif op == "access":
+                acc.set_access(user, bool(data.get("owner")), data.get("perms") or [])
+            elif op == "remove":
+                if user == who[0]:
+                    return self._send(400, {"error": "you cannot remove yourself"})
+                acc.remove(user)
+            else:
+                return self._send(400, {"error": "unknown op"})
+            out["users"] = acc.listing()
+            return self._send(200, out)
+        except ValueError as exc:
+            return self._send(400, {"error": str(exc)})
 
     def _live(self, inst, data):
         live = dict(clean_live(data), recv=time.time())
@@ -1086,8 +1938,12 @@ def run(cfg_path):
         heat_buf=collections.Counter(), heat_lock=threading.Lock(), heat_flushed=[time.time()],
         maps=load_maps(cfg.get("maps")), geo_path=geo_path, geo=load_json(geo_path),
         map_override={k: v for k, v in (cfg.get("maps") or {}).items() if any(f in v for f in ("gps", "lat0", "min"))},
+        status=store.setting("status", {}) or {}, status_lock=threading.Lock(), console={}, console_seq=[0],
+        commands={}, accounts=Accounts(store), tribes=tribelinks.TribeLinks(store),
+        mods=ModCheck(os.path.join(os.path.dirname(store.path), "mods.json"), cfg.get("curseforge_key") or ""),
         wiki=Wiki(os.path.expanduser(cfg.get("species_dir", os.path.join(DATA_HOME, "species")))),
         maps_dir=os.path.expanduser(cfg.get("maps_dir", os.path.join(DATA_HOME, "maps"))))
+    shared["map_images"] = MapImages(shared["maps_dir"], shared["maps"])
     host = cfg.get("host", "0.0.0.0")
     servers = []
     if cfg.get("port", 8791):
@@ -1105,6 +1961,7 @@ def run(cfg_path):
         srv.__dict__.update(shared)
         print("Arkhimedes %s on %s://%s:%s" % ("public page" if srv.public else "LAN page",
                                                "https" if srv.tls else "http", *srv.server_address[:2]), flush=True)
+    threading.Thread(target=shared["mods"].loop, daemon=True).start()
     for srv in servers[1:]:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
     servers[0].serve_forever()

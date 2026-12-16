@@ -260,7 +260,7 @@ builds the plugin and attaches `LivePositions.zip` to releases when you push a `
 
 ## Credits and licence
 
-- Dino dossiers, descriptions and item icons are fetched at runtime from the
+- Dino dossiers, descriptions, item icons and map pictures are fetched at runtime from the
   [ARK Wiki](https://ark.wiki.gg) (CC BY-NC-SA) and cached locally; they are not part of this repository.
 - ARK: Survival Ascended is a trademark of Studio Wildcard. This project is not affiliated with or endorsed by Studio Wildcard.
 - Live data uses [AsaApi](https://github.com/ArkServerApi/AsaApi).

@@ -119,7 +119,9 @@ accept the AsaApi + LivePositions option in `./install.sh`, or install them sepa
 
 ## 4. Add a map picture
 
-The map image is not bundled because ARK map images are game assets. Add an appropriate PNG to
+The map image is not bundled because ARK map images are game assets. For the official maps and
+Dragontopia, the server downloads the picture from the ARK wiki on first use (or run
+`python3 -m arkhimedes maps ~/.config/arkhimedes/server.json`). For other maps, add a PNG to
 `~/.local/share/arkhimedes/maps/`; see [Maps](maps.md) for naming and calibration.
 
 ## Run the website on a different machine

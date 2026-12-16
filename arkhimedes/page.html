@@ -140,7 +140,7 @@ canvas{width:100%;height:300px;display:block}
 .layers{position:sticky;top:130px;align-self:start;max-height:calc(100vh - 170px);overflow:auto}
 .layers label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-size:13px}
 .layers input[type=checkbox]{accent-color:var(--acc);width:15px;height:15px}
-.ks-grid{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px;align-items:center;column-gap:12px}
+.ks-grid{display:grid;grid-template-columns:minmax(0,1fr) 96px 96px 96px;align-items:center;column-gap:12px}
 .ks-grid>div{padding:9px 0;border-bottom:1px solid var(--line)}.ks-grid .hd{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
 .ks-grid .c{text-align:center}.ks-grid small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
 .ks-grid input,.ks-opt input[type=checkbox]{accent-color:var(--acc);width:18px;height:18px;cursor:pointer}
@@ -240,12 +240,103 @@ body.kiosk{overflow:hidden}body.kiosk header,body.kiosk nav{display:none}body.ki
 .kn-bar{height:5px;background:var(--kc);transform-origin:left;animation:none}.kn.in .kn-bar{animation:timer var(--show,9s) linear forwards}@keyframes timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 @media(max-width:700px){header,main{padding-left:14px;padding-right:14px}nav{margin:12px 14px 0;max-width:calc(100% - 28px)}nav button span{display:none}#since{display:none}}
+
+/* ---------- servers, clusters, history, admin ---------- */
+.iname{font-weight:700;font-size:14px}.iname:empty{display:none}
+.dot.bad{background:var(--red);box-shadow:0 0 0 3px rgba(255,100,112,.18)}.dot.warn{background:var(--gold)}
+.fin{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font:inherit;font-size:13px;min-width:0}
+.fin:focus{outline:none;border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,230,168,.12)}
+input[type=date].fin{color-scheme:dark}
+button.pri{background:var(--grad);color:#04110c;border-color:transparent;font-weight:700}button.pri svg{width:15px;height:15px;vertical-align:-3px;margin-right:5px}
+.cstrip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.cstrip>span{margin-right:4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.cs{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px}.cs small{color:var(--dim)}
+.cs.on{border-color:rgba(46,230,168,.6);background:rgba(46,230,168,.1)}
+.hbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hbar input[type=search]{flex:1 1 260px}
+.hbar label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px}
+.hhead{display:flex;align-items:baseline;gap:12px}.hhead h2{margin-bottom:6px}
+.hday{padding:14px 0 4px!important;border:0!important;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.feed div.hday::before,.feed div.hday::after{display:none}
+.hsrv{flex:0 0 auto;font-size:11px;padding:1px 8px;border-radius:99px;background:rgba(122,168,255,.12);color:var(--blue);border:1px solid rgba(122,168,255,.25)}
+#hmore{text-align:center;margin-top:12px}
+.atabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.atabs button.on{background:var(--grad);color:#04110c;font-weight:700;border-color:transparent}
+.atabs .alockbtn{margin-left:auto}
+.alock form{display:flex;gap:8px;max-width:420px}.alock input{flex:1}
+.alerts{display:grid;gap:6px;margin-bottom:14px}.alert{display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.alert b{font-size:11px;letter-spacing:.1em;text-transform:uppercase}.alert.critical{border-color:rgba(255,100,112,.4);background:rgba(255,100,112,.08)}.alert.critical b{color:var(--red)}
+.alert.warning{border-color:rgba(255,200,80,.35);background:rgba(255,200,80,.06)}.alert.warning b{color:var(--gold)}.alert.info b{color:var(--blue)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:14px}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px 16px;box-shadow:var(--shadow)}
+.ccard h3{margin:0 0 2px;font-size:15px}.ccard .srvs{margin-top:8px;display:grid;gap:4px;font-size:13px}
+.atable{width:100%;border-collapse:collapse;font-size:13px}.atable th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line)}
+.atable td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.atable tr:last-child td{border-bottom:0}.atable .fin{width:100%}
+.atable small{display:block;color:var(--dim);font-size:11.5px}.awrap{overflow-x:auto}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--dim)}
+.pill.ok{background:rgba(46,230,168,.12);color:var(--acc)}.pill.bad{background:rgba(255,100,112,.12);color:var(--red)}.pill.warn{background:rgba(255,200,80,.12);color:var(--gold)}
+.conbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.conbar label{display:flex;gap:6px;align-items:center;color:var(--dim);font-size:13px}
+#acon{height:min(62vh,640px);overflow:auto;margin:0;padding:12px 14px;background:#03070a;border:1px solid var(--line);border-radius:12px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;word-break:break-word;color:#b9c8c5}
+#acon .w{color:var(--gold)}#acon .e{color:var(--red)}#acon .j{color:var(--blue)}#acon .t{color:var(--acc)}
+.tabgrid{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;column-gap:12px;align-items:center;max-width:620px}
+.tabgrid>div{padding:8px 0;border-bottom:1px solid var(--line)}.tabgrid .c{text-align:center}.tabgrid input{accent-color:var(--acc);width:18px;height:18px}
+.tabgrid .hd{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:700}
+nav .nbadge{background:var(--red);color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:0 6px;line-height:16px}
+#kwall{position:relative;height:100vh;display:grid;grid-template-rows:auto 1fr auto;gap:12px;padding:12px;overflow:hidden}
+.kw-grid{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-template-rows:repeat(var(--rows,1),minmax(0,1fr));gap:12px;min-height:0}
+.kw{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);cursor:pointer;min-height:0;overflow:hidden;transition:border-color .4s,box-shadow .4s}
+.kw:hover{border-color:var(--acc)}.kw.hot{border-color:#e3203a;box-shadow:0 0 0 2px rgba(227,32,58,.35),var(--shadow);animation:kwhot 1.2s ease 2}
+@keyframes kwhot{50%{box-shadow:0 0 0 6px rgba(227,32,58,.15),var(--shadow)}}
+.kw canvas{width:100%;height:100%;min-height:0;border-radius:10px;background:#0b1116}
+.kw-info{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:hidden}
+.kw-info header{display:flex;align-items:center;gap:8px;font-size:17px}.kw-info header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kw-cl{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.kw-fps{margin-left:auto;font-weight:800;font-size:13px;white-space:nowrap}.kw-sub{color:var(--dim);font-size:12px;margin-top:-4px}
+.kw-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.kw-stats div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+.kw-stats b{display:block;font-size:20px;font-weight:800;line-height:1.1}.kw-stats small{color:var(--dim);font-size:10px}
+.kw-pl{display:flex;flex-wrap:wrap;gap:5px}.kw-pl span{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.05);border-left:3px solid var(--c,var(--dim))}
+.kw-feed{flex:1;min-height:0;overflow:hidden;font-size:12px;mask-image:linear-gradient(#000 75%,transparent)}.kw-feed>div{padding:4px 0;border-bottom:1px solid var(--line)}
+.k-back{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt,inherit);font-weight:700;font-size:12px;display:inline-flex;gap:6px;align-items:center}.k-back[hidden]{display:none}
+@media (max-width:900px){.kw{grid-template-columns:1fr}.kw canvas{height:180px}}
+.k-snd{position:fixed;right:22px;top:86px;z-index:60;background:rgba(227,32,58,.92);color:#fff;border:0;font-weight:700}
+/* kiosk transitions per event */
+.kn.fx-flash.in{animation:knIn .6s cubic-bezier(.2,1.3,.4,1) .3s both,knShake .45s .95s}
+.kn.fx-flash.in .kn-body{animation:knFlash 1s .5s}
+@keyframes knShake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes knFlash{0%,35%{background:#e3203a;color:#fff}}
+.kn.fx-fade.in{animation:knFade 1.8s ease .3s both}.kn.fx-fade .kn-img img{filter:grayscale(.7)}
+@keyframes knFade{from{transform:none;opacity:0;filter:blur(8px) grayscale(1)}to{transform:none;opacity:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.7))}}
+.kn.fx-slide.in{animation:knSlide .8s cubic-bezier(.2,1.15,.4,1) .3s both}
+@keyframes knSlide{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}
+.kn.fx-pop.in{animation:knPop .75s cubic-bezier(.3,1.6,.5,1) .3s both}.kn.fx-pop.in .kn-img{animation:knGlow 1.4s 1s 2}
+@keyframes knPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes knGlow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--kc) 35%,transparent),0 0 30px var(--kc)}}
+.kn.fx-build.in{animation:knBuild 1s steps(7) .3s both}
+@keyframes knBuild{from{transform:none;opacity:1;clip-path:inset(100% 0 0 0)}to{transform:none;opacity:1;clip-path:inset(0)}}
+.kn.fx-flip.in{animation:knFlip .9s ease .3s both}
+@keyframes knFlip{from{transform:perspective(900px) rotateX(-90deg);opacity:0}to{transform:none;opacity:1}}
+.kn.fx-zoom.in{animation:knZoom .6s ease-out .3s both}
+@keyframes knZoom{from{transform:scale(1.5);opacity:0;filter:blur(8px)}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.kn[class*=fx-].in,.kn[class*=fx-].in .kn-body,.kn[class*=fx-].in .kn-img{animation:knSlide .01s both}}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.mbox{width:min(420px,100%);display:flex;flex-direction:column;gap:10px}.mbox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+.mbox .fin{width:100%}.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;padding:0 4px}
+.tribehd h2,.tcard h3{display:flex;align-items:center;gap:8px;margin:0}.tribehd h2 svg,.tcard h3 svg{width:20px;height:20px;flex:none}.tcoll{display:flex;flex-wrap:wrap;gap:4px}.tcoll b{margin-left:6px}.tcoll img{width:20px;height:20px;vertical-align:middle;margin-right:4px}
+.tbadge{background:var(--acc);color:#000;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px}
+.tlist{display:grid;gap:12px}.tcard{display:grid;gap:8px}.tcard .thd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.tlink{display:flex;gap:6px;flex-wrap:wrap}.tlink .fin{flex:1 1 260px;font-family:monospace;font-size:12px}
+.tstats{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.tstats b{font-size:16px;display:block}
+.tsecs{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.tsecs label{display:flex;gap:5px;align-items:center}
+.uperm{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px}.uperm label{display:flex;gap:4px;align-items:center}
+.aform{display:grid;gap:8px;max-width:640px}.aform .row{display:flex;gap:8px;flex-wrap:wrap}.aform .fin{flex:1 1 180px}
+.awho{margin-left:auto;font-size:13px}.atable tr.me td{background:rgba(255,255,255,.04)}
 </style></head><body>
-<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst"></select><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="gv" id="gamever" onclick="go('server')" hidden></button><button class="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button></header>
+<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst" aria-label="Server"></select><span class="iname" id="instname"></span><span class="tbadge" id="tname" hidden></span><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="gv" id="gamever" onclick="go('server')" hidden></button><button class="kbtn" id="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button></header>
 <nav id="tabs"></nav>
 <main id="main"><p class="muted">Loading…</p></main>
 <script>
-const TABS=[['overview','Overview','home'],['map','Map','map'],['resources','Resources','resource'],['dinos','Dinos','paw'],['breeding','Breeding','dna'],['daily','Daily','clock'],['server','Server','server'],['tribes','Tribes','flag'],['players','Players','users'],['awards','Awards','star'],['tames','Tames & losses','heart'],['crafting','Crafting','hammer'],['feed','Activity','pulse'],['kiosksetup','Kiosk setup','tv']];
+const TT=new URLSearchParams(location.search).get('tribe')||'';
+const TU=u=>TT?u+(u.includes('?')?'&':'?')+'t='+encodeURIComponent(TT):u;
+let VIEWED=false;
+const TABS=[['overview','Overview','home'],['map','Map','map'],['resources','Resources','resource'],['dinos','Dinos','paw'],['breeding','Breeding','dna'],['daily','Daily','clock'],['server','Server','server'],['tribes','Tribes','flag'],['players','Players','users'],['awards','Awards','star'],['tames','Tames & losses','heart'],['crafting','Crafting','hammer'],['feed','Activity','pulse'],['leaderboard','Leaderboard','star'],['history','History','search'],['kiosksetup','Kiosk setup','tv'],['admin','Admin','shield']];
 let TAB='overview', PROFILE='', D=null, SORT={};
 function routeFromHash(){ const h=location.hash.slice(1);
   if(h.startsWith('player/')){ TAB='profile'; try{PROFILE=decodeURIComponent(h.slice(7));}catch{PROFILE=h.slice(7);} }
@@ -261,7 +352,7 @@ const IC={home:'M3 11 12 4l9 7v9h-6v-6H9v6H3Z',map:'m9 4-6 3v13l6-3 6 3 6-3V4l-6
   heart:'M20.8 5.6a5 5 0 0 0-7.6 0L12 6.9l-1.2-1.3a5 5 0 0 0-7.6 6.6L12 21l8.8-8.8a5 5 0 0 0 0-6.6Z',hammer:'m15 12-8.4 8.4a2.1 2.1 0 0 1-3-3L12 9m6 6 4-4-5-5-3-1-2 2 1 3Z',pulse:'M22 12h-4l-3 9L9 3l-3 9H2',
   skull:'M12 2a8 8 0 0 0-8 8c0 3 1.5 5 3 6v3h10v-3c1.5-1 3-3 3-6a8 8 0 0 0-8-8ZM9 13h.01M15 13h.01M10 19v2m4-2v2',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-16v6l4 2',
   save:'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2ZM17 21v-8H7v8M7 3v5h8',zap:'M13 2 3 14h9l-1 8 10-12h-9Z',home2:'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6',star:'m12 2 3 7 7 .6-5.4 4.7 1.7 7.2L12 17.8 5.7 21.5l1.7-7.2L2 9.6 9 9Z',dna:'M4 4c8 0 8 16 16 16M20 4C12 4 12 20 4 20M7 7h10M7 17h10',
-  resource:'M3 20 9 6l4 9 3-5 5 10H3Z',tv:'M3 5h18v12H3zM8 21h8M12 17v4'};
+  resource:'M3 20 9 6l4 9 3-5 5 10H3Z',tv:'M3 5h18v12H3zM8 21h8M12 17v4',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm10 2-4.3-4.3',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z',vol:'M11 5 6 9H2v6h4l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'};
 const TILE_IC=[[/best/i,'star','#ffc850'],[/online|members/i,'users',''],[/players? seen|tribes/i,'flag','#7aa8ff'],[/lost|starved/i,'heart','#ff6470'],[/death/i,'skull','#ff6470'],[/tame|alive|dinos/i,'paw',''],[/species/i,'dna','#b48cff'],[/best/i,'star','#ffc850'],
   [/fps/i,'pulse',''],[/frame|time|last activity/i,'clock','#7aa8ff'],[/spike/i,'zap','#ffc850'],[/save/i,'save','#ffc850'],[/structure/i,'home2','#b48cff']];
 const tile=(v,l)=>{ const m=TILE_IC.find(([r])=>r.test(l)); return `<div class="tile"${m&&m[2]?` style="--tc:${m[2]}"`:''}>${m?`<span class="ti">${svg(IC[m[1]])}</span>`:''}<b title="${esc(v??'–')}">${esc(v??'–')}</b><small>${esc(l)}</small></div>`; };
@@ -382,7 +473,7 @@ function feedLine(e){
     destroyed:()=>`<b>${esc(e.structure||'A structure')}</b>${tr} was destroyed${e.killer?.name?' by '+killerLink(e):''}`,
     birth:()=>`${sIcon(e.species)}<b>${esc(e.dino||e.species||'A baby dino')}</b>${tr} was born`,
     gestation:()=>`${sIcon(e.species)}<b>${esc(e.dino||e.species||'A dino')}</b>${tr} began gestation`,
-    join:()=>`${who} joined`, leave:()=>`${who} left`,
+    join:()=>`${who} joined`, leave:()=>`${who} left`, start:()=>'Server started',
     tribe_log:()=>`${tr} ${esc(e.text)}`, craft:()=>`${e.player?who:esc(e.station||'Unattributed')}: ${e.qty||1} crafting completion(s) for <img class="ii" src="img/item?name=${encodeURIComponent(e.item||'')}" alt="" loading="lazy" onerror="this.remove()">${esc(e.item)}`}[e.type];
   const cls=e.type==='tame_lost'?'lost':e.type;
   return `<div class="f-${cls}"><time>${tm(e.t)}</time><span class="${cls}">${txt?txt():esc(e.type)}</span></div>`;
@@ -595,7 +686,10 @@ function gameCard(){ const g=D.game;
     <li><b>Manually:</b> <code>steamcmd +force_install_dir &lt;ark folder&gt; +login anonymous +app_update 2430930 validate +quit</code></li></ul>
     <p class="muted">Big ARK updates can break AsaApi plugins until AsaApi releases a matching version. The updater offers to refresh AsaApi; if ARK then fails to start, run ArkAscendedServer.exe instead of AsaApiLoader.exe until AsaApi catches up.</p>`:''}</div>`; }
 function render(){
-  document.getElementById('tabs').innerHTML=TABS.map(([k,l,i])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')" title="${l}">${svg(IC[i])}<span>${l}</span></button>`).join('');
+  if(SV.loaded&&TAB!=='profile'&&!tabOn(TAB)){ TAB='overview'; history.replaceState(null,'','#overview'); }
+  const stale=SV.servers.filter(s=>s.reporting==='stale').length;
+  document.getElementById('tabs').innerHTML=TABS.filter(([k])=>tabOn(k)).map(([k,l,i])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')" title="${l}">${svg(IC[i])}<span>${l}</span>${k==='admin'&&stale?`<span class="nbadge" title="Servers not reporting">${stale}</span>`:''}</button>`).join('');
+  document.getElementById('kbtn').hidden=!tabOn('kiosk');
   if(!D){ document.body.classList.toggle('kiosk',TAB==='kiosk'); return; } const O=D.overview, m=document.getElementById('main');
   document.getElementById('since').textContent=D.tracking_since?'Tracking since '+tm(D.tracking_since):'';
   document.getElementById('upd').textContent='Updated '+new Date(D.now*1000).toLocaleTimeString();
@@ -610,9 +704,12 @@ function render(){
   if(TAB==='awards') return awardsTab(m);
   if(TAB==='profile') return profileTab(m);
   if(TAB==='kiosksetup') return kioskSetupTab(m);
-  if(TAB==='overview') m.innerHTML=`<div class="grid">${tile(O.online.length,'Online now')+tile(O.players_known,'Players seen')+tile(O.tribes,'Tribes')+tile(O.tames,'Tames')+tile(O.tames_lost,'Tames lost')+tile(O.deaths,'Player deaths')+tile(O.dinos_now!=null?(O.dinos_now/1000).toFixed(1)+'k':'–','Dinos on map')+tile(O.structures_now,'Structures')+tile(D.health?.status||'Unknown','Server health')}</div>
+  if(TAB==='history') return historyTab(m);
+  if(TAB==='leaderboard') return boardTab(m);
+  if(TAB==='admin') return adminTab(m);
+  if(TAB==='overview') m.innerHTML=`${tribeHead()}${clusterStrip()}<div class="grid">${tile(O.online.length,'Online now')+tile(O.players_known,'Players seen')+tile(O.tribes,'Tribes')+tile(O.tames,'Tames')+tile(O.tames_lost,'Tames lost')+tile(O.deaths,'Player deaths')+(TT&&!SV.tabs.server?'':tile(O.dinos_now!=null?(O.dinos_now/1000).toFixed(1)+'k':'–','Dinos on map')+tile(O.structures_now,'Structures')+tile(D.health?.status||'Unknown','Server health'))}</div>
     <div class="cols"><div class="card"><h2>Online now</h2>${O.online.length?O.online.map(n=>`<span class="chip"><span class="dot on"></span>${playerLink(n)}</span>`).join(''):'<p class="muted">Nobody online.</p>'}</div>
-    <div class="card"><h2>Server (last 24 h)</h2><div class="grid">${tile(O.fps!=null?O.fps.toFixed(1):'–','FPS now')+tile(O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–','Frame time')+tile(O.spikes,'Lag spikes')+tile(O.save_avg!=null?O.save_avg+' s':'–','Avg save')}</div></div></div>
+    ${TT&&!SV.tabs.server?'':`<div class="card"><h2>Server (last 24 h)</h2><div class="grid">${tile(O.fps!=null?O.fps.toFixed(1):'–','FPS now')+tile(O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–','Frame time')+tile(O.spikes,'Lag spikes')+tile(O.save_avg!=null?O.save_avg+' s':'–','Avg save')}</div></div>`}</div>
     <div class="card"><h2>Latest activity</h2><div class="feed">${D.feed.slice(0,12).map(feedLine).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
   if(TAB==='server'){ const h=D.health||{}, hc={healthy:'var(--acc)',warning:'var(--gold)',critical:'var(--red)',stale:'var(--red)',unknown:'var(--dim)'}[h.status]||'var(--dim)';
     m.innerHTML=`<div class="grid">${tile(O.fps!=null?O.fps.toFixed(1):'–','FPS now')+tile(O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–','Frame time')+tile(O.spikes,'Spikes >250 ms (24h)')+tile(O.saves,'Saves (24h)')+tile(O.save_avg!=null?O.save_avg+' s':'–','Avg save')+tile(O.save_max!=null?O.save_max.toFixed(2)+' s':'–','Longest save')+tile(h.status||'unknown','Health')}</div>
@@ -640,7 +737,7 @@ function render(){
       +Object.entries(D.crafted).map(([p,l])=>`<div class="card"><h2>${esc(p)}</h2>${bars(l,'craft',craftIcon)}</div>`).join('')
       +(unattributed.length?`<div class="card"><h2>Unattributed crafting</h2><p class="muted">ARK did not identify a player for these crafts.</p>${bars(unattributed,'craft',craftIcon)}</div>`:'');
   }
-  if(TAB==='feed') m.innerHTML=`<div class="card"><h2>Activity</h2><div class="feed">${D.feed.map(feedLine).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
+  if(TAB==='feed') m.innerHTML=`<div class="card"><h2>Activity</h2>${tabOn('history')?`<p class="muted">The latest ${D.feed.length} events. <a href="#history">Search the full history →</a></p>`:''}<div class="feed">${D.feed.map(feedLine).join('')||'<p class="muted">Nothing yet.</p>'}</div></div>`;
 }
 // ---------- map ----------
 const MAP_DEF={min:-2e6,max:2e6,gps:40000};
@@ -656,8 +753,8 @@ const saveLS=()=>localStorage.setItem('arkmap',JSON.stringify(LS));
 const CALS=new WeakMap();
 function cal(){ const c=(D&&D.world&&D.world.cal)||MAP_DEF; let n=CALS.get(c); if(n) return n; const g=c.gps||MAP_DEF.gps; if(c.min==null) c.min=-50*g; if(c.max==null) c.max=50*g;
   n={...c,ymin:c.ymin??c.min,latdiv:c.latdiv??g,londiv:c.londiv??g,lat0:c.lat0??-50*g,lon0:c.lon0??-50*g}; CALS.set(c,n); return n; }
-function srvName(){ const w=D&&D.world, t=w&&((w.cal&&w.cal.title)||(w.map||'').replace(/_WP$/,'').replace(/_/g,' ')); return t||document.getElementById('inst').value; }
-function srvLabel(){ const sel=document.getElementById('inst'), o=sel.selectedOptions[0], n=srvName(); if(o&&o.textContent!==n){ o.textContent=n; o.title='Instance '+sel.value; } document.title='Arkhimedes · '+n; }
+function srvName(){ const s=svOf(curInst()); if(s&&s.name&&s.name!==s.instance) return s.name; const w=D&&D.world, t=w&&((w.cal&&w.cal.title)||(w.map||'').replace(/_WP$/,'').replace(/_/g,' ')); return t||document.getElementById('inst').value; }
+function srvLabel(){ const n=srvName(); document.getElementById('instname').textContent=SV.servers.length<=1?n:''; document.title='Arkhimedes · '+n; }
 const gps=(x,y)=>{const C=cal();return [(y-C.lat0)/C.latdiv,(x-C.lon0)/C.londiv]};
 const fmtG=(la,lo)=>`${la.toFixed(2)} / ${lo.toFixed(2)}`;
 function tribeNames(){const W=D.world||{},s=new Set(D.tribes.map(t=>t.name));effPlayers().concat(W.dinos||[]).forEach(p=>p.tribe&&s.add(p.tribe));return [...s].sort();}
@@ -683,7 +780,7 @@ function buildHeat(j){ const C=cal(), n=Math.ceil((C.max-C.min)/j.cell), off=Mat
   ctx.putImageData(im,0,0); return {cv,lut,cell:j.cell,players:j.players,total:j.cells.reduce((a,c)=>a+c[2],0)}; }
 async function loadHeat(force){ if(!LS.heat||!D||!D.world) return; const inst=document.getElementById('inst').value, key=[inst,LS.heatWho,LS.heatDays].join('|');
   if(!force&&key===MS.heatKey&&Date.now()-MS.heatT<60000) return; MS.heatKey=key; MS.heatT=Date.now();
-  try{ const r=await fetch(`api/heat?instance=${encodeURIComponent(inst)}&days=${LS.heatDays}&player=${encodeURIComponent(LS.heatWho)}`); if(!r.ok) return;
+  try{ const r=await fetch(TU(`api/heat?instance=${encodeURIComponent(inst)}&days=${LS.heatDays}&player=${encodeURIComponent(LS.heatWho)}`)); if(!r.ok) return;
     MS.heat=buildHeat(await r.json()); MS.sig=''; layersPanel(); drawMap(); }catch(e){} }
 // fog of war: drifting clouds cover the map except where anyone has ever been (all-time heat cells) or is right now
 const FOG_R=4, FOG_STILL=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -720,7 +817,7 @@ function fogTrail(){ const F=MS.fog; if(!LS.fog||!F||!MS.live) return; const T=M
   if(n) MS.sig=''; }
 async function loadFog(force){ if(!LS.fog||!D||!D.world) return; const inst=document.getElementById('inst').value;
   if(!force&&inst===MS.fogKey&&Date.now()-MS.fogLoaded<60000) return; if(inst!==MS.fogKey) MS.fogTrail=new Set(); MS.fogKey=inst; MS.fogLoaded=Date.now();
-  try{ const r=await fetch(`api/heat?instance=${encodeURIComponent(inst)}&days=0&player=`); if(!r.ok) return;
+  try{ const r=await fetch(TU(`api/heat?instance=${encodeURIComponent(inst)}&days=0&player=`)); if(!r.ok) return;
     MS.fog=buildFog(await r.json()); drawMap(); kick(); }catch(e){} }
 function drawFog(c,v,C,span,Wd,Ht,now){ const F=MS.fog; if(!LS.fog||!F) return;
   const L=MS.fogLayer||(MS.fogLayer=document.createElement('canvas')); if(L.width!==Wd||L.height!==Ht){ L.width=Wd; L.height=Ht; }
@@ -780,7 +877,7 @@ function drawSky(c,v,span,Wd,Ht,now){ if(!LS.sky) return; const {t}=isle(), X=wx
   c.restore(); }
 const hdur=s=>s<90?Math.round(s)+' s':s<5400?Math.round(s/60)+' min':(s/3600).toFixed(1)+' h';
 async function pollLive(){ if(!['map','kiosk'].includes(TAB)||!D||!D.world) return;
-  try{ const r=await fetch('api/live?instance='+encodeURIComponent(document.getElementById('inst').value)); if(!r.ok) return;
+  try{ const r=await fetch(TU('api/live?instance='+encodeURIComponent(document.getElementById('inst').value))); if(!r.ok) return;
     const j=await r.json(); MS.live=j.players?j:null; fogTrail(); wxUpdate(); if(document.getElementById('map')){ layersPanel(); drawMap(); kick(); } }catch(e){} }
 
 function mapTab(m){
@@ -846,8 +943,7 @@ function setupMap(){
     if(pr){ const p=effPlayers().find(q=>q.name===pr.dataset.p); if(p){ if(!p.online&&!LS.offline){ LS.offline=true; saveLS(); MS.sig=''; layersPanel(); } showOnMap(p.x,p.y); } return; }
     const a=e.target.dataset.a; if(!a) return;
     if(a==='all'||a==='none'){ (D.world.pins||[]).forEach(p=>LS.res[p.layer]=a==='all'); saveLS(); MS.sig=''; layersPanel(); drawMap(); }
-    if(a==='edit'){ if(!localStorage.getItem('arkhimedes-key')){ const k=prompt('Admin key (the "key" value in your Arkhimedes server.json):'); if(!k) return; localStorage.setItem('arkhimedes-key',k.trim()); }
-      MS.edit=true; MS.sig=''; layersPanel(); cv.classList.add('edit'); }
+    if(a==='edit') ensureLogin().then(ok=>{ if(!ok) return; MS.edit=true; MS.sig=''; layersPanel(); cv.classList.add('edit'); });
     if(a==='done'){ MS.edit=false; MS.sig=''; layersPanel(); cv.classList.remove('edit'); } });
   document.querySelector('.mapctl').addEventListener('click',e=>{ const z=e.target.dataset.z; if(!z) return;
     if(z==='fit'){ MS.mv=null; drawMap(); return; } if(z==='me') return zoomPlayers();
@@ -997,8 +1093,8 @@ function tip(x,y){ const t=document.getElementById('mtip'), h=hitAt(x,y), ht=h?n
   t.innerHTML=h?h.html:ht; t.style.display='block'; const cv=document.getElementById('map');
   t.style.left=Math.min(x+14,cv.clientWidth-t.offsetWidth-6)+'px'; t.style.top=Math.max(6,y-t.offsetHeight-8)+'px'; }
 async function pinReq(body){
-  const r=await fetch('api/pins',{method:'POST',headers:{'Content-Type':'application/json','X-Stats-Key':localStorage.getItem('arkhimedes-key')||''},body:JSON.stringify(body)});
-  if(r.status===403){ localStorage.removeItem('arkhimedes-key'); alert('Wrong admin key - click "Add / remove pins" again.'); MS.edit=false; MS.sig=''; layersPanel(); return; }
+  const r=await fetch('api/pins',{method:'POST',headers:authHdr(),body:JSON.stringify(body)});
+  if(r.status===403){ const d=await r.json().catch(()=>({})); if(d.error==='forbidden') authLost(); alert(d.error==='forbidden'?'Please log in again - click "Add / remove pins".':d.error); MS.edit=false; MS.sig=''; layersPanel(); return; }
   if(!r.ok){ alert('Could not save pin: '+(await r.text())); return; }
   MS.sig=''; await load(); }
 function click(x,y){
@@ -1013,24 +1109,27 @@ function click(x,y){
 // ---------- kiosk / newsroom view (#kiosk) ----------
 let LOADED=0;
 const isMap=()=>TAB==='map'||TAB==='resources'||TAB==='kiosk';
-const KS={seen:null,q:[],busy:false,fact:0,tick:'',zoomT:0};
+const KS={seen:null,q:[],busy:false,fact:0,tick:'',zoomT:0,mode:'',wall:null,wallT:0,wseen:{},focus:null,pend:[],hot:{}};
 const kKey=e=>e.id||[e.t,e.type,e.player,e.name,e.dino,e.item,e.text].join('|');
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function kioskTab(m){
+  const mode=kMode(); if(mode!==KS.mode){ KS.mode=mode; m.innerHTML=''; }
+  if(mode==='wall') return kWallTab(m);
+  const want=kTarget(); if(want&&svOf(want)&&curInst()!==want){ document.getElementById('inst').value=want; KS.seen=null; load(); return; }
   if(!document.getElementById('kiosk')){ MS.mv=null; MS.sig=''; KS.tick='';
     m.innerHTML=`<div id="kiosk">
-      <div class="k-top"><h1><span class="logo">${document.querySelector('header .logo').innerHTML}</span><span class="wm"><b>ARK</b>HIMEDES</span></h1><span class="k-onair" onclick="kDemo()" title="Replay the latest news">LIVE</span><span class="k-srv" id="ksrv"></span><span class="k-island" id="kgame"></span>
+      <div class="k-top"><h1><span class="logo">${document.querySelector('header .logo').innerHTML}</span><span class="wm"><b>ARK</b>HIMEDES</span></h1><span class="k-onair" onclick="kDemo()" title="Replay the latest news">LIVE</span><span class="k-srv" id="ksrv"></span><span class="k-island" id="kgame"></span><button class="k-back" id="kback" hidden onclick="kUnfocus()"></button>
         <div class="k-date" id="kdate"></div><div class="k-clock" id="kclock"></div></div>
       <div class="mapwrap k-map"><canvas id="map"></canvas><div class="mapctl"><button data-z="fit"></button></div><div id="mtip"></div><div id="mstat"></div><aside id="mlay" hidden></aside></div>
       <aside class="k-side" id="kside"></aside>
       <div class="k-ticker"><span class="k-lbl">LATEST</span><div class="k-roll"><div id="kroll"></div></div></div>
-      <div id="knews"></div><div id="kwipe"><i></i><i></i><i></i></div></div>`;
+      <div id="knews"></div><div id="kwipe"><i></i><i></i><i></i></div><button class="k-snd" id="ksnd" hidden onclick="kAudio();this.hidden=true">${svg(IC.vol)} Click to turn on the news sound</button></div>`;
     setupMap(); kClock();
     document.querySelector('.k-top').addEventListener('dblclick',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}));
   }
   const c=cal(); if(D.world&&c.image&&MS.src!==c.image){ MS.src=c.image; MS.img=new Image(); MS.img.onload=drawMap; MS.img.src='maps/'+encodeURIComponent(c.image); }
   document.getElementById('ksrv').textContent=srvName();
-  wxUpdate();
+  wxUpdate(); kSoundHint(); kBack(); kNext();
   layersPanel(); drawMap(); kick(); loadFog(); kSide(); kTicker();
   if(KC().autozoom&&Date.now()-KS.zoomT>60000&&MS.mv){ KS.zoomT=Date.now(); zoomPlayers(true,8); }
 }
@@ -1063,9 +1162,9 @@ function kFact(keep){ const el=document.getElementById('kfact'); if(!el) return;
   el.innerHTML=`${sp?`<img src="${sImg(sp)}" alt="" onerror="this.remove()">`:''}<p>${txt}</p>`; if(!keep){ el.style.animation='none'; el.offsetWidth; el.style.animation=''; } }
 setInterval(()=>TAB==='kiosk'&&kFact(false),12000);
 const kTime=t=>{ const d=new Date(t*1000), hm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}); return d.toDateString()===new Date().toDateString()?hm:d.toLocaleDateString([],{weekday:'short'})+' '+hm; };
-function kTicker(){ const el=document.getElementById('kroll'); if(!el) return; const tk=KC().ticker, L=D.feed.filter(e=>tk[kType(e)]!==false).slice(0,25), sig=L.map(kKey).join(); if(sig===KS.tick) return; KS.tick=sig;
+function kTicker(src){ const el=document.getElementById('kroll'); if(!el) return; const tk=KC().ticker, L=(src||D.feed).filter(e=>tk[kType(e)]!==false).slice(0,25), sig=L.map(kKey).join(); if(sig===KS.tick) return; KS.tick=sig;
   const col={tame:'var(--acc)',tame_lost:'var(--red)',death:'var(--red)',kill:'var(--red)',join:'var(--blue)',craft:'var(--violet)',tribe_log:'var(--gold)',build:'var(--violet)',destroyed:'var(--red)',birth:'var(--acc)',gestation:'var(--gold)'};
-  const one=L.map(e=>`<span class="e" style="--fc:${col[e.type]||'var(--dim)'}"><time>${kTime(e.t)}</time>${feedLine(e).replace(/^<div[^>]*><time>.*?<\/time>/,'').replace(/<\/div>$/,'')}</span>`).join('')||'<span class="e">Waiting for news from the island…</span>';
+  const one=L.map(e=>`<span class="e" style="--fc:${col[e.type]||'var(--dim)'}"><time>${kTime(e.t)}</time>${e._srv?`<span class="kw-cl">${esc(e._srv)}</span> `:''}${feedLine(e).replace(/^<div[^>]*><time>.*?<\/time>/,'').replace(/<\/div>$/,'')}</span>`).join('')||'<span class="e">Waiting for news from the island…</span>';
   el.innerHTML=one+one; el.style.setProperty('--dur',Math.max(30,L.length*6)+'s'); }
 // ---------- breaking news ----------
 function kStory(e){ const who=e.player||e.name||'A survivor', sp=e.species;
@@ -1093,16 +1192,17 @@ function kQueue(evs){ // evs oldest first; group crafts by player or station
     if(e.type==='craft'){ const key=JSON.stringify([e.player||'',e.player?'':e.station||'']), g=cr.get(key);
       const g2=g||{...e,qty:0,items:{}}; g2.qty+=e.qty||1; g2.items[e.item||'?']=(g2.items[e.item||'?']||0)+(e.qty||1);
       if(!g){ cr.set(key,g2); out.push(g2); } continue; } out.push(e); }
-  for(const e of out.slice(-6)){ const s=kStory(e); if(s) KS.q.push(s); } kNext(); }
+  for(const e of out.slice(-6)){ const s=kStory(e); if(s) KS.q.push({...s,ev:kType(e)}); } kNext(); }
 function kCheckNews(){ if(!D) return; const keys=D.feed.map(kKey);
-  if(!KS.seen){ KS.seen=new Set(keys); if(TAB==='kiosk'&&/[?&]demo/.test(location.search)) setTimeout(kDemo,1500); return; }
-  const fresh=D.feed.filter(e=>!KS.seen.has(kKey(e))).reverse(); keys.forEach(k=>KS.seen.add(k)); if(TAB==='kiosk'&&fresh.length) kQueue(fresh); }
+  if(!KS.seen||KS.inst!==D.instance){ KS.inst=D.instance; KS.seen=new Set(keys); if(TAB==='kiosk'&&/[?&]demo/.test(location.search)) setTimeout(kDemo,1500); return; }
+  const fresh=D.feed.filter(e=>!KS.seen.has(kKey(e))).reverse(); keys.forEach(k=>KS.seen.add(k)); if(TAB==='kiosk'&&KS.mode!=='wall'&&fresh.length) kQueue(fresh); }
 function kDemo(){ if(!D) return; const nw=KC().news; kQueue(D.feed.filter(e=>e.type!=='leave'&&nw[kType(e)]!==false).slice(0,3).reverse()); }
 function kNext(){ const box=document.getElementById('knews'), wipe=document.getElementById('kwipe');
   if(KS.busy||!KS.q.length||!box) return; KS.busy=true; const s=KS.q.shift(), show=(KC().story_secs||9)*1000;
   wipe.classList.remove('go'); wipe.offsetWidth; wipe.classList.add('go');
   const media=s.img?`<div class="kn-img ${s.iconImg?'icon':''}"><img src="${s.img}" alt="" onerror="this.parentNode.innerHTML=this.parentNode.dataset.fb" ></div>`:`<div class="kn-img">${svg(s.icon||IC.star)}</div>`;
-  box.innerHTML=`<div class="kn" style="--kc:${s.kc};--show:${show/1000}s"><div class="kn-tag">${esc(s.tag.toUpperCase())}</div><div class="kn-body">${media}<div><h1>${esc(s.h)}</h1><p>${esc(s.p)}</p></div></div><div class="kn-bar"></div></div>`;
+  const [fx,snd]=KFX[s.ev]||['slide','info']; kSound(snd);
+  box.innerHTML=`<div class="kn${KC().fx?' fx-'+fx:''}" style="--kc:${s.kc};--show:${show/1000}s"><div class="kn-tag">${esc(s.tag.toUpperCase())}</div><div class="kn-body">${media}<div><h1>${esc(s.h)}</h1><p>${esc(s.p)}</p></div></div><div class="kn-bar"></div></div>`;
   const im=box.querySelector('.kn-img'); if(im) im.dataset.fb=svg(s.icon||IC.star);
   const kn=box.firstChild; requestAnimationFrame(()=>kn.classList.add('in'));
   setTimeout(()=>{ kn.classList.remove('in'); kn.classList.add('out'); setTimeout(()=>{ box.innerHTML=''; KS.busy=false; kNext(); },900); },show+1200); }
@@ -1111,39 +1211,385 @@ const KTYPES=[['tame','Tames','A survivor tames a dino'],['tame_lost','Tames los
   ['kill_player','Player killed','A survivor is killed (plugin kill feed)'],['kill_tame','Tame killed','A tame is killed (plugin kill feed)'],['hunt','Hunts','A survivor or tame kills a wild dino – can be very chatty'],
   ['birth','Births','A baby dino is born'],['gestation','Gestation','A dino becomes pregnant'],['join','Joins','A survivor connects'],['leave','Leaves','A survivor disconnects (ticker only)'],
   ['craft','Crafting','Crafts completed'],['build','Building','Structures built'],['destroyed','Destroyed','Structures destroyed'],['tribe_log','Tribe log','Other tribe log lines (demolish, rank changes, …)']];
-const KDEF={news:Object.fromEntries(KTYPES.map(([k])=>[k,k!=='leave'])),ticker:Object.fromEntries(KTYPES.map(([k])=>[k,true])),facts:true,autozoom:true,story_secs:9};
-const KC=()=>{ const k=(D&&D.kiosk)||{}; return {...KDEF,...k,news:{...KDEF.news,...k.news},ticker:{...KDEF.ticker,...k.ticker}}; };
+const KBIG=['tame','tame_lost','death','kill_player','kill_tame','birth','destroyed'];
+const KDEF={news:Object.fromEntries(KTYPES.map(([k])=>[k,k!=='leave'])),ticker:Object.fromEntries(KTYPES.map(([k])=>[k,true])),focus:Object.fromEntries(KTYPES.map(([k])=>[k,KBIG.includes(k)])),
+  facts:true,autozoom:true,story_secs:9,sound:false,volume:60,fx:true,layout:'auto',focus_secs:150,only_active:false};
+const KC=()=>{ const k=(D&&D.kiosk)||{}; return {...KDEF,...k,news:{...KDEF.news,...k.news},ticker:{...KDEF.ticker,...k.ticker},focus:{...KDEF.focus,...k.focus}}; };
 const kType=e=>e.type!=='kill'?e.type:(e.victim?.kind==='player'?'kill_player':e.victim?.kind==='tame'?'kill_tame':'hunt');
 let KDRAFT=null;
 function kioskSetupTab(m,force){ if(!force&&document.getElementById('ks')) return; if(!KDRAFT) KDRAFT=JSON.parse(JSON.stringify(KC())); const K=KDRAFT, cnt={};
   for(const e of D.feed) cnt[kType(e)]=(cnt[kType(e)]||0)+1;
   const ck=(g,k,dis)=>`<input type="checkbox" data-g="${g}" data-k="${k}" ${K[g][k]&&!dis?'checked':''} ${dis?'disabled':''}>`;
   m.innerHTML=`<div id="ks"><div class="card"><h2>Kiosk news</h2><p class="muted">Choose which events become full-screen <b>breaking news</b> stories and which scroll past in the <b>ticker</b> at the bottom of the kiosk. Saved on the server, so every kiosk screen follows these settings.</p>
-    <div class="ks-grid"><div class="hd">Event</div><div class="hd c">Breaking news</div><div class="hd c">Ticker</div>
-    ${KTYPES.map(([k,l,d])=>`<div><b>${l}</b>${cnt[k]?` <span class="muted">· ${cnt[k]} recent</span>`:''}<small>${d}</small></div><div class="c">${ck('news',k,k==='leave')}</div><div class="c">${ck('ticker',k)}</div>`).join('')}</div>
+    <div class="ks-grid"><div class="hd">Event</div><div class="hd c">Breaking news</div><div class="hd c">Ticker</div><div class="hd c" title="On the split screen, this news switches to that server for a while">Takes over</div>
+    ${KTYPES.map(([k,l,d])=>`<div><b>${l}</b>${cnt[k]?` <span class="muted">· ${cnt[k]} recent</span>`:''}<small>${d}</small></div><div class="c">${ck('news',k,k==='leave')}</div><div class="c">${ck('ticker',k)}</div><div class="c">${ck('focus',k,k==='leave')}</div>`).join('')}</div>
     <div class="ks-bar"><button data-ks="all">All on</button><button data-ks="none">All off</button><button data-ks="quiet">Only big news</button></div></div>
+  <div class="card ks-opt"><h2>Several servers</h2>
+    <label>Layout <select data-o="layout" class="fin">${[['auto','Split screen when there is more than one server'],['split','Always split screen'],['single','Always one server']].map(([v,t])=>`<option value="${v}" ${K.layout===v?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label><input type="checkbox" data-o="only_active" ${K.only_active?'checked':''}>Only show servers with players online (a cluster stays together; with nobody online every server is shown)</label>
+    <label>When big news happens, focus on that server for <input type="number" min="30" max="900" data-o="focus_secs" value="${K.focus_secs}"> seconds, then go back</label>
+    <p class="muted">${SV.servers.length>1?`You have <b>${SV.servers.length}</b> servers. The split screen shows every map with who is online and the latest news; news ticked under <b>Takes over</b> switches to the full view of that server.`:'You have one server right now, so the kiosk shows it full screen. These settings start working when a second server reports.'}</p></div>
   <div class="card ks-opt"><h2>Kiosk screen</h2>
     <label><input type="checkbox" data-o="facts" ${K.facts?'checked':''}>Show “Did you know?” facts</label>
     <label><input type="checkbox" data-o="autozoom" ${K.autozoom?'checked':''}>Zoom the map to online players every minute</label>
-    <label>Show each breaking news story for <input type="number" min="3" max="60" data-o="story_secs" value="${K.story_secs}"> seconds</label></div>
+    <label>Show each breaking news story for <input type="number" min="3" max="60" data-o="story_secs" value="${K.story_secs}"> seconds</label>
+    <label><input type="checkbox" data-o="fx" ${K.fx?'checked':''}>Use a different transition for each kind of news</label>
+    <label><input type="checkbox" data-o="sound" ${K.sound?'checked':''}>Play a short news sound with each story</label>
+    <label>Volume <input type="range" min="0" max="100" data-o="volume" value="${K.volume}" style="accent-color:var(--acc)"> <button type="button" data-ks="testsound">${svg(IC.vol)} Test sound</button></label>
+    <p class="muted">Browsers only play sound after someone clicks the page once, so the kiosk shows a button for that. The kiosk shows <b>${esc((svOf(SV.kiosk)||{}).name||'the server picked in the header')}</b>${tabOn('admin')?' – change it on the <a href="#admin">Admin</a> page':''}.</p></div>
   <div class="ks-bar"><button class="pri" data-ks="save">Save settings</button><button data-ks="reset">Undo changes</button><button data-ks="preview">Open kiosk with a news preview</button><span class="muted" id="ksmsg"></span></div></div>`;
   const w=document.getElementById('ks');
   w.onchange=e=>{ const t=e.target; if(t.dataset.g) K[t.dataset.g][t.dataset.k]=t.checked;
-    if(t.dataset.o) K[t.dataset.o]=t.type==='checkbox'?t.checked:Math.max(3,Math.min(60,parseInt(t.value)||9)); kSetMsg('Unsaved changes'); };
+    const o=t.dataset.o; if(o) K[o]=t.type==='checkbox'?t.checked:o==='layout'?t.value:o==='volume'?Math.max(0,Math.min(100,parseInt(t.value)||0)):o==='focus_secs'?Math.max(30,Math.min(900,parseInt(t.value)||150)):Math.max(3,Math.min(60,parseInt(t.value)||9)); kSetMsg('Unsaved changes'); };
   w.onclick=async e=>{ const a=e.target.dataset.ks; if(!a) return;
-    if(a==='all'||a==='none'){ for(const [k] of KTYPES){ K.news[k]=a==='all'&&k!=='leave'; K.ticker[k]=a==='all'; } return kRerender(m,'Unsaved changes'); }
-    if(a==='quiet'){ const big=['tame','tame_lost','death','kill_player','kill_tame','birth']; for(const [k] of KTYPES){ K.news[k]=big.includes(k); K.ticker[k]=big.includes(k)||k==='join'; } return kRerender(m,'Unsaved changes'); }
+    if(a==='all'||a==='none'){ for(const [k] of KTYPES){ K.news[k]=a==='all'&&k!=='leave'; K.ticker[k]=a==='all'; K.focus[k]=a==='all'&&KBIG.includes(k); } return kRerender(m,'Unsaved changes'); }
+    if(a==='quiet'){ const big=['tame','tame_lost','death','kill_player','kill_tame','birth']; for(const [k] of KTYPES){ K.news[k]=big.includes(k); K.ticker[k]=big.includes(k)||k==='join'; K.focus[k]=big.includes(k); } return kRerender(m,'Unsaved changes'); }
     if(a==='reset'){ KDRAFT=null; return kRerender(m,''); }
     if(a==='preview'){ location.href='?demo#kiosk'; return; }
+    if(a==='testsound'){ const ac=kAudio(); if(ac) (ac.state==='running'?Promise.resolve():ac.resume()).then(()=>kSound('breaking',K)); return; }
     if(a==='save') kSave(m); }; }
 function kSetMsg(t){ const el=document.getElementById('ksmsg'); if(el) el.textContent=t; }
 function kRerender(m,msg){ kioskSetupTab(m,true); kSetMsg(msg); }
 async function kSave(m){
-  if(!localStorage.getItem('arkhimedes-key')){ const k=prompt('Admin key (the "key" value in your Arkhimedes server.json):'); if(!k) return; localStorage.setItem('arkhimedes-key',k.trim()); }
-  const r=await fetch('api/kiosk',{method:'POST',headers:{'Content-Type':'application/json','X-Stats-Key':localStorage.getItem('arkhimedes-key')||''},body:JSON.stringify(KDRAFT)});
-  if(r.status===403){ localStorage.removeItem('arkhimedes-key'); return kSetMsg('Wrong admin key – click Save to try again.'); }
+  if(!await ensureLogin()) return;
+  const r=await fetch('api/kiosk',{method:'POST',headers:authHdr(),body:JSON.stringify(KDRAFT)});
+  if(r.status===403){ const d=await r.json().catch(()=>({})); if(d.error==='forbidden'){ authLost(); return kSetMsg('Please log in again – click Save to try again.'); } return kSetMsg(d.error); }
   if(!r.ok) return kSetMsg('Saving failed ('+r.status+')');
   D.kiosk=(await r.json()).kiosk; KDRAFT=null; kRerender(m,'Saved ✓'); }
+
+// ---------- split-screen kiosk (several servers) ----------
+const kUrlSrv=()=>new URLSearchParams(location.search).get('server');
+const kOnline=s=>{ const t=KS.wall&&KS.wall.servers.find(x=>x.instance===s.instance); return t?t.online.length:(s.players||0); };
+function kWallList(){ const K=KC(), all=[...SV.servers].sort((a,b)=>(a.cluster||'~'+a.name).localeCompare(b.cluster||'~'+b.name)||a.name.localeCompare(b.name));
+  if(!K.only_active) return all;
+  const key=s=>s.cluster||'#'+s.instance, on=new Set(all.filter(s=>kOnline(s)>0).map(key)), act=all.filter(s=>on.has(key(s)));
+  return act.length?act:all; }
+function kMode(){ const K=KC(); if(TT||kUrlSrv()||KS.focus||SV.servers.length<2||K.layout==='single') return 'single';
+  return kWallList().length>1?'wall':'single'; }
+function kTarget(){ if(KS.focus) return KS.focus.inst; const u=kUrlSrv(); if(u) return u;
+  const K=KC(); if(K.only_active&&SV.servers.length>1){ const L=kWallList(); if(L.length<SV.servers.length&&!L.some(s=>s.instance===curInst())) return (L.find(s=>s.instance===SV.kiosk)||L[0]).instance; }
+  return K.only_active&&SV.servers.length>1&&kOnline(svOf(curInst())||{})>0?curInst():SV.kiosk; }
+async function kWallLoad(){ if(TT||SV.servers.length<2||Date.now()-KS.wallT<8000) return; KS.wallT=Date.now();
+  try{ const r=await fetch('api/wall'); if(!r.ok) return; KS.wall=await r.json(); }catch{ return; }
+  kWallNews(); if(TAB!=='kiosk') return; const mode=kMode(); if(mode!==KS.mode||mode==='wall') render(); else if(!KS.focus&&kTarget()&&kTarget()!==curInst()) render(); }
+function kWallNews(){ const K=KC();
+  for(const t of KS.wall.servers){ const seen=KS.wseen[t.instance], keys=t.feed.map(kKey);
+    if(!seen){ KS.wseen[t.instance]=new Set(keys); continue; }
+    const fresh=t.feed.filter(e=>!seen.has(kKey(e))).reverse(); keys.forEach(k=>seen.add(k)); if(!fresh.length) continue;
+    KS.hot[t.instance]=Date.now();
+    const big=fresh.filter(e=>K.focus[kType(e)]&&K.news[kType(e)]!==false); if(!big.length||TAB!=='kiosk'||K.layout==='single'||kUrlSrv()) continue;
+    if(KS.focus&&KS.focus.inst===t.instance){ KS.focus.until=Math.max(KS.focus.until,Date.now()+K.focus_secs*1000); continue; }
+    if(KS.focus||KS.mode!=='wall'){ if(KS.focus&&!KS.pend.some(p=>p.inst===t.instance)) KS.pend.push({inst:t.instance,evs:big}); continue; }
+    kFocus(t.instance,big); } }
+function kFocus(inst,evs){ const K=KC(); KS.focus={inst,until:Date.now()+K.focus_secs*1000}; KS.q=[];
+  for(const e of (evs||[]).slice(-4)){ const st=kStory(e); if(st) KS.q.push({...st,ev:kType(e)}); }
+  KS.seen=null; document.getElementById('inst').value=inst; KS.mode=''; load(); }
+function kUnfocus(){ const n=KS.pend.shift(); if(n&&svOf(n.inst)) return kFocus(n.inst,n.evs); KS.focus=null; KS.q=[]; KS.mode=''; render(); }
+function kBack(){ const b=document.getElementById('kback'); if(!b) return; const f=KS.focus; b.hidden=!f; if(!f) return;
+  const s=Math.max(0,Math.round((f.until-Date.now())/1000)); b.innerHTML=`${svg(IC.grid||IC.map)} All servers in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+setInterval(()=>{ if(TAB!=='kiosk'||!KS.focus) return; kBack(); if(Date.now()>=KS.focus.until&&!KS.busy) kUnfocus(); },1000);
+const kHashCol=t=>{ if(!t) return SOLO; let h=0; for(const ch of t) h=(h*31+ch.charCodeAt(0))|0; return PAL[Math.abs(h)%PAL.length]; };
+const WIMG=new Map();
+function kWallImg(src){ let im=WIMG.get(src); if(!im){ im=new Image(); im.onload=()=>TAB==='kiosk'&&KS.mode==='wall'&&kWallDraw(); im.src='maps/'+encodeURIComponent(src); WIMG.set(src,im); } return im; }
+function kWallTab(m){ const W=KS.wall, L=kWallList();
+  if(!document.getElementById('kwall')){ KS.tick='';
+    m.innerHTML=`<div id="kwall">
+      <div class="k-top"><h1><span class="logo">${document.querySelector('header .logo').innerHTML}</span><span class="wm"><b>ARK</b>HIMEDES</span></h1><span class="k-onair" title="Live from every server">LIVE</span><span class="k-srv" id="ksrv"></span>
+        <div class="k-date" id="kdate"></div><div class="k-clock" id="kclock"></div></div>
+      <div class="kw-grid" id="kwgrid"></div>
+      <div class="k-ticker"><span class="k-lbl">LATEST</span><div class="k-roll"><div id="kroll"></div></div></div>
+      <button class="k-snd" id="ksnd" hidden onclick="kAudio();this.hidden=true">${svg(IC.vol)} Click to turn on the news sound</button></div>`;
+    kClock(); document.querySelector('#kwall .k-top').addEventListener('dblclick',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}));
+    document.getElementById('kwgrid').addEventListener('click',e=>{ const t=e.target.closest('[data-kw]'); if(t) kFocus(t.dataset.kw,[]); }); }
+  kSoundHint();
+  const on=L.reduce((n,s)=>n+kOnline(s),0), cl=new Set(L.map(s=>s.cluster).filter(Boolean));
+  document.getElementById('ksrv').textContent=`${L.length} servers${cl.size?' · '+cl.size+' cluster'+(cl.size>1?'s':''):''} · ${on} online${KC().only_active&&L.length<SV.servers.length?' · showing servers with players':''}`;
+  const g=document.getElementById('kwgrid'), n=L.length, cols=n<=2?n:n<=4?2:n<=9?3:4; g.style.setProperty('--cols',cols); g.style.setProperty('--rows',Math.ceil(n/cols));
+  if(!W){ g.innerHTML='<p class="muted" style="padding:20px">Loading every server…</p>'; KS.wallT=0; kWallLoad(); return; }
+  const sig=L.map(s=>s.instance).join('|'); if(g.dataset.sig!==sig){ g.dataset.sig=sig; g.innerHTML=L.map(s=>`<section class="kw" data-kw="${esc(s.instance)}"><canvas></canvas><div class="kw-info"></div></section>`).join(''); }
+  for(const s of L){ const t=W.servers.find(x=>x.instance===s.instance)||{...s,online:[],feed:[],today:{}}, el=g.querySelector(`[data-kw="${CSS.escape(s.instance)}"]`); if(!el) continue;
+    const fps=t.fps, fc=fps==null?'var(--dim)':fps>=25?'var(--acc)':fps>=15?'var(--gold)':'var(--red)', K=KC();
+    const isle=t.day_time?`${esc(t.day_time.day?('Day '+t.day_time.day).replace(/^Day Day/,'Day'):'')} ${String(t.day_time.hour).padStart(2,'0')}:${String(t.day_time.minute).padStart(2,'0')}`:'';
+    el.classList.toggle('hot',Date.now()-(KS.hot[s.instance]||0)<8000);
+    el.querySelector('.kw-info').innerHTML=`<header><span class="dot ${repDot(s)}"></span><b>${esc(t.name||s.name)}</b>${t.cluster?`<span class="kw-cl">${esc(t.cluster)}</span>`:''}<span class="kw-fps" style="color:${fc}">${fps!=null?fps.toFixed(0)+' FPS':''}</span></header>
+      <div class="kw-sub">${esc(t.title||'')}${isle?' · '+isle:''}</div>
+      <div class="kw-stats"><div><b>${t.online.length}</b><small>Online</small></div><div><b class="tame">${t.today.tames||0}</b><small>Tames 24h</small></div><div><b class="death">${t.today.deaths||0}</b><small>Deaths 24h</small></div><div><b class="tame">${t.today.births||0}</b><small>Births 24h</small></div></div>
+      <div class="kw-pl">${t.online.slice(0,6).map(p=>`<span style="--c:${kHashCol(p.tribe)}">${esc(p.name)}${p.dead?' 💀':''}</span>`).join('')||'<span class="muted">Nobody online</span>'}${t.online.length>6?`<span class="muted">+${t.online.length-6}</span>`:''}</div>
+      <div class="kw-feed">${t.feed.filter(e=>K.ticker[kType(e)]!==false).slice(0,4).map(e=>feedLine(e)).join('')||'<p class="muted">No news yet.</p>'}</div>`; }
+  kWallDraw();
+  const all=[]; for(const t of W.servers) if(L.some(s=>s.instance===t.instance)) for(const e of t.feed) all.push({...e,_srv:t.name}); all.sort((a,b)=>b.t-a.t);
+  kTicker(all); }
+function kWallDraw(){ const W=KS.wall; if(!W) return;
+  for(const el of document.querySelectorAll('#kwgrid .kw')){ const t=W.servers.find(x=>x.instance===el.dataset.kw), cv=el.querySelector('canvas'); if(!t||!cv) continue;
+    const dpr=devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) continue;
+    if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
+    const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+    const sz=Math.min(w,h), ox=(w-sz)/2, oy=(h-sz)/2, im=t.image&&kWallImg(t.image);
+    if(im&&im.complete&&im.naturalWidth) c.drawImage(im,ox,oy,sz,sz); else { c.fillStyle='rgba(255,255,255,.04)'; c.fillRect(ox,oy,sz,sz); }
+    c.font='600 12px system-ui,sans-serif'; c.textBaseline='middle';
+    for(const p of t.online){ if(p.fx==null) continue; const x=ox+p.fx*sz, y=oy+p.fy*sz;
+      c.beginPath(); c.arc(x,y,6,0,7); c.fillStyle=kHashCol(p.tribe); c.fill(); c.lineWidth=2; c.strokeStyle='#04110c'; c.stroke();
+      c.lineWidth=3; c.strokeStyle='rgba(0,0,0,.75)'; c.strokeText(p.name,x+9,y); c.fillStyle='#fff'; c.fillText(p.name,x+9,y); } } }
+
+// ---------- servers & clusters ----------
+let SV={servers:[],kiosk:'',tabs:{},audience:'lan',loaded:false}, SVT=0;
+const SESS=()=>localStorage.getItem('arkhimedes-session')||'', SKEY=()=>localStorage.getItem('arkhimedes-key')||'';
+function authHdr(){ const h={'Content-Type':'application/json'}; if(SESS()) h['X-Arkhimedes-Session']=SESS(); else if(SKEY()) h['X-Stats-Key']=SKEY(); return h; }
+function authLost(){ localStorage.removeItem('arkhimedes-session'); localStorage.removeItem('arkhimedes-key'); }
+async function ensureLogin(){ return SESS()||SKEY()?true:loginDialog(); }
+async function logout(){ try{ await fetch('api/auth/logout',{method:'POST',headers:authHdr(),body:'{}'}); }catch{} authLost(); }
+function loginDialog(msg){ return new Promise(async done=>{ let st={lan:true,admin:true}; try{ st=await (await fetch('api/auth')).json(); }catch{}
+  const setup=!st.admin, can=!setup||st.lan, w=document.createElement('div'); w.className='modal';
+  w.innerHTML=`<form class="card mbox"><h2>${setup?'Create the admin account':'Admin login'}</h2>
+    <p class="muted">${setup?(st.lan?'No admin account exists yet. This first account is the <b>owner</b>: it can do everything and can add other admins with their own access later.':'No admin account exists yet. Create it from a computer on the local network.'):esc(msg||'Log in with your admin account.')}</p>
+    ${can?`<label>Username<input class="fin" name="user" autocomplete="username" required maxlength="32" pattern="[A-Za-z0-9_.@\\-]+" title="Letters, numbers and . _ @ -"></label>
+    <label>Password${setup?' <small>(at least 8 characters)</small>':''}<input class="fin" type="password" name="password" autocomplete="${setup?'new-password':'current-password'}" required minlength="${setup?8:1}"></label>
+    ${setup?'<label>Repeat password<input class="fin" type="password" name="again" autocomplete="new-password" required></label>':''}`:''}
+    <p class="lost" id="lmsg"></p><div class="ks-bar">${can?`<button class="pri">${setup?'Create account':'Log in'}</button>`:''}<button type="button" data-x>Cancel</button>
+    ${setup?'':'<button type="button" data-key class="lnk">Use the shared key instead</button>'}</div></form>`;
+  document.body.appendChild(w); const f=w.querySelector('form'), close=v=>{ w.remove(); done(v); };
+  setTimeout(()=>f.user?.focus(),0);
+  w.onkeydown=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(false); } };
+  w.querySelector('[data-x]').onclick=()=>close(false);
+  w.querySelector('[data-key]')?.addEventListener('click',()=>{ const k=prompt('Shared key (the "key" value in your Arkhimedes server.json):'); if(k){ localStorage.setItem('arkhimedes-key',k.trim()); close(true); } });
+  f.onsubmit=async e=>{ e.preventDefault(); const m=f.querySelector('#lmsg');
+    if(setup&&f.password.value!==f.again.value){ m.textContent='The passwords do not match.'; return; }
+    m.textContent=setup?'Creating…':'Checking…';
+    const r=await fetch(setup?'api/auth/setup':'api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user:f.user.value.trim(),password:f.password.value})});
+    const d=await r.json().catch(()=>({})); if(!r.ok){ m.textContent=d.error||('HTTP '+r.status); return; }
+    localStorage.setItem('arkhimedes-session',d.session); localStorage.removeItem('arkhimedes-key'); close(true); }; }); }
+function noServers(){ const m=document.getElementById('main');
+  if(SV.private) m.innerHTML=`<div class="card alock"><h2>This page is private</h2><p class="muted">The admin has turned off the public page. If your tribe has its own page, open the link the admin gave you.</p><button data-login>Admin login</button></div>`;
+  else if(SV.err) m.innerHTML=`<div class="card alock"><h2>${TT?'Tribe link not working':'Not available'}</h2><p class="muted">${esc(SV.err)}</p></div>`;
+  else m.innerHTML='<p class="muted">No data received from any agent yet.</p>';
+  const b=m.querySelector('[data-login]'); if(b) b.onclick=()=>loginDialog().then(ok=>{ if(ok){ SVT=0; load(); } }); }
+function tribeHead(){ const T=D&&D.tribe; if(!T) return ''; const C=T.collected||[], on=new Set(D.overview.online||[]);
+  return `<div class="card tribehd"><h2>${svg(IC.flag)}${esc(T.name)}</h2><p class="muted">Your tribe's own page – only your tribe's players, dinos and discoveries are shown.</p>
+    <div>${(T.members||[]).map(n=>`<span class="chip">${on.has(n)?'<span class="dot on"></span>':''}${playerLink(n)}</span>`).join('')||'<span class="muted">No members seen yet.</span>'}</div>
+    ${C.length?`<h3>Resources collected</h3><div class="tcoll">${C.slice(0,30).map(([it,n])=>`<span class="chip"><img src="img/item?name=${encodeURIComponent(it)}" alt="" loading="lazy" onerror="this.remove()">${esc(it)} <b>${Number(n).toLocaleString()}</b></span>`).join('')}</div>`:''}</div>`; }
+function boardTab(m){ const B=(D.tribe&&D.tribe.leaderboard)||[], me=D.tribe?.name;
+  m.innerHTML=`<div class="card"><h2>Leaderboard</h2><p class="muted">Totals for every tribe on this server – only counts, never where anyone is.</p><div class="awrap"><table class="atable"><thead><tr><th>#</th><th>Tribe</th><th>Members</th><th>Dinos now</th><th>Tames</th><th>Births</th><th>Tames lost</th></tr></thead><tbody>
+    ${B.map((r,i)=>`<tr class="${r.name===me?'me':''}"><td>${i+1}</td><td><b>${esc(r.name)}</b>${r.name===me?' <span class="pill ok">you</span>':''}</td><td>${r.members??'–'}</td><td>${r.dinos_now??'–'}</td><td>${r.tames}</td><td>${r.births}</td><td>${r.lost}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No tribes yet.</td></tr>'}</tbody></table></div></div>`; }
+const tabOn=k=>SV.audience==='tribe'?k==='profile'||SV.tabs[k]===true:k==='admin'?SV.audience==='lan':k!=='leaderboard'&&(k==='profile'||SV.tabs[k]!==false);
+const curInst=()=>document.getElementById('inst').value;
+const svOf=i=>SV.servers.find(s=>s.instance===i);
+const clusterOf=i=>{ const s=svOf(i); return s&&s.cluster?SV.servers.filter(x=>x.cluster===s.cluster):[]; };
+const repDot=s=>s.reporting==='ok'?'on':s.reporting==='stale'?'bad':'warn';
+async function loadServers(){ try{ const r=await fetch(TU('api/servers'));
+    if(!r.ok){ const d=await r.json().catch(()=>({})); SV={...SV,servers:[],err:d.error||('HTTP '+r.status),loaded:true}; return; }
+    SV={...await r.json(),loaded:true}; SVT=Date.now(); buildPicker();
+    const tn=document.getElementById('tname'); tn.hidden=!SV.tribe; if(SV.tribe){ tn.textContent='Tribe '+SV.tribe.name; document.title=SV.tribe.name+' – Arkhimedes'; } }catch{} }
+function buildPicker(){ const sel=document.getElementById('inst'), S=SV.servers, groups={};
+  const cur=sel.value||new URLSearchParams(location.search).get('server')||localStorage.getItem('arkhimedes-inst')||'';
+  for(const s of S) (groups[s.cluster||'']??=[]).push(s);
+  const opt=s=>`<option value="${esc(s.instance)}" title="Instance ${esc(s.instance)}">${s.reporting==='stale'?'⚠ ':''}${esc(s.name)}</option>`;
+  const named=Object.keys(groups).filter(Boolean).sort();
+  const html=named.length?named.map(c=>`<optgroup label="Cluster · ${esc(c)}">${groups[c].map(opt).join('')}</optgroup>`).join('')+(groups['']?`<optgroup label="Single servers">${groups[''].map(opt).join('')}</optgroup>`:''):S.map(opt).join('');
+  if(sel.dataset.sig!==html){ sel.innerHTML=html; sel.dataset.sig=html; }
+  if(S.some(s=>s.instance===cur)) sel.value=cur;
+  sel.hidden=S.length<=1; }
+function pickServer(i){ const sel=document.getElementById('inst'); if(sel.value===i) return; sel.value=i; sel.onchange(); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-srv]'); if(b) pickServer(b.dataset.srv); });
+function clusterStrip(){ const L=clusterOf(curInst()); if(L.length<2) return '';
+  return `<div class="cstrip"><span class="muted">Cluster <b>${esc(L[0].cluster)}</b></span>${L.map(s=>`<button class="cs ${s.instance===curInst()?'on':''}" data-srv="${esc(s.instance)}"><span class="dot ${repDot(s)}"></span><b>${esc(s.name)}</b><small>${s.reporting==='stale'?'not reporting':s.players!=null?s.players+' online':s.map?esc(s.map.replace(/_WP$/,'')):''}</small></button>`).join('')}</div>`; }
+// ---------- history ----------
+const HS={sig:'',rows:[],more:false,busy:false,timer:0,f:{q:'',type:'',player:'',scope:'server',from:'',to:''}};
+const HTYPES=[['','All events'],['join,leave','Joins & leaves'],['tame','Tames'],['tame_lost,kill','Tames lost & kills'],['death,kill','Deaths & kills'],['birth,gestation','Breeding'],['craft','Crafting'],['build,destroyed','Building'],['tribe_log','Tribe log'],['start','Server starts']];
+function histInsts(){ const f=HS.f, cur=curInst();
+  if(f.scope==='cluster') return clusterOf(cur).map(s=>s.instance).join(',')||cur;
+  if(f.scope==='all') return SV.servers.map(s=>s.instance).join(',')||cur; return cur; }
+function histQuery(extra){ const f=HS.f, p=new URLSearchParams({instance:histInsts(),limit:100});
+  if(f.q) p.set('q',f.q); if(f.type) p.set('type',f.type); if(f.player) p.set('player',f.player);
+  if(f.from) p.set('from',Math.floor(new Date(f.from+'T00:00:00').getTime()/1000));
+  if(f.to) p.set('to',Math.floor(new Date(f.to+'T23:59:59').getTime()/1000));
+  for(const k in extra||{}) p.set(k,extra[k]); return p; }
+async function histSearch(more){ if(HS.busy) return; HS.busy=true; const last=HS.rows[HS.rows.length-1];
+  histStatus('Searching…');
+  try{ const r=await fetch(TU('api/history?'+histQuery(more&&last?{before:last.t+':'+last.id}:{}))), d=await r.json();
+    if(!r.ok) throw new Error(d.error||r.status); HS.rows=more?HS.rows.concat(d.events):d.events; HS.more=d.more; histList(); }
+  catch(e){ histStatus('Search failed: '+e.message); }
+  HS.busy=false; }
+function historyTab(m){ const sig=curInst()+'|'+SV.servers.length; if(document.getElementById('hist')&&HS.sig===sig) return; HS.sig=sig; HS.rows=[];
+  const f=HS.f, cl=clusterOf(curInst()).length>1, multi=SV.servers.length>1; if(!cl&&f.scope==='cluster') f.scope='server'; if(!multi) f.scope='server';
+  const players=[...new Set((D.players||[]).map(p=>p.name))].sort();
+  m.innerHTML=`<div id="hist"><div class="card"><h2>History</h2><p class="muted">Search everything Arkhimedes has recorded since it was installed – names, dinos, items, tribes and tribe log text.</p>
+    <form class="hbar" id="hform" autocomplete="off"><input class="fin" type="search" name="q" placeholder="Search…" value="${esc(f.q)}">
+      <select name="type" aria-label="Event type">${HTYPES.map(([v,l])=>`<option value="${v}" ${v===f.type?'selected':''}>${l}</option>`).join('')}</select>
+      <input class="fin" name="player" list="hplayers" placeholder="Player" value="${esc(f.player)}" style="width:150px"><datalist id="hplayers">${players.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+      <label>From <input class="fin" type="date" name="from" value="${f.from}"></label><label>To <input class="fin" type="date" name="to" value="${f.to}"></label>
+      ${multi?`<select name="scope" aria-label="Servers"><option value="server">This server</option>${cl?'<option value="cluster">Whole cluster</option>':''}<option value="all">All servers</option></select>`:''}
+      <button class="pri" type="submit">${svg(IC.search)}Search</button><button type="button" data-h="clear">Clear</button><button type="button" data-h="csv" title="Download the matching events (up to 50,000) as a spreadsheet">Export CSV</button></form></div>
+    <div class="card"><div class="hhead"><h2 id="hcount">Results</h2><span class="muted" id="hstat"></span></div><div class="feed" id="hlist"></div><div id="hmore"></div></div></div>`;
+  const fm=document.getElementById('hform'); if(fm.scope) fm.scope.value=f.scope;
+  const read=()=>{ const d=new FormData(fm); for(const k of ['q','type','player','from','to','scope']) if(d.has(k)) f[k]=String(d.get(k)).trim(); };
+  fm.onsubmit=e=>{ e.preventDefault(); read(); histSearch(false); };
+  fm.onchange=e=>{ if(e.target.name!=='q'){ read(); histSearch(false); } };
+  fm.oninput=e=>{ if(e.target.name==='q'){ clearTimeout(HS.timer); HS.timer=setTimeout(()=>{ read(); histSearch(false); },400); } };
+  fm.onclick=e=>{ const a=e.target.closest('[data-h]')?.dataset.h;
+    if(a==='clear'){ Object.assign(f,{q:'',type:'',player:'',from:'',to:''}); HS.sig=''; historyTab(m); }
+    if(a==='csv'){ read(); location.href=TU('api/history?'+histQuery({format:'csv',limit:50000})); } };
+  document.getElementById('hmore').onclick=e=>{ if(e.target.closest('button')) histSearch(true); };
+  histSearch(false); }
+function histStatus(t){ const el=document.getElementById('hstat'); if(el) el.textContent=t; }
+function histList(){ const el=document.getElementById('hlist'); if(!el) return; const multi=HS.f.scope!=='server';
+  let day=''; el.innerHTML=HS.rows.map(e=>{ const d=new Date(e.t*1000).toLocaleDateString([],{weekday:'long',day:'numeric',month:'long',year:'numeric'}), h=d!==day?`<div class="hday">${d}</div>`:''; day=d;
+    const line=feedLine(e); return h+(multi?line.replace('<time>',`<span class="hsrv">${esc(svOf(e.instance)?.name||e.instance)}</span><time>`):line); }).join('')||'<p class="muted">No events match these filters.</p>';
+  document.getElementById('hcount').textContent=HS.rows.length+(HS.more?'+':'')+' event'+(HS.rows.length===1?'':'s'); histStatus('');
+  document.getElementById('hmore').innerHTML=HS.more?'<button>Load older events</button>':''; }
+// ---------- admin ----------
+const AS={pub:null,data:null,tab:'servers',con:'',after:0,lines:[],filter:'',level:'',pause:false,timer:0,draft:null,tabs:null};
+async function adminFetch(url,opt={}){ const r=await fetch(url,{...opt,headers:authHdr()}), d=await r.json().catch(()=>({}));
+  if(r.status===403&&d.error==='forbidden'){ authLost(); throw Object.assign(new Error('Please log in again'),{auth:1}); }
+  if(!r.ok) throw new Error(d.error||('HTTP '+r.status)); return d; }
+const aCan=p=>!!AS.data?.me&&(AS.data.me.owner||AS.data.me.perms.includes(p));
+const ATABS=[['servers','Servers & clusters'],['console','Console','console'],['mods','Mods','mods'],['tabs','Visible tabs','tabs'],['tribes','Tribe pages','tribes'],['account','Admin users']];
+const aTabOk=k=>{ const t=ATABS.find(x=>x[0]===k); return !!t&&(!t[2]||aCan(t[2])); };
+function aMsg(t){ const el=document.getElementById('amsg'); if(el) el.textContent=t; }
+function adminTab(m){ if(SV.audience!=='lan'){ m.innerHTML='<div class="card"><h2>Admin</h2><p class="muted">The admin page only works from the local network.</p></div>'; return; }
+  if(!SESS()&&!SKEY()){ m.innerHTML=`<div class="card alock"><h2>Admin</h2><p class="muted">Log in to manage servers, clusters, tribe pages and admin users.</p><button class="pri" id="alogin">Log in</button><p class="muted" id="amsg"></p></div>`;
+    const go_=()=>loginDialog().then(ok=>{ if(ok){ m.innerHTML=''; adminTab(m); } }); document.getElementById('alogin').onclick=go_; go_(); return; }
+  if(document.getElementById('adm')) return;
+  m.innerHTML=`<div id="adm"><div class="atabs">${ATABS.map(([k,l,p])=>`<button data-at="${k}" class="${AS.tab===k?'on':''}" ${p?'hidden':''}>${l}</button>`).join('')}<span class="muted" id="amsg"></span><span class="muted awho" id="awho"></span><button data-a="lock" class="alockbtn" title="Log out in this browser">Log out</button></div><div id="aalerts"></div><div id="abody"><p class="muted">Loading…</p></div></div>`;
+  const w=document.getElementById('adm'); w.onclick=adminClick; w.onchange=adminChange; w.oninput=adminInput; w.onsubmit=adminSubmit; AS.lines=[]; AS.after=0; adminLoad(); }
+async function adminLoad(){ clearTimeout(AS.timer); if(TAB!=='admin'||!document.getElementById('adm')) return;
+  try{ AS.data=await adminFetch('api/admin'); adminAlerts(); adminWho();
+    if(!aTabOk(AS.tab)){ AS.tab='servers'; document.querySelectorAll('.atabs [data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at==='servers')); }
+    const busy=AS.draft||AS.tabs||AS.pub!=null||document.querySelector('#abody input:focus,#abody select:focus')||AS.tab==='account'&&document.getElementById('aacc');
+    if(!(AS.tab==='console'&&document.getElementById('acon'))&&!busy) adminBody(); }
+  catch(e){ if(e.auth){ const m=document.getElementById('main'); m.innerHTML=''; adminTab(m); return; } aMsg(e.message); }
+  if(AS.tab==='console') await consolePoll();
+  AS.timer=setTimeout(adminLoad,AS.tab==='console'?3000:15000); }
+function adminWho(){ const me=AS.data.me||{}, el=document.getElementById('awho'); if(el) el.textContent=me.user?(me.user==='shared key'?'Using the shared key':'Logged in as '+me.user+(me.owner?' (owner)':'')):'';
+  document.querySelectorAll('.atabs [data-at]').forEach(b=>b.hidden=!aTabOk(b.dataset.at)); }
+function adminAlerts(){ const A=AS.data.alerts||[], el=document.getElementById('aalerts'); if(!el) return;
+  el.innerHTML=A.length?`<div class="alerts">${A.map(a=>`<div class="alert ${a.level}"><b>${a.level}</b><span><b style="text-transform:none;letter-spacing:0">${esc(svOf(a.instance)?.name||a.instance)}</b> – ${esc(a.text)}</span></div>`).join('')}</div>`:''; }
+function adminBody(){ const el=document.getElementById('abody'); if(!el||!AS.data) return;
+  el.innerHTML=AS.tab==='servers'?aServers():AS.tab==='mods'?aMods():AS.tab==='tabs'?aTabs():AS.tab==='tribes'?aTribes():AS.tab==='account'?aAccount():aConsole(); if(AS.tab==='console') conRender(true); }
+function aServers(){ const A=AS.data, S=A.servers, dr=AS.draft||{}, groups={};
+  for(const s of S) (groups[s.cluster||'']??=[]).push(s);
+  const clusters=[...new Set(S.flatMap(s=>[s.cluster,s.detected_cluster]).filter(Boolean))].sort();
+  const card=(title,list,single)=>`<div class="ccard"><h3>${esc(title)}</h3><small class="muted">${single?'Single server':list.length+' server'+(list.length>1?'s':'')+' · '+list.reduce((n,s)=>n+(s.players||0),0)+' online'}</small>
+    <div class="srvs">${list.map(s=>`<div><span class="dot ${repDot(s)}"></span>${esc(s.name)} <span class="muted">· ${s.reporting==='ok'?'reporting':s.reporting==='stale'?'not reporting':'no heartbeat yet'}</span></div>`).join('')}</div></div>`;
+  const cards=Object.keys(groups).filter(Boolean).sort().map(c=>card('Cluster · '+c,groups[c])).join('')+(groups['']||[]).map(s=>card(s.name,[s],1)).join('');
+  const rows=S.map(s=>{ const d=A.details[s.instance]||{}, res=d.result, name=dr.names?.[s.instance]??(s.name===s.instance?'':s.name);
+    const cl=dr.clusters&&s.instance in dr.clusters?dr.clusters[s.instance]??s.detected_cluster:s.cluster;
+    const live=d.plugin_age==null?'<span class="pill">no plugin</span>':d.plugin_age<30?'<span class="pill ok">live</span>':'<span class="pill warn">stale</span>';
+    return `<tr><td><input class="fin" data-f="names" data-i="${esc(s.instance)}" value="${esc(name)}" placeholder="${esc(s.map?s.map.replace(/_WP$/,'').replace(/_/g,' '):s.instance)}"><small>Instance ${esc(s.instance)}${d.session?' · '+esc(d.session):''}</small></td>
+      <td><input class="fin" data-f="clusters" data-i="${esc(s.instance)}" list="aclusters" value="${esc(cl)}" placeholder="No cluster"><small>${s.detected_cluster?'Detected: '+esc(s.detected_cluster):'No ClusterId detected'}${s.cluster_set||(dr.clusters&&s.instance in dr.clusters)?` · <a href="#admin" data-a="auto" data-i="${esc(s.instance)}">use detected</a>`:''}</small></td>
+      <td><span class="dot ${repDot(s)}"></span>${s.reporting==='ok'?'Reporting':s.reporting==='stale'?'Not reporting':'No heartbeat'}<small>${s.heartbeat?'Heartbeat '+ago(Math.floor(s.heartbeat)):'Last event '+ago(s.last_event)}${d.running===false?' · <span class="lost">ARK not running</span>':''}</small></td>
+      <td>${live}<small>${s.players!=null?s.players+' online':'–'}</small></td>
+      <td>${esc(d.version||'–')}<small>${esc(d.host||'')}</small></td>
+      <td style="text-align:center"><input type="radio" name="akiosk" data-k="${esc(s.instance)}" ${(dr.kiosk??A.kiosk)===s.instance?'checked':''} style="accent-color:var(--acc);width:17px;height:17px"></td>
+      <td>${!aCan('restart')?'<small>Your account cannot restart servers</small>':d.can_restart?`<button data-a="restart" data-i="${esc(s.instance)}" ${s.reporting!=='ok'||(res&&res.ok===null)?'disabled':''}>Save &amp; restart</button>`:'<small>Restart off – set <code>restart_command</code> in the agent config</small>'}${res?`<small class="${res.ok===false?'lost':res.ok?'tame':''}">${esc(res.msg)} · ${ago(res.t)}</small>`:''}</td></tr>`; }).join('');
+  return `<div class="cgrid">${cards}</div><div class="card"><h2>Servers</h2><p class="muted">Servers that share an ARK <code>-clusterid</code> are grouped automatically. Type a cluster name to claim or rename a group, or clear it to show a server on its own.</p>
+    <datalist id="aclusters">${clusters.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="awrap"><table class="atable"><thead><tr><th>Name</th><th>Cluster</th><th>Status</th><th>Live map</th><th>Agent</th><th>Kiosk</th><th>Restart</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="ks-bar"><button class="pri" data-a="save" ${AS.draft?'':'disabled'}>Save changes</button><button data-a="undo" ${AS.draft?'':'disabled'}>Undo</button><label class="muted"><input type="radio" name="akiosk" data-k="" ${(dr.kiosk??A.kiosk)===''?'checked':''}> Kiosk follows the server picked in the header</label></div></div>`; }
+function aMods(){ const A=AS.data;
+  const st=m=>!m.file?'<span class="pill warn">not downloaded</span>':m.update?'<span class="pill warn">update available</span>':m.latest_file?'<span class="pill ok">up to date</span>':m.error?`<span class="pill bad" title="${esc(m.error)}">check failed</span>`:'<span class="pill">not checked</span>';
+  return (A.curseforge?'':`<div class="card"><h2>Update checks are off</h2><p class="muted">To check CurseForge for new mod versions, get a free API key at <a href="https://console.curseforge.com/" target="_blank" rel="noopener">console.curseforge.com</a>, add <code>"curseforge_key": "…"</code> to the Arkhimedes <code>server.json</code> and restart <code>arkhimedes-server</code>. The key stays on the server.</p></div>`)
+   +A.servers.map(s=>{ const L=(A.details[s.instance]||{}).mods||[];
+    return `<div class="card"><h2>${esc(s.name)} <span class="muted">· ${L.length} mod${L.length===1?'':'s'}</span></h2>${L.length?`<div class="awrap"><table class="atable"><thead><tr><th>Mod</th><th>CurseForge ID</th><th>Installed file</th><th>Latest file</th><th>Status</th><th>Enabled</th></tr></thead><tbody>
+      ${L.map(m=>`<tr><td><b>${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title||m.name||m.id)}</a>`:esc(m.title||m.name||m.id)}</b>${m.installed?`<small>Downloaded ${tm(m.installed)}</small>`:''}</td><td>${esc(m.id)}</td><td>${esc(m.file||'–')}</td>
+        <td>${esc(m.latest_name||m.latest_file||'–')}${m.latest_date?`<small>${tm(Date.parse(m.latest_date)/1000)}</small>`:''}</td><td>${st(m)}</td><td>${m.active?'<span class="pill ok">yes</span>':'<span class="pill">no</span>'}</td></tr>`).join('')}</tbody></table></div>`
+      :`<p class="muted">${(A.details[s.instance]||{}).version?'No mods installed.':'Update the agent on this server to 1.6 to list its mods.'}</p>`}</div>`; }).join(''); }
+const TAB_LABELS=[...TABS.filter(([k])=>k!=='admin'&&k!=='leaderboard').map(([k,l])=>[k,l]),['kiosk','Kiosk (TV view)']];
+function aTabs(){ const T=AS.tabs||AS.data.tabs, ck=(a,k)=>`<input type="checkbox" data-ta="${a}" data-tk="${k}" ${T[a][k]!==false?'checked':''} ${k==='overview'?'disabled':''}>`;
+  const pub=AS.pub??AS.data.public_page!==false;
+  return `<div class="card"><h2>Public page</h2><label class="muted" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pub ${pub?'checked':''}> Show the normal page to visitors from outside the local network</label>
+    <p class="muted">Turn this off to keep the page private: outsiders then only see a login box. Tribe links from <b>Tribe pages</b> keep working either way. The LAN always sees the page.</p></div>
+    <div class="card"><h2>Visible tabs</h2><p class="muted">Choose which tabs people see on the local network and from outside (the internet, through a public page). Admin is only ever shown on the local network. Hidden tabs disappear from the menu; History search and the kiosk are also blocked on the server.</p>
+    <div class="tabgrid"><div class="hd">Tab</div><div class="hd c">LAN</div><div class="hd c">Outside</div>${TAB_LABELS.map(([k,l])=>`<div>${esc(l)}</div><div class="c">${ck('lan',k)}</div><div class="c">${ck('public',k)}</div>`).join('')}</div>
+    <div class="ks-bar"><button class="pri" data-a="savetabs" ${AS.tabs||AS.pub!=null?'':'disabled'}>Save</button><button data-a="undotabs" ${AS.tabs||AS.pub!=null?'':'disabled'}>Undo</button></div></div>`; }
+function aConsole(){ const S=AS.data.servers; if(!AS.con||!svOf(AS.con)) AS.con=curInst();
+  return `<div class="card"><div class="conbar"><select data-c="srv">${S.map(s=>`<option value="${esc(s.instance)}" ${s.instance===AS.con?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+    <input class="fin" data-c="filter" type="search" placeholder="Filter lines…" value="${esc(AS.filter)}" style="flex:1 1 200px">
+    <select data-c="level"><option value="">All lines</option><option value="w" ${AS.level==='w'?'selected':''}>Warnings &amp; errors</option><option value="j" ${AS.level==='j'?'selected':''}>Joins, chat &amp; tribe logs</option></select>
+    <label><input type="checkbox" data-c="pause" ${AS.pause?'checked':''}> Pause</label><span class="muted" id="ccount"></span></div>
+    <pre id="acon"></pre><p class="muted">Read-only view of the game server log (ShooterGame.log), refreshed every 3 seconds. Passwords are removed by the agent before the lines leave the game server. Lines from before the dashboard last restarted are not kept.</p></div>`; }
+async function consolePoll(){ if(AS.tab!=='console'||!AS.con) return;
+  try{ const d=await adminFetch('api/console?instance='+encodeURIComponent(AS.con)+'&after='+AS.after);
+    if(d.lines.length){ AS.after=d.lines[d.lines.length-1][0]; AS.lines=AS.lines.concat(d.lines).slice(-2000); if(!AS.pause) conRender(); } }catch(e){ aMsg(e.message); } }
+const conCls=l=>/\b(error|fatal|failed|exception|crash)\b/i.test(l)?'e':/\bwarn(ing)?\b/i.test(l)?'w':/joined this ARK|left this ARK|Tribe .+, ID|\bChat\b|: \S+ \(\S+\):/i.test(l)?'j':/World Save Complete|ServerPerf/.test(l)?'t':'';
+function conRender(force){ const el=document.getElementById('acon'); if(!el) return; const f=AS.filter.toLowerCase();
+  const L=AS.lines.filter(([, ,l])=>(!f||l.toLowerCase().includes(f))&&(!AS.level||(AS.level==='w'?['w','e'].includes(conCls(l)):conCls(l)==='j')));
+  const atEnd=force||el.scrollHeight-el.scrollTop-el.clientHeight<40;
+  el.innerHTML=L.slice(-1000).map(([, ,l])=>{ const c=conCls(l); return c?`<span class="${c}">${esc(l)}</span>`:esc(l); }).join('\n')||'<span class="muted">Waiting for log lines… (the agent sends new lines every 30 seconds)</span>';
+  if(atEnd) el.scrollTop=el.scrollHeight; const c=document.getElementById('ccount'); if(c) c.textContent=L.length+' lines'; }
+function adminInput(e){ const t=e.target;
+  if(t.dataset.c==='filter'){ AS.filter=t.value; conRender(); return; }
+  if(t.dataset.f){ AS.draft??={}; (AS.draft[t.dataset.f]??={})[t.dataset.i]=t.value; adminButtons(); } }
+function adminButtons(){ document.querySelectorAll('#abody [data-a=save],#abody [data-a=undo]').forEach(b=>b.disabled=!AS.draft); document.querySelectorAll('#abody [data-a=savetabs],#abody [data-a=undotabs]').forEach(b=>b.disabled=!AS.tabs&&AS.pub==null); }
+function adminChange(e){ const t=e.target;
+  if(t.dataset.c==='srv'){ AS.con=t.value; AS.lines=[]; AS.after=0; conRender(true); consolePoll(); return; }
+  if(t.dataset.c==='level'){ AS.level=t.value; conRender(true); return; }
+  if(t.dataset.c==='pause'){ AS.pause=t.checked; if(!AS.pause) conRender(); return; }
+  if(t.name==='akiosk'){ AS.draft??={}; AS.draft.kiosk=t.dataset.k; adminButtons(); return; }
+  if(t.dataset.ta){ AS.tabs??=JSON.parse(JSON.stringify(AS.data.tabs)); AS.tabs[t.dataset.ta][t.dataset.tk]=t.checked; adminButtons(); }
+  if(t.hasAttribute('data-pub')){ AS.pub=t.checked; adminButtons(); }
+  if(t.dataset.ts){ const n=t.dataset.tn, secs=[...document.querySelectorAll('#abody [data-ts]')].filter(x=>x.dataset.tn===n&&x.checked).map(x=>x.dataset.ts);
+    aTribeOp({op:'sections',tribe:n,sections:secs},'Saved ✓'); }
+  if(t.dataset.uu){ const u=t.dataset.uu, row=[...document.querySelectorAll('#abody [data-uu]')].filter(x=>x.dataset.uu===u);
+    aUserOp({op:'access',user:u,owner:row.find(x=>x.dataset.up==='owner')?.checked,perms:row.filter(x=>x.dataset.up!=='owner'&&x.checked).map(x=>x.dataset.up)},'Access saved ✓'); } }
+async function aTribeOp(body,ok){ try{ aMsg('Saving…'); const d=await adminFetch('api/admin/tribes',{method:'POST',body:JSON.stringify(body)}); AS.data.tribes=d.tribes; aMsg(ok); adminBody(); }catch(e){ aMsg(e.message); } }
+async function aUserOp(body,ok){ try{ aMsg('Saving…'); const d=await adminFetch('api/auth/users',{method:'POST',body:JSON.stringify(body)}); if(d.session) localStorage.setItem('arkhimedes-session',d.session); if(d.users) AS.data.users=d.users; aMsg(ok); adminBody(); return true; }catch(e){ aMsg(e.message); return false; } }
+async function adminSubmit(e){ const f=e.target; e.preventDefault(); const fd=new FormData(f);
+  if(f.dataset.form==='pw'){ if(fd.get('password')!==fd.get('again')) return aMsg('The passwords do not match.'); if(await aUserOp({op:'password',user:AS.data.me.user,password:fd.get('password')},'Password changed ✓')) f.reset(); }
+  if(f.dataset.form==='add'){ if(await aUserOp({op:'add',user:String(fd.get('user')).trim(),password:fd.get('password'),owner:fd.get('owner')==='on',perms:fd.getAll('perm')},'Admin added ✓')) f.reset(); } }
+const SECS=[['overview','Overview & players'],['map','Live map'],['discovery','Map discovery'],['resources','Resources'],['dinos','Dinos & tames'],['breeding','Breeding'],['deaths','Deaths & kills'],['crafting','Crafting'],['history','Activity & history'],['kiosk','Kiosk'],['leaderboard','Leaderboard (counts only)'],['server','Server info']];
+const PERM_LABELS={servers:'Server names & clusters',restart:'Restart servers',console:'Console',mods:'Mods',tabs:'Visible tabs & public page',tribes:'Tribe pages',kiosk:'Kiosk setup',pins:'Map pins'};
+const tribeUrl=t=>location.origin+location.pathname+'?tribe='+encodeURIComponent(t.token);
+function aTribes(){ const L=AS.data.tribes||[];
+  return `<div class="card"><h2>Tribe pages</h2><p class="muted">Give each tribe a secret link to its own page. It only shows that tribe's players, dinos, discoveries and resources – never other tribes. You choose what each tribe can see. <b>New code</b> makes a fresh link and stops the old one working.</p></div>
+  <div class="tlist">${L.map(t=>{ const S=new Set(t.sections), st=t.stats||{}, u=t.token?tribeUrl(t):'';
+    return `<div class="card tcard"><div class="thd"><h3>${svg(IC.flag)} ${esc(t.name)}</h3><small class="muted">${(t.servers||[]).map(i=>esc(svOf(i)?.name||i)).join(', ')||'not seen on a server yet'} · ${(t.members||[]).length} member${(t.members||[]).length===1?'':'s'}${t.dinos!=null?' · '+t.dinos+' dinos':''}</small></div>
+      <div class="tlink">${t.token?`<input class="fin" readonly value="${esc(u)}" onclick="this.select()"><button data-a="tcopy" data-u="${esc(u)}">Copy link</button><button data-a="tcopy" data-u="${esc(u)}#kiosk">Copy kiosk link</button><button data-a="tnew" data-tn="${esc(t.name)}">New code</button><button data-a="trevoke" data-tn="${esc(t.name)}">Turn off</button>`:`<button class="pri" data-a="tlink" data-tn="${esc(t.name)}">Create link</button><span class="muted">No link yet – the tribe cannot see its page.</span>`}</div>
+      ${t.token?`<div class="tstats"><span><b>${st.views||0}</b>views</span><span><b>${st.visitors||0}</b>devices</span><span><b>${st.week||0}</b>views this week</span><span><b>${st.last?ago(st.last):'never'}</b>last opened</span>${t.created?`<span><b>${tm(t.created)}</b>link made</span>`:''}</div>`:''}
+      <div class="tsecs">${SECS.map(([k,l])=>`<label><input type="checkbox" data-ts="${k}" data-tn="${esc(t.name)}" ${S.has(k)?'checked':''}>${l}</label>`).join('')}</div></div>`; }).join('')||'<div class="card"><p class="muted">No tribes yet – they appear when the agent reports the tribe list.</p></div>'}</div>`; }
+function aAccount(){ const me=AS.data.me||{}, U=AS.data.users, P=AS.data.all_perms||Object.keys(PERM_LABELS);
+  const permBoxes=(u,owner,perms)=>`<div class="uperm"><label><input type="checkbox" ${u?`data-uu="${esc(u)}" data-up="owner"`:'name="owner"'} ${owner?'checked':''}><b>Owner</b></label>${P.map(p=>`<label><input type="checkbox" ${u?`data-uu="${esc(u)}" data-up="${p}"`:`name="perm" value="${p}"`} ${owner||perms.includes(p)?'checked':''} ${owner&&u?'disabled':''}>${PERM_LABELS[p]||p}</label>`).join('')}</div>`;
+  return `<div id="aacc">${me.user==='shared key'?`<div class="card"><h2>Your account</h2><p class="muted">You are using the shared key from <code>server.json</code>. It works like an owner. Create a personal account below and log in with that instead.</p></div>`
+   :`<div class="card"><h2>Your account · ${esc(me.user)}</h2><p class="muted">${me.owner?'You are an <b>owner</b>: you can do everything, including managing other admins.':'You can use: '+(me.perms.map(p=>PERM_LABELS[p]||p).join(', ')||'viewing only')+'. Ask an owner for more.'}</p>
+     <form class="aform" data-form="pw"><div class="row"><input class="fin" type="password" name="password" placeholder="New password (8+ characters)" autocomplete="new-password" minlength="8" required><input class="fin" type="password" name="again" placeholder="Repeat new password" autocomplete="new-password" required><button class="pri">Change password</button></div></form></div>`}
+   ${U?`<div class="card"><h2>Admin users</h2><p class="muted">Owners can do everything. For everyone else, tick what they may change. Everyone who is logged in can view the admin overview and alerts.</p>
+     <div class="awrap"><table class="atable"><thead><tr><th>User</th><th>Access</th><th></th></tr></thead><tbody>${U.map(u=>`<tr class="${u.user===me.user?'me':''}"><td><b>${esc(u.user)}</b>${u.user===me.user?' <span class="pill ok">you</span>':''}<small>Added ${u.created?tm(u.created):'–'}</small></td>
+       <td>${permBoxes(u.user,u.owner,u.perms)}</td><td><button data-a="upw" data-u="${esc(u.user)}">Set password</button>${u.user===me.user?'':` <button data-a="urm" data-u="${esc(u.user)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+     <div class="card"><h2>Add an admin</h2><form class="aform" data-form="add" autocomplete="off"><div class="row"><input class="fin" name="user" placeholder="Username" maxlength="32" required pattern="[A-Za-z0-9_.@\-]+"><input class="fin" type="password" name="password" placeholder="Password (8+ characters)" autocomplete="new-password" minlength="8" required></div>
+       ${permBoxes('',false,['console','mods'])}<div><button class="pri">Add admin</button></div><p class="muted">Tell them their username and password yourself – they can change the password after logging in.</p></form></div>`:''}</div>`; }
+async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ AS.tab=at.dataset.at; document.querySelectorAll('.atabs [data-at]').forEach(b=>b.classList.toggle('on',b===at)); adminBody(); adminLoad(); return; }
+  const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a, i=b.dataset.i; e.preventDefault();
+  if(a==='lock'){ await logout(); clearTimeout(AS.timer); AS.data=null; const m=document.getElementById('main'); m.innerHTML='<div class="card alock"><h2>Logged out</h2><button class="pri" id="alogin">Log in again</button></div>'; document.getElementById('alogin').onclick=()=>{ m.innerHTML=''; adminTab(m); }; return; }
+  if(a==='undo'){ AS.draft=null; return adminBody(); }
+  if(a==='undotabs'){ AS.tabs=null; AS.pub=null; return adminBody(); }
+  if(a==='tcopy'){ const u=b.dataset.u; return navigator.clipboard?.writeText(u).then(()=>aMsg('Link copied ✓'),()=>prompt('Copy this link:',u))??prompt('Copy this link:',u); }
+  if(a==='tlink') return aTribeOp({op:'link',tribe:b.dataset.tn},'Link created ✓');
+  if(a==='tnew'){ if(confirm(`Make a new link for ${b.dataset.tn}?\n\nThe old link stops working straight away.`)) aTribeOp({op:'link',tribe:b.dataset.tn,new:true},'New link created ✓'); return; }
+  if(a==='trevoke'){ if(confirm(`Turn off the page for ${b.dataset.tn}?\n\nThe link stops working. You can create a new one later.`)) aTribeOp({op:'revoke',tribe:b.dataset.tn},'Link turned off ✓'); return; }
+  if(a==='upw'){ const p=prompt('New password for '+b.dataset.u+' (8+ characters):'); if(p) aUserOp({op:'password',user:b.dataset.u,password:p},'Password set ✓'); return; }
+  if(a==='urm'){ if(confirm('Remove admin '+b.dataset.u+'?')) aUserOp({op:'remove',user:b.dataset.u},'Removed ✓'); return; }
+  if(a==='auto'){ AS.draft??={}; (AS.draft.clusters??={})[i]=null; return adminBody(); }
+  try{
+    if(a==='save'){ aMsg('Saving…'); AS.data={...AS.data,...await adminFetch('api/admin/servers',{method:'POST',body:JSON.stringify(AS.draft)})}; AS.draft=null; aMsg('Saved ✓'); await loadServers(); render(); adminBody(); }
+    if(a==='savetabs'){ aMsg('Saving…'); const body={}; if(AS.tabs) body.tabs=AS.tabs; if(AS.pub!=null) body.public_page=AS.pub; AS.data={...AS.data,...await adminFetch('api/admin/servers',{method:'POST',body:JSON.stringify(body)})}; AS.tabs=null; AS.pub=null; aMsg('Saved ✓'); await loadServers(); render(); adminBody(); }
+    if(a==='restart'){ const s=svOf(i)||{name:i}; if(!confirm(`Restart ${s.name}?\n\nPlayers get a warning, the world is saved, then the server restarts. Everyone on it is disconnected for a few minutes.`)) return;
+      await adminFetch('api/admin/restart',{method:'POST',body:JSON.stringify({instance:i})}); aMsg('Restart requested – the agent picks it up within 30 seconds.'); adminLoad(); }
+  }catch(err){ if(err.auth){ const m=document.getElementById('main'); m.innerHTML=''; return adminTab(m); } aMsg(err.message); } }
+// ---------- kiosk sound ----------
+let AC=null;
+function kAudio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch{ return null; } } if(AC.state==='suspended') AC.resume().then(kSoundHint).catch(()=>{}); return AC; }
+function kSoundHint(){ const b=document.getElementById('ksnd'); if(b) b.hidden=!KC().sound||!!(AC&&AC.state==='running'); }
+addEventListener('pointerdown',()=>{ if(TAB==='kiosk'&&KC().sound) kAudio(); },{passive:true});
+// short original tones per kind of story: [frequency Hz, start s, length s]
+const JINGLES={breaking:[[784,0,.16],[659,.17,.16],[988,.34,.55]],tragedy:[[392,0,.55],[311,.5,1.1]],arrival:[[523,0,.12],[659,.12,.12],[784,.24,.35]],
+  good:[[659,0,.12],[784,.12,.12],[1047,.24,.5]],work:[[440,0,.08],[440,.13,.08],[660,.26,.3]],info:[[587,0,.15],[880,.18,.4]]};
+const KFX={tame:['pop','good'],birth:['pop','good'],gestation:['pop','good'],tame_lost:['fade','tragedy'],kill_tame:['fade','tragedy'],death:['flash','breaking'],
+  kill_player:['flash','breaking'],destroyed:['flash','breaking'],hunt:['zoom','info'],join:['slide','arrival'],craft:['build','work'],build:['build','work'],tribe_log:['flip','info']};
+function kSound(kind,cfg){ const K=cfg||KC(); if(!K.sound&&!cfg) return; const ac=AC; if(!ac||ac.state!=='running'){ kSoundHint(); return; }
+  const t0=ac.currentTime+.05, out=ac.createGain(); out.gain.value=(K.volume??60)/100*.35; out.connect(ac.destination);
+  for(const [f,at,len] of JINGLES[kind]||JINGLES.info) for(const [mult,type,g] of [[1,'triangle',1],[2,'sine',.22]]){
+    const o=ac.createOscillator(), env=ac.createGain(); o.type=type; o.frequency.value=f*mult;
+    env.gain.setValueAtTime(0,t0+at); env.gain.linearRampToValueAtTime(g,t0+at+.02); env.gain.exponentialRampToValueAtTime(.001,t0+at+len);
+    o.connect(env); env.connect(out); o.start(t0+at); o.stop(t0+at+len+.05); } }
 
 function go(t){ PROFILE=''; TAB=t; location.hash=t; render(); }
 function openProfile(name){ PROFILE=name; TAB='profile'; location.hash='player/'+encodeURIComponent(name); render(); }
@@ -1151,9 +1597,11 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-profile]'
 addEventListener('hashchange',()=>{ routeFromHash(); render(); });
 async function load(){
   const sel=document.getElementById('inst');
-  if(!sel.options.length){ const l=await (await fetch('api/instances')).json(); sel.innerHTML=l.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
-    sel.onchange=load; if(!l.length){document.getElementById('main').innerHTML='<p class="muted">No data received from any agent yet.</p>';return;} }
-  const r=await fetch('api/summary?instance='+encodeURIComponent(sel.value)); if(r.ok){ D=await r.json(); LOADED=Date.now(); srvLabel(); for(const p of D.players||[]){ const d=(D.player_details||{})[p.name]; if(d&&d.level!=null) p.level=d.level; } MS.live=(D.world&&D.world.live)||null; render(); kCheckNews(); }
+  if(!sel.options.length||Date.now()-SVT>=29000){ await loadServers();
+    sel.onchange=()=>{ localStorage.setItem('arkhimedes-inst',sel.value); KS.seen=null; load(); };
+    if(!SV.servers.length){ noServers(); return; } }
+  const r=await fetch(TU('api/summary?instance='+encodeURIComponent(sel.value)+(TT&&!VIEWED?'&view=1':''))); if(r.ok){ VIEWED=true; D=await r.json(); LOADED=Date.now(); srvLabel(); for(const p of D.players||[]){ const d=(D.player_details||{})[p.name]; if(d&&d.level!=null) p.level=d.level; } MS.live=(D.world&&D.world.live)||null; render(); kCheckNews(); }
+  if(TAB==='kiosk') kWallLoad();
 }
 render(); load(); setInterval(()=>{ if(TAB==='kiosk'||Date.now()-LOADED>=29000) load(); },10000); setInterval(pollLive,2000); setInterval(()=>TAB==='map'&&loadHeat(),15000); setInterval(()=>isMap()&&loadFog(),15000); addEventListener('resize',()=>{ if(TAB==='server') render(); if(isMap()) drawMap(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&TAB==='kiosk') go('overview'); });
