@@ -394,14 +394,14 @@ td.dt-act,th.dt-act{text-align:right;white-space:nowrap;width:1%}
 html.overlay,body.overlay{background:transparent!important;background-image:none!important}
 body.overlay{min-height:100vh;overflow:hidden}
 body.overlay>header,body.overlay>nav,body.overlay>main{display:none!important}
-#ov-root{position:fixed;inset:0;pointer-events:none;overflow:hidden;color:var(--fg);font-size:calc(14px * var(--ov-scale,1))}
+#ov-root{position:fixed;inset:0;pointer-events:none;overflow:hidden;color:var(--fg);font-size:calc(clamp(14px,1.05vw,30px) * var(--ov-scale,1));--ov-map-size:clamp(150px,14vw,340px)}
 #ov-info{position:absolute;top:2.5vh;left:2.5vw;display:flex;align-items:center;gap:.55em;padding:.35em .7em;border:1px solid rgba(46,230,168,.32);border-radius:999px;background:rgba(6,10,15,.72);backdrop-filter:blur(8px);font-size:.92em}
 #ov-info[hidden],#ov-tally[hidden],#ov-error[hidden]{display:none}
 #ov-info .ov-dot{width:.55em;height:.55em;border-radius:50%;background:var(--acc);box-shadow:0 0 .8em var(--acc)}
 #ov-tally{position:absolute;top:2.5vh;right:2.5vw;display:flex;gap:.4em;flex-wrap:wrap;justify-content:flex-end}
 .ov-stat{padding:.35em .7em;border:1px solid var(--line);border-radius:999px;background:rgba(6,10,15,.72);backdrop-filter:blur(8px);color:var(--dim);font-size:.86em}
 .ov-stat b{color:var(--fg)}
-#ov-stack{position:absolute;bottom:3vh;display:flex;flex-direction:column-reverse;gap:.65em;width:min(34em,calc(100vw - 3em));max-height:88vh}
+#ov-stack{position:absolute;bottom:calc(3vh + var(--ov-tame-h,0px));display:flex;flex-direction:column-reverse;gap:.65em;width:min(34em,calc(100vw - 3em));max-height:88vh}
 #ov-root[data-side="left"] #ov-stack{left:2.5vw;align-items:flex-start}
 #ov-root[data-side="right"] #ov-stack{right:2.5vw;align-items:flex-end}
 .ov-card{position:relative;width:100%;overflow:hidden;border:1px solid rgba(255,255,255,.13);border-left:4px solid var(--ov-accent,var(--acc));border-radius:12px;background:rgba(6,10,15,.82);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.24);animation:ov-enter .55s cubic-bezier(.2,1.15,.4,1) both}
@@ -422,19 +422,83 @@ body.overlay>header,body.overlay>nav,body.overlay>main{display:none!important}
 @keyframes ov-exit{to{opacity:0;transform:translateY(12px)}}
 @keyframes ov-time{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #ov-error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:.5em .8em;border:1px solid rgba(255,100,112,.35);border-radius:8px;background:rgba(6,10,15,.78);color:#ffc0c4;font-size:.9em}
-#ov-mapbox{position:absolute;bottom:3vh;width:clamp(150px,19vw,240px);aspect-ratio:1;border:2px solid rgba(46,230,168,.65);border-radius:14px;overflow:hidden;background:rgba(6,10,15,.72);box-shadow:0 10px 28px rgba(0,0,0,.24)}
-#ov-root[data-side="left"] #ov-mapbox{right:2.5vw}
-#ov-root[data-side="right"] #ov-mapbox{left:2.5vw}
+#ov-mapbox{position:absolute;top:3vh;right:2.5vw;width:var(--ov-map-size);aspect-ratio:1;border:2px solid rgba(46,230,168,.65);border-radius:14px;overflow:hidden;background:rgba(6,10,15,.72);box-shadow:0 10px 28px rgba(0,0,0,.24)}
+#ov-root[data-mapside="left"] #ov-mapbox{left:2.5vw;right:auto}
+#ov-root[data-mapside="right"] #ov-tally{right:calc(5vw + var(--ov-map-size))}
 #ov-mapbox.circle{border-radius:50%}#ov-mapbox canvas{display:block;width:100%;height:100%}
 .ov-compass{position:absolute;top:7%;right:8%;color:#fff;font-size:.72em;font-weight:800;text-shadow:0 1px 5px #000}
+#ov-mapbox.circle .ov-compass{top:4%;right:auto;left:50%;transform:translateX(-50%)}
 .ov-map-caption{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:84%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.2em .6em;border-radius:999px;background:rgba(6,10,15,.75);color:#fff;font-size:.72em}
+.ov-map-caption:empty{display:none}
 #ov-coords{position:absolute;left:50%;bottom:calc(50% - min(36vmin,280px) - 2.4em);transform:translateX(-50%);padding:.35em .8em;border:1px solid rgba(46,230,168,.32);border-radius:999px;background:rgba(6,10,15,.75);color:var(--fg);font-size:.85em}
 #ov-coords[hidden]{display:none}
-#ov-root.map-only #ov-info,#ov-root.map-only #ov-tally,#ov-root.map-only #ov-stack{display:none}
+#ov-breeding{position:absolute;top:10vh;left:50%;transform:translateX(-50%);width:min(28em,calc(100vw - 3em));max-height:42vh;overflow:auto;padding:.7em .85em;border:1px solid rgba(255,200,80,.34);border-radius:12px;background:rgba(6,10,15,.82);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.24)}
+#ov-breeding[hidden]{display:none}
+#ov-root.showing-taming-and-breeding #ov-breeding{top:auto;bottom:10vh}
+.ov-breed-heading{display:flex;justify-content:space-between;gap:.7em;color:#ffc850;font-size:.76em;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ov-breed-heading span{color:var(--dim);font-weight:600;letter-spacing:0;text-transform:none}
+.ov-breed-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3em .7em;margin-top:.6em;align-items:center}
+.ov-breed-copy{display:grid;min-width:0}
+.ov-breed-copy b,.ov-breed-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-breed-copy small,.ov-breed-empty,.ov-breed-more{color:var(--dim);font-size:.82em}
+.ov-breed-bar{position:relative;grid-column:1/-1;height:1.35em}
+.ov-breed-bar::before{position:absolute;top:50%;left:2%;right:2%;height:4px;border-radius:4px;background:rgba(255,255,255,.12);content:'';transform:translateY(-50%)}
+.ov-breed-bar i{position:absolute;top:50%;height:4px;border-radius:4px;background:#ffc850;transform:translateY(-50%)}
+.ov-breed-sprite{position:absolute;top:50%;z-index:1;transform:translate(-50%,-50%);font-size:1.15em;line-height:1;text-shadow:0 1px 5px #000}
+.ov-breed-sprite.walk{animation:breed-walk .42s ease-in-out infinite}
+.ov-breed-sprite.sleep{animation:breed-sleep 1.8s ease-in-out infinite}
+@keyframes breed-walk{0%,100%{translate:0 -1px}50%{translate:0 1px}}
+@keyframes breed-sleep{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+.ov-breed-empty,.ov-breed-more{margin:.65em 0 0}
+#ov-taming{position:absolute;top:3vh;width:min(22em,calc(100vw - 2em));max-height:40vh;overflow:hidden;padding:.5em .6em;border:1px solid rgba(92,184,197,.38);border-radius:8px;background:linear-gradient(145deg,rgba(15,29,35,.9),rgba(4,9,13,.84));backdrop-filter:blur(10px);box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06),inset 0 0 16px rgba(34,195,238,.035);font-size:1em}
+#ov-taming::before{position:absolute;top:0;left:.55em;right:.55em;height:1px;background:linear-gradient(90deg,transparent,#22c3ee 15%,#2ee6a8 50%,#22c3ee 85%,transparent);content:'';pointer-events:none}
+#ov-taming[data-side="left"]{left:2.5vw}
+#ov-taming[data-side="center"]{left:50%;transform:translateX(-50%)}
+#ov-taming[data-side="right"]{right:2.5vw}
+#ov-taming[data-layout="horizontal"]{width:min(78vw,62em)}
+#ov-taming[data-position="bottom"]{top:auto;bottom:3vh}
+#ov-taming[data-position="bottom"][data-side="center"]{bottom:3vh}
+#ov-taming[hidden]{display:none}
+.ov-tame-heading{display:flex;justify-content:space-between;gap:.7em;color:#9ae6ec;font-size:.78em;font-weight:800;letter-spacing:.1em;text-shadow:0 0 8px rgba(34,195,238,.3);text-transform:uppercase}
+.ov-tame-heading span,.ov-tame-empty,.ov-tame-more{color:var(--dim);font-size:.78em;font-weight:600;letter-spacing:0;text-transform:none}
+.ov-tame-list{display:flex;gap:0;margin-top:.25em}
+#ov-taming[data-layout="vertical"] .ov-tame-list{flex-direction:column;max-height:28vh;overflow-y:auto}
+#ov-taming[data-layout="horizontal"] .ov-tame-list{flex-direction:row;max-width:78vw;overflow-x:auto}
+.ov-tame-card{position:relative;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:.18em .45em;align-items:center;min-width:0;padding:.32em .35em;border-bottom:1px solid rgba(34,195,238,.14);animation-duration:.42s;animation-timing-function:cubic-bezier(.2,1.15,.4,1);animation-fill-mode:both}
+#ov-taming[data-layout="vertical"] .ov-tame-card:last-child{border-bottom:0}
+#ov-taming[data-layout="horizontal"] .ov-tame-card{flex:0 0 clamp(11em,15vw,16em);border-right:1px solid rgba(255,255,255,.1);border-bottom:0}
+#ov-taming[data-layout="horizontal"] .ov-tame-card:last-child{border-right:0}
+#ov-taming[data-side="left"] .ov-tame-card{animation-name:ov-tame-in-left}
+#ov-taming[data-side="center"] .ov-tame-card{animation-name:ov-tame-in-center}
+#ov-taming[data-side="right"] .ov-tame-card{animation-name:ov-tame-in-right}
+@keyframes ov-tame-in-left{from{opacity:0;transform:translateX(-2em)}to{opacity:1;transform:none}}
+@keyframes ov-tame-in-center{from{opacity:0;transform:translateY(-1.2em)}to{opacity:1;transform:none}}
+@keyframes ov-tame-in-right{from{opacity:0;transform:translateX(2em)}to{opacity:1;transform:none}}
+.ov-tame-creature{width:2.2em;height:2.2em;padding:.1em;object-fit:contain;grid-row:span 2;border:1px solid rgba(34,195,238,.28);border-radius:5px;background:linear-gradient(145deg,rgba(34,195,238,.1),rgba(6,10,15,.55));filter:drop-shadow(0 0 4px rgba(34,195,238,.12))}
+.ov-tame-copy{display:grid;min-width:0}
+.ov-tame-copy b,.ov-tame-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-tame-copy b{font-size:.95em}
+.ov-tame-copy small{color:#b7c6c9;font-size:.78em}
+.ov-tame-percent{color:#62e8b6;font-size:.95em;text-shadow:0 0 7px rgba(46,230,168,.3)}
+.ov-tame-progress{position:relative;grid-column:2/-1;display:grid}
+.ov-tame-bar{position:relative;height:.34em;border:1px solid rgba(34,195,238,.18);border-radius:5px;background:linear-gradient(90deg,rgba(255,255,255,.11),rgba(34,195,238,.08))}
+.ov-tame-bar i{position:absolute;top:0;left:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#22c3ee,#2ee6a8);box-shadow:0 0 6px rgba(34,195,238,.45)}
+.ov-tame-runner{position:absolute;top:50%;width:1.1em;height:1em;overflow:visible;transform:translate(-50%,-62%);image-rendering:pixelated}
+.ov-tame-runner .body{animation:tame-bob .24s steps(2,end) infinite}
+.ov-tame-runner .leg-a,.ov-tame-runner .leg-b{transform-box:fill-box;transform-origin:top center;animation:tame-feet .16s steps(2,end) infinite alternate}
+.ov-tame-runner .leg-b{animation-delay:-.08s}
+@keyframes tame-bob{50%{transform:translateY(-1.5px)}}
+@keyframes tame-feet{to{transform:rotate(28deg)}}
+.ov-tame-torpor{grid-column:1/-1;overflow:hidden;color:var(--dim);font-size:.7em;text-overflow:ellipsis;white-space:nowrap}
+.ov-tame-empty,.ov-tame-more{margin:.65em 0 0}
+#ov-root.ov-offline>:not(#ov-error){display:none!important}
+#ov-root.map-only #ov-info,#ov-root.map-only #ov-tally,#ov-root.map-only #ov-stack,#ov-root.map-only #ov-breeding,#ov-root.map-only #ov-taming{display:none}
 #ov-root.map-only #ov-mapbox{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(72vmin,560px);border-radius:14px}
 #ov-root.map-only #ov-mapbox.circle{border-radius:50%}
-#ov-root:not(.map-only) #ov-coords{position:absolute;left:2.5vw;bottom:calc(3vh - 2em);transform:none}
-@media(prefers-reduced-motion:reduce){.ov-card,.ov-card.out,.ov-meter{animation-duration:.01ms!important}}
+#ov-root:not(.map-only) #ov-coords{position:absolute;top:calc(3vh + var(--ov-map-size) + .5em);bottom:auto;left:auto;right:calc(2.5vw + var(--ov-map-size) / 2);transform:translateX(50%);white-space:nowrap}
+#ov-root[data-mapside="left"]:not(.map-only) #ov-coords{right:auto;left:calc(2.5vw + var(--ov-map-size) / 2);transform:translateX(-50%)}
+@media(max-width:600px){#ov-breeding{top:9vh;width:calc(100vw - 2em);max-height:35vh}#ov-taming{width:min(22em,calc(100vw - 2em));max-height:34vh}#ov-taming[data-side="center"]{left:50%}#ov-taming[data-layout="horizontal"]{width:calc(100vw - 2em)}#ov-taming[data-layout="horizontal"] .ov-tame-card{flex-basis:70vw}}
+@media(prefers-reduced-motion:reduce){.ov-card,.ov-card.out,.ov-meter,.ov-breed-sprite,.ov-tame-card,.ov-tame-runner,.ov-tame-runner *{animation-duration:.01ms!important}}
 </style></head><body>
 <header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst" aria-label="Server"></select><span class="iname" id="instname"></span><span class="tbadge" id="tname" hidden></span><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="kbtn" id="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button><div class="hright"><button class="gv" id="gamever" onclick="go('server')" hidden></button><div class="acct" id="acct" hidden></div></div></header>
 <nav id="tabs"></nav>
@@ -1783,7 +1847,7 @@ async function adminSubmit(e){ const f=e.target; e.preventDefault(); const fd=ne
   if(f.dataset.form==='pw'){ if(fd.get('password')!==fd.get('again')) return aMsg('The passwords do not match.'); if(await aUserOp({op:'password',user:AS.data.me.user,password:fd.get('password')},'Password changed ✓')) f.reset(); }
   if(f.dataset.form==='add'){ if(await aUserOp({op:'add',user:String(fd.get('user')).trim(),password:fd.get('password'),owner:fd.get('owner')==='on',perms:fd.getAll('perm')},'Admin added ✓')) f.reset(); } }
 const SECS=[['overview','Overview & players'],['map','Live map'],['discovery','Map discovery'],['resources','Resources'],['dinos','Dinos & tames'],['breeding','Breeding'],['deaths','Deaths & kills'],['crafting','Crafting'],['history','Activity & history'],['kiosk','Kiosk'],['leaderboard','Leaderboard (counts only)'],['server','Server info']];
-const OV_FEATURES=[['profile','Personal stats'],['map','Live map marker'],['tame','Tame events'],['birth','Birth events'],['death','Deaths & tame losses'],['kill','Kill-feed events'],['join','Join/leave events'],['craft','Crafting events'],['server','Server events']];
+const OV_FEATURES=[['profile','Personal stats'],['map','Live map marker'],['tame','Tame events'],['birth','Birth events'],['breeding','Breeding progress (tribe-wide)'],['taming','Wild tame tracker (tribe-wide)'],['death','Deaths & tame losses'],['kill','Kill-feed events'],['join','Join/leave events'],['craft','Crafting events'],['server','Server events']];
 const PERM_LABELS={servers:'Server names & clusters',restart:'Restart servers',console:'Console',mods:'Mods',tabs:'Visible tabs & public page',tribes:'Tribe pages',kiosk:'Kiosk setup',pins:'Map pins'};
 const tribeUrl=t=>location.origin+location.pathname+'?tribe='+encodeURIComponent(t.token);
 const overlayMemberUrl=m=>location.origin+'/overlay?member='+encodeURIComponent(m.token);
@@ -1791,7 +1855,7 @@ const trSrv=t=>(t.servers||[]).map(i=>esc(svOf(i)?.name||i)).join(', ')||'not se
 function aTribes(){ const L=AS.data.tribes||[], S=AS.data.servers||[];
   return dtable('atr',{title:'Tribe pages',sub:`${L.length} tribe${L.length===1?'':'s'} · ${L.filter(t=>t.token).length} with a link`,ph:'Search tribe or member…',find:t=>[t.name,...(t.members||[])].join(' '),
     empty:'No tribes yet – they appear when the agent reports the tribe list.',
-    note:'<p class="muted">Tribe pages are scoped to one tribe. OBS overlays are opt-in: enable a tribe, choose its allowed features, then enable individual member links. Each member link only returns that player’s own data.</p>',
+    note:'<p class="muted">Tribe pages are scoped to one tribe. OBS overlays are opt-in: enable a tribe, choose its allowed features, then enable individual member links. Member links return personal data; admin-enabled breeding and wild tame progress are limited to that member’s tribe.</p>',
     icon:t=>icBox('flag',t.token?'':'blue'),
     filters:[{k:'ln',label:'Link',opts:[['1','Has a link'],['0','No link yet']],test:(t,v)=>!!t.token===(v==='1')},...(S.length>1?[{k:'srv',label:'Server',opts:S.map(s=>[s.instance,s.name]),test:(t,v)=>(t.servers||[]).includes(v)}]:[])],
     cols:[{h:'Tribe',k:'name',f:t=>`<b>${esc(t.name)}</b><small>${trSrv(t)} · ${(t.members||[]).length} member${(t.members||[]).length===1?'':'s'}${t.dinos!=null?' · '+t.dinos+' dinos':''}</small>`},
@@ -1813,10 +1877,10 @@ function tribeDrawer(name){ const t=(AS.data.tribes||[]).find(x=>x.name===name);
      :`<p class="muted" style="margin:0">No link yet – the tribe cannot see its page.</p><div><button class="pri" data-a="tlink" data-tn="${esc(t.name)}">Create link</button></div>`}
     <form style="display:flex;flex-direction:column;gap:10px;flex:1"><h3>What they can see</h3><div class="chk">${SECS.map(([k,l])=>`<label><input type="checkbox" name="sec" value="${k}" ${S.has(k)?'checked':''}>${l}</label>`).join('')}</div>
     <h3>OBS overlay access</h3><div class="chk"><label><input type="checkbox" name="overlay_enabled" ${t.overlay_enabled?'checked':''}>Enable personal overlays for this tribe</label></div>
-    <p class="muted" style="margin:0">New members and new overlay links start disabled. Members can change display options in their URL, but cannot enable features that are not checked here and allowed above.</p>
+    <p class="muted" style="margin:0">New members and new overlay links start disabled. Members can change display options in their URL, but cannot enable features that are not checked here and allowed above. Breeding and wild tame progress are tribe-wide and require their opt-in LivePositions settings.</p>
     <div class="chk">${OV_FEATURES.map(([k,l])=>`<label><input type="checkbox" name="overlay_feature" value="${k}" ${OF.has(k)?'checked':''}>${l}</label>`).join('')}</div>
     <h3>Individual member links</h3>${OM.length?`<div class="chk">${OM.map(m=>`<div class="ov-member"><label><input type="checkbox" name="overlay_member" value="${esc(m.name)}" ${m.enabled?'checked':''}><span>${esc(m.name)}<small class="muted" style="display:block">${m.enabled&&t.overlay_enabled?'Personal link enabled':'Disabled until enabled here and above'}</small></span></label>${m.token?`<button type="button" class="ib" title="Copy personal OBS link" data-a="tcopy" data-u="${esc(overlayMemberUrl(m))}" ${m.enabled&&t.overlay_enabled?'':'disabled'}>${svg(IC.copy)}</button><button type="button" class="ib" title="Renew personal link" data-a="trotate" data-tn="${esc(t.name)}" data-member="${esc(m.name)}">${svg(IC.refresh)}</button>`:''}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">Member links appear automatically when the server roster reports tribe members.</p>'}
-    <p class="muted" style="margin:0">Optional display settings: <code>?mapc=circle</code> (map only), <code>?mapc=square</code>, <code>?mapc=mini-circle</code>, <code>?radius=8</code> GPS units, <code>?coords=true</code> (coordinates below map), <code>?coordscolor=FFB000</code> (GPS text color), <code>?label=name</code> (otherwise an arrow), <code>?side=left</code>, <code>?scale=1.2</code>, <code>?duration=20</code>, <code>?events=tame,birth</code>, <code>?sound=true</code>. Display options never grant extra data.</p>
+    <p class="muted" style="margin:0">Optional display settings: <code>?mapc=circle</code> (map only), <code>?mapc=square</code>, <code>?mapc=mini-circle</code>, <code>?radius=8</code> GPS units, <code>?coords=true</code> (coordinates below map), <code>?coordscolor=FFB000</code> (GPS text color), <code>?label=name</code> (otherwise an arrow), <code>?breeding=true</code> (if admin-enabled), <code>?taming=true</code> (if admin-enabled), <code>?tameside=center</code> (left, center, or right), <code>?tamelayout=horizontal</code>, <code>?tameposition=bottom</code>, <code>?side=left</code>, <code>?scale=1.2</code>, <code>?duration=20</code>, <code>?events=tame,birth</code>, <code>?sound=true</code>. Display options never grant extra data.</p>
     <div class="ks-bar"><button class="pri">Save</button><button type="button" data-dwx>Cancel</button></div></form>`,w=>{
     w.dataset.tribe=name; w.addEventListener('click',e=>{ if(e.target.closest('[data-a]')) adminClick(e); });
     w.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target);
@@ -1909,13 +1973,21 @@ async function load(){
 }
 const OVQ=new URLSearchParams(location.search);
 const ovBool=v=>v==='1'||v==='true'||v==='yes';
-const ovNum=(v,fallback,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))?Number(v):fallback));
+const ovNum=(v,fallback,min,max)=>Math.max(min,Math.min(max,v!=null&&v!==''&&Number.isFinite(Number(v))?Number(v):fallback));
 const OV_SIDE=OVQ.get('side')==='left'?'left':'right';
 const OV_SCALE=ovNum(OVQ.get('scale'),1,.65,1.8);
 const OV_DURATION=ovNum(OVQ.get('duration'),18,6,120);
 const OV_RADIUS=ovNum(OVQ.get('radius'),8,1,20);
-const OV_MAPC=(OVQ.get('mapc')||'').toLowerCase();
+const OV_MAPC=(OVQ.has('mapc')?OVQ.get('mapc')||'':OVERLAY_MEMBER?'mini-circle':'').toLowerCase();
 const OV_LABEL=OVQ.get('label')==='name'?'name':'arrow';
+const OV_MEMBER_DEFAULT=v=>OVQ.has(v)?OVQ.get(v):(OVERLAY_MEMBER?OV_MEMBER_DEFAULTS[v]:'')||'';
+const OV_MEMBER_DEFAULTS={taming:'true',breeding:'true',mapc:'mini-circle',tameside:'right',tameposition:'bottom'};
+const OV_BREEDING=ovBool(OV_MEMBER_DEFAULT('breeding'));
+const OV_TAMING=ovBool(OV_MEMBER_DEFAULT('taming'));
+const OV_TAME_POSITION=OV_MEMBER_DEFAULT('tameposition')==='bottom'?'bottom':'top';
+const OV_TAME_SIDE=['left','center','right'].includes(OV_MEMBER_DEFAULT('tameside'))?OV_MEMBER_DEFAULT('tameside'):OV_SIDE;
+const OV_MAP_SIDE=OVQ.get('mapside')==='left'?'left':'right';
+const OV_TAME_LAYOUT=OVQ.get('tamelayout')==='horizontal'?'horizontal':'vertical';
 const OV_MAP_ONLY=['true','1','circle','square'].includes(OV_MAPC);
 const OV_MAP_MINI=OV_MAPC==='mini'||OV_MAPC==='mini-circle'||OV_MAPC==='mini-square';
 const OV_MAP_SHAPE=OV_MAPC==='square'||OV_MAPC==='mini-square'?'square':'circle';
@@ -1931,13 +2003,14 @@ let OVROOT=null, OVDATA=null, OVINSTANCE='', OVSEEN=new Set(), OVFIRST=true, OVB
 function ovRoot(){
   if(OVROOT) return OVROOT;
   document.documentElement.classList.add('overlay'); document.body.classList.add('overlay');
-  OVROOT=document.createElement('div'); OVROOT.id='ov-root'; OVROOT.dataset.side=OV_SIDE;
+  OVROOT=document.createElement('div'); OVROOT.id='ov-root'; OVROOT.dataset.side=OV_SIDE; OVROOT.dataset.mapside=OV_MAP_SIDE;
   OVROOT.style.setProperty('--ov-scale',OV_SCALE);
   OVROOT.classList.toggle('map-only',OV_MAP_ONLY);
   OVROOT.innerHTML=`<div id="ov-info" ${OV_INFO?'':'hidden'}><i class="ov-dot"></i><span id="ov-info-text"></span></div>
     <div id="ov-tally" ${OV_TALLY?'':'hidden'}></div><div id="ov-stack" aria-live="polite"></div><div id="ov-error" hidden role="status"></div>
     <div id="ov-mapbox" class="${OV_MAP_SHAPE}" ${OV_MAP_ONLY||OV_MAP_MINI?'':'hidden'}><canvas id="ov-map"></canvas><span class="ov-compass">N ↑</span><span class="ov-map-caption" id="ov-map-caption"></span></div>
-    <div id="ov-coords" ${OV_COORDS?'':'hidden'}></div>`;
+    <div id="ov-coords" ${OV_COORDS?'':'hidden'}></div><div id="ov-breeding" hidden></div>
+    <div id="ov-taming" data-position="${OV_TAME_POSITION}" data-side="${OV_TAME_SIDE}" data-layout="${OV_TAME_LAYOUT}" hidden></div>`;
   const coordsColor=OVQ.get('coordscolor');
   if(OV_COORDS&&coordsColor!==null){
     const hex=coordsColor.replace(/^#/,'');
@@ -2006,8 +2079,9 @@ function ovMapInfo(data){
 function ovDrawMap(data){
   if(!OV_MAP_ONLY&&!OV_MAP_MINI) return;
   const map=ovMapInfo(data), box=ovRoot().querySelector('#ov-mapbox'), canvas=box.querySelector('canvas'), cal=map?.cal||{};
+  box.hidden=!map?.cal&&!OV_MAP_ONLY;
   if(!map?.cal){ if(OV_MAP_ONLY) ovError('Map view is not available for this link. Ask the tribe admin to allow the live map.'); return; }
-  ovRoot().querySelector('#ov-map-caption').textContent=map.position?.online===false?'last save':map.position?.online?'live':'';
+  ovRoot().querySelector('#ov-map-caption').textContent=map.position?.online===false?'last save':'';
   const dpr=window.devicePixelRatio||1, w=canvas.clientWidth, h=canvas.clientHeight;
   if(!w||!h) return;
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){ canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr); }
@@ -2043,6 +2117,11 @@ function ovDrawMap(data){
     const lat=(p.y-Number(cal.lat0??-50*gps))/latdiv, lon=(p.x-Number(cal.lon0??-50*gps))/londiv;
     coords.textContent=`GPS ${lat.toFixed(2)} / ${lon.toFixed(2)}`;
   }else if(OV_COORDS) coords.textContent='GPS position unavailable';
+  if(OV_COORDS&&!box.hidden){
+    // centre the GPS pill under the map, whatever size/mode the map has
+    const r=box.getBoundingClientRect();
+    Object.assign(coords.style,{left:r.left+r.width/2+'px',top:r.bottom+8+'px',right:'auto',bottom:'auto',transform:'translateX(-50%)'});
+  }
 }
 function ovUpdate(data){
   OVDATA=data; ovClearError();
@@ -2055,6 +2134,63 @@ function ovUpdate(data){
       :[['Tames',d.tames],['Births',d.births],['Deaths',d.deaths],['Online',(data.overview?.online||[]).length]];
     tally.innerHTML=stats.filter(([,v])=>v!=null).map(([k,v])=>`<span class="ov-stat">${esc(k)} <b>${esc(v)}</b></span>`).join('');
   }
+  const breedingBox=ovRoot().querySelector('#ov-breeding');
+  const canShowBreeding=OV_BREEDING&&!OV_MAP_ONLY&&OVERLAY_MEMBER&&data.features?.includes('breeding');
+  const canShowTaming=OV_TAMING&&!OV_MAP_ONLY&&OVERLAY_MEMBER&&data.features?.includes('taming');
+  ovRoot().classList.toggle('showing-taming-and-breeding',
+    canShowTaming&&canShowBreeding&&OV_TAME_SIDE==='center'&&OV_TAME_POSITION==='top');
+  if(canShowBreeding){
+    const breeding=data.breeding||{}, entries=[
+      ...(Array.isArray(breeding.babies)?breeding.babies:[]).filter(d=>d&&typeof d==='object').map(d=>({d,kind:'Baby'})),
+      ...(Array.isArray(breeding.gestating)?breeding.gestating:[]).filter(d=>d&&typeof d==='object').map(d=>({d,kind:'Gestating'}))
+    ];
+    const rows=entries.slice(0,6).map(({d,kind})=>{
+      const progress=typeof d.progress==='number'&&Number.isFinite(d.progress)?Math.max(0,Math.min(1,d.progress)):null;
+      const percent=progress===null?null:Math.round(progress*100);
+      const position=percent===null?2:2+percent*.96, sprite=kind==='Baby'?'🦖':'💤', motion=kind==='Baby'?'walk':'sleep';
+      const marker=percent===null?'':`<span class="ov-breed-sprite ${motion}" aria-hidden="true" style="left:${position}%">${sprite}</span>`;
+      return `<div class="ov-breed-row"><div class="ov-breed-copy"><b>${esc(d.name||d.species||'Creature')}</b><small>${kind} · ${esc(d.species||'Creature')}</small></div><b>${percent===null?'–':percent+'%'}</b><div class="ov-breed-bar"><i style="left:2%;width:${(percent??0)*.96}%"></i>${marker}</div></div>`;
+    }).join('');
+    breedingBox.innerHTML=`<div class="ov-breed-heading">Breeding</div>${rows}${entries.length>6?`<p class="ov-breed-more">+ ${entries.length-6} more</p>`:''}`;
+    breedingBox.hidden=!entries.length;
+  }else{
+    breedingBox.hidden=true; breedingBox.textContent='';
+  }
+  const tamingBox=ovRoot().querySelector('#ov-taming');
+  if(canShowTaming){
+    const creatures=Array.isArray(data.taming)?data.taming.filter(d=>d&&typeof d==='object'):[], shown=creatures.slice(0,8);
+    if(!tamingBox.querySelector('.ov-tame-list'))
+      tamingBox.innerHTML='<div class="ov-tame-heading">Taming</div><div class="ov-tame-list"></div>';
+    const list=tamingBox.querySelector('.ov-tame-list'), active=new Set();
+    for(const d of shown){
+      const key=String(d.id??`${d.species||'creature'}:${d.level??0}:${d.player||''}`);
+      active.add(key);
+      let card=Array.from(list.children).find(el=>el.dataset.tameId===key);
+      if(!card){ card=document.createElement('article'); card.className='ov-tame-card'; card.dataset.tameId=key; list.appendChild(card); }
+      const progress=typeof d.progress==='number'&&Number.isFinite(d.progress)?Math.max(0,Math.min(1,d.progress)):0;
+      const torpor=typeof d.torpor==='number'&&Number.isFinite(d.torpor)?Math.max(0,d.torpor):0;
+      const maxTorpor=typeof d.max_torpor==='number'&&Number.isFinite(d.max_torpor)?Math.max(0,d.max_torpor):0;
+      const torporPct=maxTorpor>0?Math.round(Math.max(0,Math.min(1,torpor/maxTorpor))*100):0;
+      const etaSeconds=Number.isInteger(d.eta_seconds)&&d.eta_seconds>=0?d.eta_seconds:null;
+      const etaHours=etaSeconds===null?0:Math.floor(etaSeconds/3600);
+      const etaMinutes=etaSeconds===null?0:Math.ceil(etaSeconds%3600/60);
+      const eta=etaSeconds===null?'ETA —':`ETA ~${etaHours?etaHours+'h':''}${etaMinutes?etaMinutes+'m':etaHours?'':'<1m'}`;
+      const runner=`<svg class="ov-tame-runner" viewBox="0 0 32 28" aria-hidden="true"><path class="body" fill="#2ee6a8" d="M3 13h5V7h8v3h5v3h6v5h-7v-2h-4v5h-4v-3h-4v-3H3z"/><circle cx="20" cy="12" r="1" fill="#06100c"/><path class="leg-a" d="M11 20v5h4" fill="none" stroke="#2ee6a8" stroke-width="2"/><path class="leg-b" d="M19 19v5h4" fill="none" stroke="#2ee6a8" stroke-width="2"/></svg>`;
+      card.innerHTML=`<img class="ov-tame-creature" src="${sImg(d.species||'Creature','dossier')}" alt=""><div class="ov-tame-copy"><b>${esc(d.species||'Wild creature')}</b><small>Lv ${esc(d.level??'–')} · Tor ${torporPct}% · ${eta}</small></div><b class="ov-tame-percent">${Math.round(progress*100)}%</b><div class="ov-tame-progress"><div class="ov-tame-bar" role="progressbar" aria-label="Taming progress" aria-valuenow="${Math.round(progress*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.round(progress*100)}%"></i>${runner.replace('<svg class="ov-tame-runner"',`<svg class="ov-tame-runner" style="left:${4+progress*92}%"`)}</div></div>`;
+    }
+    for(const card of Array.from(list.children)) if(!active.has(card.dataset.tameId)) card.remove();
+    let more=tamingBox.querySelector('.ov-tame-more');
+    if(creatures.length>shown.length){
+      if(!more){ more=document.createElement('p'); more.className='ov-tame-more'; tamingBox.appendChild(more); }
+      more.textContent=`+ ${creatures.length-shown.length} more`;
+    }else if(more) more.remove();
+    tamingBox.hidden=!shown.length;
+  }else{
+    tamingBox.hidden=true; tamingBox.textContent='';
+  }
+  // event pop-ups stack above a bottom tame box on the same side
+  const tameBelowStack=!tamingBox.hidden&&OV_TAME_POSITION==='bottom'&&OV_TAME_SIDE===OV_SIDE;
+  ovRoot().style.setProperty('--ov-tame-h',tameBelowStack?tamingBox.offsetHeight+12+'px':'0px');
   ovDrawMap(data);
 }
 async function ovPoll(){
@@ -2064,9 +2200,14 @@ async function ovPoll(){
     const url=OVERLAY_MEMBER
       ?'api/overlay?member='+encodeURIComponent(OVERLAY_MEMBER)+'&instance='+encodeURIComponent(OVINSTANCE)
       :TU('api/summary?instance='+encodeURIComponent(OVINSTANCE));
-    const data=await ovJson(url); ovUpdate(data);
-    const feed=data.feed||[];
-    if(OVFIRST){ feed.forEach(e=>OVSEEN.add(ovKey(e))); OVFIRST=false; }
+    const data=await ovJson(url);
+    // personal overlays go blank while the player is not in the game
+    const offline=!!OVERLAY_MEMBER&&data.online===false;
+    ovRoot().classList.toggle('ov-offline',offline);
+    if(offline) ovRoot().querySelectorAll('#ov-stack .ov-card').forEach(c=>c.remove());
+    ovUpdate(data);
+    const feed=(data.feed||[]).filter(e=>!(OVERLAY_MEMBER&&e.type==='leave'));
+    if(OVFIRST||offline){ feed.forEach(e=>OVSEEN.add(ovKey(e))); OVFIRST=false; }
     else{
       const fresh=feed.filter(e=>!OVSEEN.has(ovKey(e))).reverse();
       feed.forEach(e=>OVSEEN.add(ovKey(e)));

@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
 
 from . import ui
-from .agent import ark_root, installed_build, latest_build
+from .agent import _version_parts, ark_root, installed_build, latest_build, official_version
 from .install_plugin import API_DLL, ASAAPI_REPO, LOADER, fetch_release, install_files, stage
 from .setup_ark import APP, GAME_EXE, WINDOWS, steamcmd
 
@@ -100,8 +100,15 @@ def update(root, yes=False, force=False, asaapi=None):
         latest = {}
         ui.warn(f"Could not ask Steam for the newest build ({exc}); updating anyway.")
     if have.get("build") and have["build"] == latest.get("build") and not force:
-        ui.ok("Already up to date (use --force to validate the files anyway)")
-        return False
+        try:
+            official = official_version()
+        except (OSError, ValueError, TypeError):
+            official = None
+        if _version_parts(official) > _version_parts(have.get("version")) and _version_parts(have.get("version")):
+            ui.warn(f"Official servers already run v{official}; the Steam build mirror is behind, updating anyway.")
+        else:
+            ui.ok("Already up to date (use --force to validate the files anyway)")
+            return False
     if running(root):
         raise RuntimeError("ARK is still running from this folder. Stop it first (it saves the world on "
                            "shutdown), then run the update again.")

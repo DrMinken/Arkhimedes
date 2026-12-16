@@ -22,14 +22,15 @@ class GameVersionTests(unittest.TestCase):
             self.assertEqual(agent.installed_build(cfg),
                              {"build": "27369476", "updated": 1797298761, "version": "101.27"})
 
-    def test_update_flag_only_for_a_newer_steam_build(self):
+    def test_update_flag_for_newer_steam_build_or_official_version(self):
         ev = {"t": 1, "build": "100", "version": "101.27", "latest": "101", "latest_version": "101.28"}
         self.assertTrue(server.game_status(ev)["update"])
         self.assertEqual(server.game_status(ev)["latest_version"], "101.28")
-        same = dict(ev, latest="100")
+        same = dict(ev, latest="100", latest_version=None)
         self.assertFalse(server.game_status(same)["update"])
         self.assertIsNone(server.game_status(same)["latest_version"])
-        self.assertFalse(server.game_status(dict(ev, latest=None))["update"])
+        self.assertTrue(server.game_status(dict(ev, latest="100"))["update"])
+        self.assertFalse(server.game_status(dict(ev, latest=None, latest_version="101.27"))["update"])
         self.assertIsNone(server.game_status(None))
 
     def test_patch_heading_must_match_a_server_version_in_the_post(self):
@@ -72,6 +73,21 @@ class GameVersionTests(unittest.TestCase):
         self.assertNotEqual(second["id"], third["id"])
         self.assertEqual(third["id"], fourth["id"])
         self.assertEqual([call.args for call in fetch.call_args_list], [("101.28",), ("101.28",)])
+
+    def test_official_servers_flag_update_when_steam_mirror_is_stale(self):
+        cfg = {"server_url": "http://localhost", "key": "test-key"}
+        with patch.object(agent, "installed_build", return_value={"version": "101.27", "build": "100", "updated": 1}), \
+                patch.object(agent, "latest_build", return_value={"build": "100"}), \
+                patch.object(agent, "official_version", return_value="102.6"), \
+                patch.object(patch_notes, "fetch_heading", return_value=None), patch.object(agent, "post"):
+            game = server.game_status(agent.game_version(cfg, "Hog3", {}))
+        self.assertTrue(game["update"])
+        self.assertEqual(game["latest_version"], "102.6")
+        with patch.object(agent, "installed_build", return_value={"version": "102.6", "build": "100", "updated": 1}), \
+                patch.object(agent, "latest_build", return_value={"build": "100"}), \
+                patch.object(agent, "official_version", return_value="102.6"), \
+                patch.object(patch_notes, "fetch_heading", return_value=None), patch.object(agent, "post"):
+            self.assertFalse(server.game_status(agent.game_version(cfg, "Hog3", {}))["update"])
 
     def test_changelog_lookup_error_preserves_update_notice(self):
         cfg = {"server_url": "http://localhost", "key": "test-key"}

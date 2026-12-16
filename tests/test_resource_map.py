@@ -111,6 +111,21 @@ class ResourceMapTests(unittest.TestCase):
         self.assertEqual(live["weather"], {"raining": True, "snowing": False, "rain": 0.7})
         self.assertNotIn("weather", clean_live({"players": []}))
 
+    def test_wild_taming_telemetry_is_sanitized(self):
+        live = clean_live({"players": [], "taming": [
+            {"id": 11, "species": "Rex", "tribe": "Hogs", "player": "Rowan", "level": 90,
+             "torpor": 500.126, "max_torpor": 1000, "progress": 0.4, "eta_seconds": 3600,
+             "effectiveness": 99, "secret": "drop"},
+            {"id": 12, "species": "Bad", "tribe": "Hogs", "level": True, "progress": float("nan"),
+             "torpor": -1, "eta_seconds": 9999999},
+            "junk",
+        ]})
+        self.assertEqual(live["taming"], [
+            {"id": 11, "species": "Rex", "tribe": "Hogs", "level": 90, "torpor": 500.13,
+             "max_torpor": 1000.0, "progress": 0.4, "eta_seconds": 3600, "player": "Rowan"},
+            {"id": 12, "species": "Bad", "tribe": "Hogs"},
+        ])
+
     def test_player_detail_is_sanitized_and_kept_for_offline_profiles(self):
         live = clean_live({"players": [{"name": "A", "x": 1, "y": 2, "zone": "Canopy Forest West", "wind": 0.25,
                                         "detail": {"level": 72, "points": 1, "xp": 73001.74, "xp_next": float("inf"),

@@ -9,6 +9,7 @@
 #include <chrono>
 #include <map>
 #include <tuple>
+#include <unordered_map>
 
 namespace
 {
@@ -24,6 +25,9 @@ namespace
 	bool g_structureEventsOn = false;
 	bool g_resourceTrackingOn = false;
 	bool g_breedingTrackingOn = false;
+	bool g_tamingTrackingOn = false;
+	bool g_tameDamageHookOn = false, g_tameListHookOn = false, g_tameFeedHookOn = false;
+	bool g_dinoDestroyedHookOn = false;
 	bool g_timeTrackingOn = false;
 	bool g_weatherTrackingOn = false;
 	bool g_playerDetailsOn = false;
@@ -32,6 +36,18 @@ namespace
 	std::vector<nlohmann::json> g_pending;
 	std::vector<APrimalDinoCharacter*> g_babies;
 	std::vector<APrimalDinoCharacter*> g_gestating;
+	struct TameTracker
+	{
+		long long id = 0;
+		std::string tribe;
+		std::string player;
+		float lastAffinity = 0.0f;
+		float affinityRate = 0.0f;
+		long long lastAffinityChange = 0;
+		int rateSamples = 0;
+	};
+	std::unordered_map<APrimalDinoCharacter*, TameTracker> g_taming;
+	long long g_tameId = 0;
 	// grouped per flush: building 40 walls or crafting 200 arrows becomes one event each
 	std::map<std::tuple<std::string, std::string, std::string, std::string>, nlohmann::json> g_grouped;
 
@@ -63,6 +79,7 @@ namespace
 				g_structureEventsOn = cfg.value("StructureEvents", false);
 				g_resourceTrackingOn = cfg.value("ResourceTracking", false);
 				g_breedingTrackingOn = cfg.value("BreedingTracking", false);
+				g_tamingTrackingOn = cfg.value("TamingTracking", false);
 				g_timeTrackingOn = cfg.value("TimeTracking", false);
 				g_weatherTrackingOn = cfg.value("WeatherTracking", false);
 				g_playerDetailsOn = cfg.value("PlayerDetails", false);
@@ -77,6 +94,31 @@ namespace
 	}
 
 	nlohmann::json Describe(AActor* a);
+	int Level(APrimalCharacter* c);
+
+	// TamingTeamID is already set while a knocked-out dino is being tamed; player teams start at 50000.
+	bool IsTamed(APrimalDinoCharacter* d)
+	{
+		return d->TargetingTeamField() >= 50000;
+	}
+
+	bool Torpor(APrimalCharacter* c, float& cur, float& max)
+	{
+		cur = max = 0.0f;
+		if (!c)
+			return false;
+		if (UPrimalCharacterStatusComponent* st = c->MyCharacterStatusComponentField())
+		{
+			cur = st->CurrentStatusValuesField()()[2];
+			max = st->MaxStatusValuesField()()[2];
+		}
+		if (!std::isfinite(max) || max <= 0.0f)
+		{
+			cur = c->ReplicatedCurrentTorporField();
+			max = c->ReplicatedMaxTorporField();
+		}
+		return std::isfinite(cur) && std::isfinite(max) && max > 0.0f;
+	}
 
 	float Num(float v)
 	{
@@ -329,11 +371,79 @@ namespace
 			sample(g_gestating, breeding["gestating"], false);
 		}
 
+		nlohmann::json taming = nlohmann::json::array();
+		if (g_tamingTrackingOn)
+		{
+			const long long sampled = Now();
+			for (auto it = g_taming.begin(); it != g_taming.end();)
+			{
+				APrimalDinoCharacter* dino = it->first;
+				if (!dino || dino->IsDead() || IsTamed(dino))
+				{
+					it = g_taming.erase(it);
+					continue;
+				}
+				try
+				{
+					float torpor = 0.0f, maxTorpor = 0.0f;
+					const bool hasTorpor = Torpor(dino, torpor, maxTorpor);
+					const float affinity = dino->CurrentTameAffinityField();
+					const float required = dino->RequiredTameAffinityField();
+					if (!hasTorpor || torpor <= 0.0f ||
+					    !std::isfinite(affinity) || !std::isfinite(required) || required <= 0.0f)
+					{
+						it = g_taming.erase(it);
+						continue;
+					}
+
+					auto& tracker = it->second;
+					if (affinity > tracker.lastAffinity + 0.01f)
+					{
+						const long long elapsed = sampled - tracker.lastAffinityChange;
+						if (elapsed > 0)
+						{
+							const float rate = (affinity - tracker.lastAffinity) / static_cast<float>(elapsed);
+							tracker.affinityRate = tracker.rateSamples == 0 ? rate : (tracker.affinityRate + rate) / 2.0f;
+							++tracker.rateSamples;
+						}
+						tracker.lastAffinity = affinity;
+						tracker.lastAffinityChange = sampled;
+					}
+
+					const float progress = std::clamp(affinity / required, 0.0f, 1.0f);
+					nlohmann::json entry = {
+						{"id", it->second.id},
+						{"species", U8(dino->DescriptiveNameField())},
+						{"level", Level(dino)},
+						{"tribe", tracker.tribe},
+						{"player", tracker.player},
+						{"torpor", Num(torpor)},
+						{"max_torpor", Num(maxTorpor)},
+						{"progress", Num(progress)}
+					};
+					if (tracker.rateSamples >= 2 && tracker.affinityRate > 0.0f && std::isfinite(tracker.affinityRate))
+					{
+						const float eta = (required - affinity) / tracker.affinityRate;
+						if (std::isfinite(eta) && eta >= 0.0f && eta <= 604800.0f)
+							entry["eta_seconds"] = static_cast<int>(std::round(eta));
+					}
+					taming.push_back(std::move(entry));
+					++it;
+				}
+				catch (const std::exception& e)
+				{
+					Log::GetLog()->warn("LivePositions: skipped a taming entry ({})", e.what());
+					++it;
+				}
+			}
+		}
+
 		const auto now = std::chrono::duration_cast<std::chrono::seconds>(
 			std::chrono::system_clock::now().time_since_epoch()).count();
 		const nlohmann::json& info = MapInfo(world);
 		const nlohmann::json doc = { {"t", now}, {"interval", g_interval}, {"players", players},
 		                             {"day_time", dayTime}, {"weather", weather}, {"breeding", breeding},
+		                             {"taming", taming},
 		                             {"map", info.value("map", nlohmann::json())}, {"geo", info.value("geo", nlohmann::json())} };
 
 		std::error_code ec;
@@ -511,6 +621,88 @@ namespace
 		return died;
 	}
 
+	// Start following a wild dino for the tribe of the player who is knocking it out or feeding it.
+	void TrackTame(APrimalDinoCharacter* dino, AController* controller, const char* via)
+	{
+		if (!g_tamingTrackingOn || !dino || g_taming.count(dino))
+			return;
+		try
+		{
+			if (!controller || !controller->IsA(AShooterPlayerController::StaticClass()) ||
+			    IsTamed(dino) || dino->IsDead())
+				return;
+			auto* pc = static_cast<AShooterPlayerController*>(controller);
+			const std::string tribe = U8(pc->GetTribeName());
+			if (tribe.empty())
+				return;
+			const float affinity = dino->CurrentTameAffinityField();
+			auto& tracker = g_taming[dino];
+			tracker.id = ++g_tameId;
+			tracker.tribe = tribe;
+			tracker.player = U8(AsaApi::IApiUtils::GetCharacterName(pc));
+			tracker.lastAffinity = std::isfinite(affinity) ? affinity : 0.0f;
+			tracker.lastAffinityChange = Now();
+			Log::GetLog()->info("LivePositions: tracking tame of {} for {} ({})",
+			                    U8(dino->DescriptiveNameField()), tribe, via);
+		}
+		catch (const std::exception& e)
+		{
+			Log::GetLog()->warn("LivePositions taming tracking: {}", e.what());
+		}
+	}
+
+	DECLARE_HOOK(APrimalDinoCharacter_TakeDamage, float, APrimalDinoCharacter*, float, const FDamageEvent*, AController*, AActor*);
+	float Hook_APrimalDinoCharacter_TakeDamage(APrimalDinoCharacter* _this, float damage, const FDamageEvent* event,
+	                                          AController* instigator, AActor* causer)
+	{
+		float before = -1.0f, maxTorpor = 0.0f;
+		const bool candidate = g_tamingTrackingOn && _this && instigator && !g_taming.count(_this) &&
+		                       instigator->IsA(AShooterPlayerController::StaticClass());
+		if (candidate)
+			Torpor(_this, before, maxTorpor);
+		const float result = APrimalDinoCharacter_TakeDamage_original(_this, damage, event, instigator, causer);
+		float after = -1.0f;
+		if (candidate && Torpor(_this, after, maxTorpor) && after > before + 0.01f)
+			TrackTame(_this, instigator, "torpor");
+		return result;
+	}
+
+	DECLARE_HOOK(APrimalDinoCharacter_AddDinoToActiveTamingArray, void, APrimalDinoCharacter*, TWeakObjectPtr<AController>);
+	void Hook_APrimalDinoCharacter_AddDinoToActiveTamingArray(APrimalDinoCharacter* _this, TWeakObjectPtr<AController> player)
+	{
+		APrimalDinoCharacter_AddDinoToActiveTamingArray_original(_this, player);
+		if (g_tamingTrackingOn && _this && !g_taming.count(_this))
+		{
+			try { TrackTame(_this, player.Get(), "taming list"); }
+			catch (const std::exception& e) { Log::GetLog()->warn("LivePositions taming tracking: {}", e.what()); }
+		}
+	}
+
+	DECLARE_HOOK(APrimalDinoCharacter_ConsumeInventoryFoodItem, AShooterCharacter*, APrimalDinoCharacter*, UPrimalItem*,
+	             float*, bool, float*, float, bool);
+	AShooterCharacter* Hook_APrimalDinoCharacter_ConsumeInventoryFoodItem(APrimalDinoCharacter* _this, UPrimalItem* food,
+		float* affinity, bool keepItem, float* foodIncrease, float multiplier, bool wholeStack)
+	{
+		AShooterCharacter* feeder = APrimalDinoCharacter_ConsumeInventoryFoodItem_original(
+			_this, food, affinity, keepItem, foodIncrease, multiplier, wholeStack);
+		if (!g_tamingTrackingOn || !_this || g_taming.count(_this))
+			return feeder;
+		try
+		{
+			if (IsTamed(_this) || _this->IsConscious())
+				return feeder;
+			AController* controller = feeder ? feeder->ControllerField().Get() : nullptr;
+			if (!controller)
+				controller = _this->LastDamageEventInstigatorField().Get();
+			TrackTame(_this, controller, "feeding");
+		}
+		catch (const std::exception& e)
+		{
+			Log::GetLog()->warn("LivePositions taming tracking: {}", e.what());
+		}
+		return feeder;
+	}
+
 	DECLARE_HOOK(APrimalStructure_Die, bool, APrimalStructure*, float, FDamageEvent*, AController*, AActor*);
 	bool Hook_APrimalStructure_Die(APrimalStructure* _this, float dmg, FDamageEvent* ev, AController* killer, AActor* causer)
 	{
@@ -583,11 +775,16 @@ namespace
 	DECLARE_HOOK(APrimalCharacter_Destroyed, void, APrimalCharacter*);
 	void Hook_APrimalCharacter_Destroyed(APrimalCharacter* _this)
 	{
-		if (g_breedingTrackingOn && _this && _this->IsA(APrimalDinoCharacter::StaticClass()))
+		if (_this && _this->IsA(APrimalDinoCharacter::StaticClass()))
 		{
 			auto* dino = static_cast<APrimalDinoCharacter*>(_this);
-			std::erase(g_babies, dino);
-			std::erase(g_gestating, dino);
+			if (g_breedingTrackingOn)
+			{
+				std::erase(g_babies, dino);
+				std::erase(g_gestating, dino);
+			}
+			if (g_tamingTrackingOn)
+				g_taming.erase(dino);
 		}
 		APrimalCharacter_Destroyed_original(_this);
 	}
@@ -756,6 +953,16 @@ extern "C" __declspec(dllexport) void Plugin_Init()
 		}
 		Log::GetLog()->info("LivePositions: event log {}", g_events.string());
 	}
+	if (g_breedingTrackingOn || g_tamingTrackingOn)
+	{
+		g_dinoDestroyedHookOn = AsaApi::GetHooks().SetHook("APrimalCharacter.Destroyed()",
+			&Hook_APrimalCharacter_Destroyed, &APrimalCharacter_Destroyed_original);
+		if (!g_dinoDestroyedHookOn)
+		{
+			Log::GetLog()->warn("LivePositions: creature tracking disabled; cleanup hook unavailable");
+			g_breedingTrackingOn = g_tamingTrackingOn = false;
+		}
+	}
 	if (g_breedingTrackingOn)
 	{
 		auto& h = AsaApi::GetHooks();
@@ -764,9 +971,25 @@ extern "C" __declspec(dllexport) void Plugin_Init()
 		h.SetHook("APrimalDinoCharacter.BPOnGestationChange(bool)",
 		          &Hook_APrimalDinoCharacter_BPOnGestationChange,
 		          &APrimalDinoCharacter_BPOnGestationChange_original);
-		h.SetHook("APrimalCharacter.Destroyed()", &Hook_APrimalCharacter_Destroyed,
-		          &APrimalCharacter_Destroyed_original);
 		Log::GetLog()->info("LivePositions: breeding tracking hooks enabled");
+	}
+	if (g_tamingTrackingOn)
+	{
+		auto& h = AsaApi::GetHooks();
+		g_tameDamageHookOn = h.SetHook("APrimalDinoCharacter.TakeDamage(float,FDamageEvent&,AController*,AActor*)",
+			&Hook_APrimalDinoCharacter_TakeDamage, &APrimalDinoCharacter_TakeDamage_original);
+		g_tameListHookOn = h.SetHook(
+			"APrimalDinoCharacter.AddDinoToActiveTamingArray(TWeakObjectPtr<AController,FWeakObjectPtr>)",
+			&Hook_APrimalDinoCharacter_AddDinoToActiveTamingArray, &APrimalDinoCharacter_AddDinoToActiveTamingArray_original);
+		g_tameFeedHookOn = h.SetHook(
+			"APrimalDinoCharacter.ConsumeInventoryFoodItem(UPrimalItem*,float*,bool,float*,float,bool)",
+			&Hook_APrimalDinoCharacter_ConsumeInventoryFoodItem, &APrimalDinoCharacter_ConsumeInventoryFoodItem_original);
+		g_tamingTrackingOn = g_tameDamageHookOn || g_tameListHookOn || g_tameFeedHookOn;
+		if (g_tamingTrackingOn)
+			Log::GetLog()->info("LivePositions: wild tame tracking enabled (torpor {}, taming list {}, feeding {})",
+			                    g_tameDamageHookOn, g_tameListHookOn, g_tameFeedHookOn);
+		else
+			Log::GetLog()->warn("LivePositions: wild tame tracking disabled; no taming hook available");
 	}
 	Log::GetLog()->info("LivePositions: writing {} every {}s", g_out.string(), g_interval);
 }
@@ -798,6 +1021,23 @@ extern "C" __declspec(dllexport) void Plugin_Unload()
 		h.DisableHook("APrimalDinoCharacter.BeginPlay()", &Hook_APrimalDinoCharacter_BeginPlay);
 		h.DisableHook("APrimalDinoCharacter.BPOnGestationChange(bool)",
 		              &Hook_APrimalDinoCharacter_BPOnGestationChange);
+	}
+	if (g_tamingTrackingOn)
+	{
+		auto& h = AsaApi::GetHooks();
+		if (g_tameDamageHookOn)
+			h.DisableHook("APrimalDinoCharacter.TakeDamage(float,FDamageEvent&,AController*,AActor*)",
+			              &Hook_APrimalDinoCharacter_TakeDamage);
+		if (g_tameListHookOn)
+			h.DisableHook("APrimalDinoCharacter.AddDinoToActiveTamingArray(TWeakObjectPtr<AController,FWeakObjectPtr>)",
+			              &Hook_APrimalDinoCharacter_AddDinoToActiveTamingArray);
+		if (g_tameFeedHookOn)
+			h.DisableHook("APrimalDinoCharacter.ConsumeInventoryFoodItem(UPrimalItem*,float*,bool,float*,float,bool)",
+			              &Hook_APrimalDinoCharacter_ConsumeInventoryFoodItem);
+	}
+	if (g_dinoDestroyedHookOn)
+	{
+		auto& h = AsaApi::GetHooks();
 		h.DisableHook("APrimalCharacter.Destroyed()", &Hook_APrimalCharacter_Destroyed);
 	}
 }

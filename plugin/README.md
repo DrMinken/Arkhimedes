@@ -27,12 +27,17 @@ unavailable until it supports the new server build; do not force-load an incompa
 | `StructureEvents` | `false` | Structure changes |
 | `ResourceTracking` | `true` | Harvest type and location events |
 | `BreedingTracking` | `false` | Baby and gestation tracking |
+| `TamingTracking` | `false` | Wild-dino torpor and taming progress for enabled tribe overlays |
 | `TimeTracking` | `true` | In-game clock and day |
 | `WeatherTracking` | `true` | Weather and temperature |
 | `PlayerDetails` | `true` | Level, XP, attributes and equipped gear |
 
 Change one option at a time and verify it on your server. Some hooks depend on game/AsaApi internals
 and may need to be disabled after an ARK update. Restart the ARK server after changing the config.
+Taming tracking is opt-in. It records a wild dino after a player-caused hit increases torpor, then
+reports torpor, affinity progress, and a measured ETA after at least two affinity increases. Current
+taming effectiveness is not reported because the available fields do not establish a validated
+effectiveness calculation; verify it in-game before relying on an estimate.
 
 Crafting counts completions, not output units: ARK's notification can report the whole destination
 stack. Crafting without a known player is listed separately. Older crafting events are kept in

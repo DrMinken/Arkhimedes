@@ -705,6 +705,28 @@ def clean_live(data):
     if isinstance(breeding, dict):
         result["breeding"] = {"sampled": int(breeding.get("sampled") or 0),
                               "babies": breeding_list("babies"), "gestating": breeding_list("gestating")}
+
+    taming = []
+    for dino in (data.get("taming") or [])[:300] if isinstance(data.get("taming"), list) else []:
+        if not isinstance(dino, dict) or not dino.get("species"):
+            continue
+        item = {"species": str(dino["species"])[:64], "tribe": str(dino.get("tribe") or "")[:64]}
+        if _num(dino.get("id"), 1, 9e15):
+            item["id"] = int(dino["id"])
+        if _num(dino.get("level"), 1, 100000):
+            item["level"] = int(dino["level"])
+        for key in ("torpor", "max_torpor"):
+            if _num(dino.get(key), 0, 1e9):
+                item[key] = round(float(dino[key]), 2)
+        if _num(dino.get("progress"), 0, 1):
+            item["progress"] = float(dino["progress"])
+        if _num(dino.get("eta_seconds"), 0, 604800):
+            item["eta_seconds"] = int(dino["eta_seconds"])
+        if dino.get("player"):
+            item["player"] = str(dino["player"])[:64]
+        taming.append(item)
+    if "taming" in data:
+        result["taming"] = taming
     return result
 
 
@@ -1001,9 +1023,9 @@ def known_tribes(store):
 
 FEED_SECTION = {"craft": "crafting", "death": "deaths", "tame_lost": "deaths", "kill": "deaths", "tame": "dinos",
                 "birth": "breeding", "gestation": "breeding"}
-OVERLAY_TRIBE_SECTION = {"profile": "overview", "map": "map", "tame": "dinos", "birth": "breeding",
-                         "death": "deaths", "kill": "deaths", "join": "overview", "craft": "crafting",
-                         "server": "server"}
+OVERLAY_TRIBE_SECTION = {"profile": "overview", "map": "map", "tame": "dinos", "taming": "dinos", "birth": "breeding",
+                         "breeding": "breeding", "death": "deaths", "kill": "deaths", "join": "overview",
+                         "craft": "crafting", "server": "server"}
 OVERLAY_EVENT_FEATURE = {"tame": "tame", "tame_lost": "death", "tame_starved": "death", "death": "death",
                          "kill": "kill", "birth": "birth", "gestation": "birth", "join": "join", "leave": "join",
                          "craft": "craft", "build": "server", "destroyed": "server", "tribe_log": "server"}
@@ -1020,14 +1042,17 @@ def overlay_event_for_member(event, names):
     return any(isinstance(name, str) and name.casefold() in names for name in candidates)
 
 
-def member_overlay_view(res, member, aliases, features, instance):
-    """Return only this player's allowed overlay data, never the surrounding tribe/server summary."""
+def member_overlay_view(res, member, aliases, features, instance, tribe):
+    """Return personal overlay data and only explicitly allowed, tribe-filtered breeding data."""
     names = {str(name).casefold() for name in aliases if name}
     names.add(member.casefold())
     allowed = set(features)
     feed = [event for event in res.get("feed", [])
             if OVERLAY_EVENT_FEATURE.get(event.get("type")) in allowed and overlay_event_for_member(event, names)]
-    result = {"instance": instance, "member": member, "features": sorted(allowed), "feed": feed}
+    live_names = {str(p.get("name") or "").casefold() for p in (res.get("live") or {}).get("players") or []}
+    online_names = {str(n).casefold() for n in (res.get("overview") or {}).get("online") or []}
+    result = {"instance": instance, "member": member, "features": sorted(allowed), "feed": feed,
+              "online": bool(names & (live_names | online_names))}
     if "profile" in allowed:
         result["profile"] = next((p for p in res.get("players", []) if p.get("name", "").casefold() == member.casefold()), None)
     if "map" in allowed:
@@ -1042,6 +1067,27 @@ def member_overlay_view(res, member, aliases, features, instance):
             point["online"] = is_live
         result["map"] = {"name": world.get("map"), "cal": world.get("cal"),
                          "position": point}
+    if "breeding" in allowed:
+        breeding = (res.get("live") or {}).get("breeding") or {}
+        tribe_key = tribe.casefold()
+
+        def tribe_breeding(key):
+            return [{k: dino[k] for k in ("name", "species", "progress") if k in dino}
+                    for dino in breeding.get(key, [])
+                    if tribe_key and isinstance(dino, dict)
+                    and str(dino.get("tribe") or "").casefold() == tribe_key]
+
+        result["breeding"] = {"sampled": breeding.get("sampled"),
+                              "babies": tribe_breeding("babies"),
+                              "gestating": tribe_breeding("gestating")}
+    if "taming" in allowed:
+        taming = (res.get("live") or {}).get("taming") or []
+        tribe_key = tribe.casefold()
+        fields = ("id", "species", "level", "torpor", "max_torpor", "progress", "eta_seconds", "player")
+        result["taming"] = [{k: dino[k] for k in fields if k in dino}
+                            for dino in taming
+                            if tribe_key and isinstance(dino, dict)
+                            and str(dino.get("tribe") or "").casefold() == tribe_key]
     return result
 
 
@@ -1125,12 +1171,20 @@ def map_data(store, inst, online, maps, hours=24, live=None, geo=None, override=
             "live": live_view(live)}
 
 
+def _version_tuple(version):
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", version):
+        return ()
+    return tuple(map(int, version.split(".")))
+
+
 def game_status(ev):
     """Installed vs newest ARK server build as reported by the agent's hourly check."""
     if not ev:
         return None
     build, latest = str(ev.get("build") or ""), str(ev.get("latest") or "")
     newer = build.isdigit() and latest.isdigit() and int(latest) > int(build)
+    version_parts = _version_tuple(ev.get("version"))
+    newer = newer or bool(version_parts and _version_tuple(ev.get("latest_version")) > version_parts)
     notes_version = ev.get("latest_version") if newer else ev.get("version")
     notes_url = patch_notes.link(notes_version, ev.get("notes_heading"))
     return {"version": ev.get("version"), "build": build or None, "installed": ev.get("installed"),
@@ -1855,8 +1909,10 @@ class Handler(BaseHTTPRequestHandler):
         res = summary(self.server.store, instance, 24, self.server.maps, live,
                       self.server.geo.get(mapname), self.server.map_override,
                       tribe=tribe, members=info.get("members", ()))
+        if "taming" in features and live is not None and res["live"] is not None:
+            res["live"]["taming"] = live.get("taming", [])
         aliases = info.get("aliases", {}).get(key, {member})
-        return self._send(200, member_overlay_view(res, member, aliases, features, instance))
+        return self._send(200, member_overlay_view(res, member, aliases, features, instance, tribe))
 
     def _tribe_get(self, path, q, token):
         """Everything a secret tribe link can read: only that tribe, only the sections the admin allowed."""

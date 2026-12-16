@@ -8,7 +8,8 @@ from datetime import date
 
 SECTIONS = ("overview", "map", "discovery", "resources", "dinos", "breeding", "deaths", "crafting", "history",
             "kiosk", "leaderboard", "server")
-OVERLAY_FEATURES = ("profile", "map", "tame", "birth", "death", "kill", "join", "craft", "server")
+OVERLAY_FEATURES = ("profile", "map", "tame", "birth", "breeding", "taming", "death", "kill", "join", "craft",
+                    "server")
 DEFAULT_SECTIONS = ("overview", "map", "discovery", "resources", "dinos", "breeding", "deaths", "crafting",
                     "history", "kiosk")
 # page tab -> section that must be on for a tribe link to show it

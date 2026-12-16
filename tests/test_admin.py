@@ -1,6 +1,7 @@
 import os
 import shutil
 import tempfile
+import time
 import unittest
 
 from arkhimedes import agent
@@ -152,8 +153,10 @@ class TribeLinkTests(unittest.TestCase):
         self.assertFalse(rowan["enabled"])
         self.assertEqual(self.links.find_member(rowan["token"])[1]["name"], "Rowan")
 
-        self.links.configure_overlay("Hogs", ["overview", "map", "deaths"], True,
-                                     ["profile", "map", "death"], ["ROWAN"])
+        self.links.configure_overlay("Hogs", ["overview", "map", "deaths", "breeding"], True,
+                                     ["profile", "map", "death", "breeding", "taming"], ["ROWAN"])
+        self.assertIn("breeding", self.links.all()["Hogs"]["overlay_features"])
+        self.assertIn("taming", self.links.all()["Hogs"]["overlay_features"])
         self.assertTrue(self.links.find_member(rowan["token"])[1]["enabled"])
         self.assertFalse(self.links.find_member(mira["token"])[1]["enabled"])
         self.assertTrue(self.links.find_member(rowan["token"])[2])
@@ -177,16 +180,42 @@ class TribeLinkTests(unittest.TestCase):
                      {"id": "3", "type": "kill", "killer": {"kind": "player", "name": "Rowan"},
                       "victim": {"kind": "player", "name": "Mira"}}],
             "live": {"players": [{"name": "Rowan", "x": 1, "y": 2},
-                                 {"name": "Mira", "x": 3, "y": 4}]},
+                                 {"name": "Mira", "x": 3, "y": 4}],
+                     "taming": [{"id": 11, "species": "Rex", "level": 90, "tribe": "Hogs",
+                                 "player": "Rowan", "torpor": 500, "max_torpor": 1000,
+                                 "progress": 0.4, "eta_seconds": 3600, "private": "drop"},
+                                {"id": 12, "species": "Rex", "level": 80, "tribe": "Solo",
+                                 "progress": 0.7}],
+                     "breeding": {"sampled": 123,
+                                  "babies": [{"name": "Rexy", "species": "Rex", "tribe": "Hogs",
+                                              "progress": 0.4, "x": 1, "secret": "drop"},
+                                             {"name": "Solo baby", "species": "Rex", "tribe": "Solo",
+                                              "progress": 0.8},
+                                             {"name": "Wild baby", "species": "Rex", "progress": 0.2}],
+                                  "gestating": [{"name": "Maia", "species": "Maewing", "tribe": "hogs",
+                                                 "progress": 0.65}]}},
             "world": {"map": "Island", "cal": {"image": "Island.png"},
                       "players": [{"name": "Rowan", "x": 5, "y": 6},
                                   {"name": "Mira", "x": 7, "y": 8}]},
         }
         out = member_overlay_view(res, "Rowan", {"Rowan", "rowan-platform"},
-                                  {"profile", "map", "tame", "death", "kill"}, "A")
+                                  {"profile", "map", "tame", "death", "kill", "breeding", "taming"}, "A", "Hogs")
         self.assertEqual(out["profile"]["tames"], 3)
         self.assertEqual([e["id"] for e in out["feed"]], ["1", "3"])
         self.assertEqual(out["map"]["position"]["name"], "Rowan")
+        self.assertEqual(out["breeding"]["babies"], [{"name": "Rexy", "species": "Rex", "progress": 0.4}])
+        self.assertEqual(out["breeding"]["gestating"], [{"name": "Maia", "species": "Maewing", "progress": 0.65}])
+        self.assertNotIn("secret", out["breeding"]["babies"][0])
+        self.assertEqual(out["taming"], [{"id": 11, "species": "Rex", "level": 90, "torpor": 500.0,
+                                          "max_torpor": 1000.0, "progress": 0.4,
+                                          "eta_seconds": 3600, "player": "Rowan"}])
+        without_breeding = member_overlay_view(res, "Rowan", {"Rowan"}, {"profile"}, "A", "Hogs")
+        self.assertNotIn("breeding", without_breeding)
+        self.assertNotIn("taming", without_breeding)
+        self.assertTrue(without_breeding["online"])
+        offline = member_overlay_view({**res, "live": {"players": [{"name": "Mira"}]}, "overview": {"online": ["Mira"]}},
+                                      "Rowan", {"Rowan"}, {"profile"}, "A", "Hogs")
+        self.assertFalse(offline["online"])
         self.assertFalse(overlay_event_for_member({"type": "birth", "tribe": "Hogs"}, {"rowan"}))
 
     def test_overlay_route_is_lan_only_or_member_token_scoped(self):
@@ -207,6 +236,27 @@ class TribeLinkTests(unittest.TestCase):
         code, page, _ = request("/overlay?member=member-code")
         self.assertEqual(code, 200)
         self.assertIn(b'<html lang="en" class="overlay">', page)
+
+    def test_member_overlay_route_delivers_only_fresh_tribe_taming(self):
+        from types import SimpleNamespace
+
+        self.store.ingest("A", [{"id": "1", "t": 100, "type": "start"}],
+                          {"players": [], "tribes": [{"name": "Hogs", "members": ["Rowan"]}]})
+        token = self.links.sync_members({"Hogs": {"characters": {"Rowan"}}})["Hogs"]["overlay_members"]["rowan"]["token"]
+        self.links.configure_overlay("Hogs", ["dinos"], True, ["taming"], ["Rowan"])
+        live = {"recv": time.time(), "taming": [{"id": 1, "species": "Rex", "tribe": "Hogs"},
+                                              {"id": 2, "species": "Raptor", "tribe": "Solo"}]}
+        h = Handler.__new__(Handler)
+        h.server = SimpleNamespace(tribes=self.links, store=self.store, live={"A": live},
+                                   maps={}, geo={}, map_override={})
+        h._locked = lambda: False
+        h._send = lambda code, body: (code, body)
+
+        code, result = h._member_overlay({"instance": ["A"]}, token)
+        self.assertEqual(code, 200)
+        self.assertEqual(result["taming"], [{"id": 1, "species": "Rex"}])
+        live["recv"] = 0
+        self.assertEqual(h._member_overlay({"instance": ["A"]}, token)[1]["taming"], [])
 
     def test_tribe_view_hides_other_tribes_and_server_info(self):
         res = {"tribes": [{"name": "Hogs"}, {"name": "Solo"}],

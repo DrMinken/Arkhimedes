@@ -6,6 +6,7 @@
  "StructureEvents": false,
  "ResourceTracking": true,
  "BreedingTracking": false,
+ "TamingTracking": false,
  "TimeTracking": true,
  "WeatherTracking": true,
  "PlayerDetails": true

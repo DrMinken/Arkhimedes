@@ -508,12 +508,13 @@ def game_version(cfg, inst, known):
     pending = latest.isdecimal() and int(latest) > int(have["build"])
     new_version = known.get("new_version") if pending and known.get("version_for") == latest else None
     current_parts = _version_parts(have["version"])
-    if pending and _version_parts(new_version) <= current_parts:
+    # The steamcmd.net mirror can lag Steam by hours; official servers running a newer version also mean an update.
+    if (pending or current_parts) and _version_parts(new_version) <= current_parts:
         new_version = None
         try:
             official = official_version()
             if _version_parts(official) > current_parts:
-                new_version = official
+                new_version, pending = official, True
                 known.update(new_version=official, version_for=latest)
         except (OSError, ValueError, TypeError) as exc:
             print("agent update-check: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
