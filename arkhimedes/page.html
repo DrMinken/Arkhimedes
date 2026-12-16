@@ -321,6 +321,8 @@ nav .nbadge{background:var(--red);color:#fff;border-radius:99px;font-size:10px;f
 .mbox{width:min(420px,100%);display:flex;flex-direction:column;gap:10px}.mbox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
 .mbox .fin{width:100%}.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;padding:0 4px}
 .tribehd h2,.tcard h3{display:flex;align-items:center;gap:8px;margin:0}.tribehd h2 svg,.tcard h3 svg{width:20px;height:20px;flex:none}.tcoll{display:flex;flex-wrap:wrap;gap:4px}.tcoll b{margin-left:6px}.tcoll img{width:20px;height:20px;vertical-align:middle;margin-right:4px}
+.ov-member{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:4px 6px;border-bottom:1px solid var(--line)}
+.ov-member label{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .tbadge{background:var(--acc);color:#000;border-radius:999px;padding:2px 10px;font-weight:700;font-size:12px}
 .tlist{display:grid;gap:12px}.tcard{display:grid;gap:8px}.tcard .thd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .tlink{display:flex;gap:6px;flex-wrap:wrap}.tlink .fin{flex:1 1 260px;font-family:monospace;font-size:12px}
@@ -388,6 +390,51 @@ td.dt-act,th.dt-act{text-align:right;white-space:nowrap;width:1%}
 .astrip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.gv[hidden]{display:none}
 .cchip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);font-size:12.5px}
 .cchip b{font-weight:700}.cchip .dot{margin:0 2px 0 6px}
+/* OBS source: the document and canvas stay transparent; only event cards get a translucent surface. */
+html.overlay,body.overlay{background:transparent!important;background-image:none!important}
+body.overlay{min-height:100vh;overflow:hidden}
+body.overlay>header,body.overlay>nav,body.overlay>main{display:none!important}
+#ov-root{position:fixed;inset:0;pointer-events:none;overflow:hidden;color:var(--fg);font-size:calc(14px * var(--ov-scale,1))}
+#ov-info{position:absolute;top:2.5vh;left:2.5vw;display:flex;align-items:center;gap:.55em;padding:.35em .7em;border:1px solid rgba(46,230,168,.32);border-radius:999px;background:rgba(6,10,15,.72);backdrop-filter:blur(8px);font-size:.92em}
+#ov-info[hidden],#ov-tally[hidden],#ov-error[hidden]{display:none}
+#ov-info .ov-dot{width:.55em;height:.55em;border-radius:50%;background:var(--acc);box-shadow:0 0 .8em var(--acc)}
+#ov-tally{position:absolute;top:2.5vh;right:2.5vw;display:flex;gap:.4em;flex-wrap:wrap;justify-content:flex-end}
+.ov-stat{padding:.35em .7em;border:1px solid var(--line);border-radius:999px;background:rgba(6,10,15,.72);backdrop-filter:blur(8px);color:var(--dim);font-size:.86em}
+.ov-stat b{color:var(--fg)}
+#ov-stack{position:absolute;bottom:3vh;display:flex;flex-direction:column-reverse;gap:.65em;width:min(34em,calc(100vw - 3em));max-height:88vh}
+#ov-root[data-side="left"] #ov-stack{left:2.5vw;align-items:flex-start}
+#ov-root[data-side="right"] #ov-stack{right:2.5vw;align-items:flex-end}
+.ov-card{position:relative;width:100%;overflow:hidden;border:1px solid rgba(255,255,255,.13);border-left:4px solid var(--ov-accent,var(--acc));border-radius:12px;background:rgba(6,10,15,.82);backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.24);animation:ov-enter .55s cubic-bezier(.2,1.15,.4,1) both}
+#ov-root[data-side="right"] .ov-card{border-left-width:1px;border-right:4px solid var(--ov-accent,var(--acc));animation-name:ov-enter-right}
+.ov-row{display:flex;align-items:center;gap:.75em;padding:.75em .9em .85em}
+.ov-icon{flex:none;width:2.35em;height:2.35em;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--ov-accent,var(--acc)) 17%,transparent);color:var(--ov-accent,var(--acc));font-weight:800;font-size:1.05em}
+.ov-icon svg{width:1.35em;height:1.35em}
+.ov-copy{min-width:0;flex:1}
+.ov-kicker{color:var(--ov-accent,var(--acc));font-size:.72em;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.ov-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.12em;font-weight:750;line-height:1.3}
+.ov-detail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c0cccf;font-size:.88em}
+.ov-meta{color:var(--dim);font-size:.76em;white-space:nowrap}
+.ov-meter{position:absolute;bottom:0;left:0;height:2px;width:100%;background:var(--ov-accent,var(--acc));transform-origin:left;animation:ov-time linear forwards}
+#ov-root[data-side="right"] .ov-meter{left:auto;right:0;transform-origin:right}
+.ov-card.out{animation:ov-exit .35s ease forwards}
+@keyframes ov-enter{from{opacity:0;transform:translateX(-110%) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ov-enter-right{from{opacity:0;transform:translateX(110%) scale(.98)}to{opacity:1;transform:none}}
+@keyframes ov-exit{to{opacity:0;transform:translateY(12px)}}
+@keyframes ov-time{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#ov-error{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:.5em .8em;border:1px solid rgba(255,100,112,.35);border-radius:8px;background:rgba(6,10,15,.78);color:#ffc0c4;font-size:.9em}
+#ov-mapbox{position:absolute;bottom:3vh;width:clamp(150px,19vw,240px);aspect-ratio:1;border:2px solid rgba(46,230,168,.65);border-radius:14px;overflow:hidden;background:rgba(6,10,15,.72);box-shadow:0 10px 28px rgba(0,0,0,.24)}
+#ov-root[data-side="left"] #ov-mapbox{right:2.5vw}
+#ov-root[data-side="right"] #ov-mapbox{left:2.5vw}
+#ov-mapbox.circle{border-radius:50%}#ov-mapbox canvas{display:block;width:100%;height:100%}
+.ov-compass{position:absolute;top:7%;right:8%;color:#fff;font-size:.72em;font-weight:800;text-shadow:0 1px 5px #000}
+.ov-map-caption{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:84%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.2em .6em;border-radius:999px;background:rgba(6,10,15,.75);color:#fff;font-size:.72em}
+#ov-coords{position:absolute;left:50%;bottom:calc(50% - min(36vmin,280px) - 2.4em);transform:translateX(-50%);padding:.35em .8em;border:1px solid rgba(46,230,168,.32);border-radius:999px;background:rgba(6,10,15,.75);color:var(--fg);font-size:.85em}
+#ov-coords[hidden]{display:none}
+#ov-root.map-only #ov-info,#ov-root.map-only #ov-tally,#ov-root.map-only #ov-stack{display:none}
+#ov-root.map-only #ov-mapbox{left:50%;right:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(72vmin,560px);border-radius:14px}
+#ov-root.map-only #ov-mapbox.circle{border-radius:50%}
+#ov-root:not(.map-only) #ov-coords{position:absolute;left:2.5vw;bottom:calc(3vh - 2em);transform:none}
+@media(prefers-reduced-motion:reduce){.ov-card,.ov-card.out,.ov-meter{animation-duration:.01ms!important}}
 </style></head><body>
 <header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst" aria-label="Server"></select><span class="iname" id="instname"></span><span class="tbadge" id="tname" hidden></span><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="kbtn" id="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button><div class="hright"><button class="gv" id="gamever" onclick="go('server')" hidden></button><div class="acct" id="acct" hidden></div></div></header>
 <nav id="tabs"></nav>
@@ -395,6 +442,8 @@ td.dt-act,th.dt-act{text-align:right;white-space:nowrap;width:1%}
 <script>
 const TT=new URLSearchParams(location.search).get('tribe')||'';
 const TU=u=>TT?u+(u.includes('?')?'&':'?')+'t='+encodeURIComponent(TT):u;
+const OVERLAY=location.pathname==='/overlay';
+const OVERLAY_MEMBER=new URLSearchParams(location.search).get('member')||'';
 let VIEWED=false;
 const TABS=[['overview','Overview','home'],['map','Map','map'],['resources','Resources','resource'],['dinos','Dinos','paw'],['breeding','Breeding','dna'],['daily','Daily','clock'],['server','Server','server'],['tribes','Tribes','flag'],['players','Players','users'],['awards','Awards','star'],['tames','Tames & losses','heart'],['crafting','Crafting','hammer'],['feed','Activity','pulse'],['leaderboard','Leaderboard','star'],['history','History','search'],['kiosksetup','Kiosk setup','tv'],['admin','Admin','shield']];
 let TAB='overview', PROFILE='', D=null, SORT={};
@@ -1381,7 +1430,9 @@ function kioskSetupTab(m,force){ if(!force&&document.getElementById('ks')) retur
     <label><input type="checkbox" data-o="fx" ${K.fx?'checked':''}>Use a different transition for each kind of news</label>
     <label><input type="checkbox" data-o="sound" ${K.sound?'checked':''}>Play a short news sound with each story</label>
     <label>Volume <input type="range" min="0" max="100" data-o="volume" value="${K.volume}" style="accent-color:var(--acc)"> <button type="button" data-ks="testsound">${svg(IC.vol)} Test sound</button></label>
-    <p class="muted">Browsers only play sound after someone clicks the page once, so the kiosk shows a button for that. The kiosk shows <b>${esc((svOf(SV.kiosk)||{}).name||'the server picked in the header')}</b>${tabOn('admin')?' – change it on the <a href="#admin">Admin</a> page':''}.</p></div>
+    <p class="muted">Need a transparent OBS layer? <button type="button" data-ks="copyoverlay">Copy overlay link for this server</button></p>
+    <p class="muted">Browsers only play sound after someone clicks the page once, so the kiosk shows a button for that. The kiosk shows <b>${esc((svOf(SV.kiosk)||{}).name||'the server picked in the header')}</b>${tabOn('admin')?' – change it on the <a href="#admin">Admin</a> page':''}.</p>
+    <p class="muted">${TT?'Ask your tribe admin to enable a personal OBS overlay link for you.':'For a transparent OBS layer, copy the server overlay URL. Tribe members use personal links from their admin.'} ${TT?'':`<button type="button" data-ks="copyoverlay">Copy server overlay link</button>`}</p></div>
   <div class="ks-bar"><button class="pri" data-ks="save">Save settings</button><button data-ks="reset">Undo changes</button><button data-ks="preview">Open kiosk with a news preview</button><span class="muted" id="ksmsg"></span></div></div>`;
   const w=document.getElementById('ks');
   w.onchange=e=>{ const t=e.target; if(t.dataset.g) K[t.dataset.g][t.dataset.k]=t.checked;
@@ -1391,6 +1442,8 @@ function kioskSetupTab(m,force){ if(!force&&document.getElementById('ks')) retur
     if(a==='quiet'){ const big=['tame','tame_lost','death','kill_player','kill_tame','birth']; for(const [k] of KTYPES){ K.news[k]=big.includes(k); K.ticker[k]=big.includes(k)||k==='join'; K.focus[k]=big.includes(k); } return kRerender(m,'Unsaved changes'); }
     if(a==='reset'){ KDRAFT=null; return kRerender(m,''); }
     if(a==='preview'){ location.href='?demo#kiosk'; return; }
+    if(a==='copyoverlay'){ const u=location.origin+'/overlay?server='+encodeURIComponent(curInst());
+      try{ await navigator.clipboard.writeText(u); kSetMsg('OBS overlay link copied ✓'); }catch{ prompt('Copy this OBS overlay link:',u); } return; }
     if(a==='testsound'){ const ac=kAudio(); if(ac) (ac.state==='running'?Promise.resolve():ac.resume()).then(()=>kSound('breaking',K)); return; }
     if(a==='save') kSave(m); }; }
 function kSetMsg(t){ const el=document.getElementById('ksmsg'); if(el) el.textContent=t; }
@@ -1730,25 +1783,28 @@ async function adminSubmit(e){ const f=e.target; e.preventDefault(); const fd=ne
   if(f.dataset.form==='pw'){ if(fd.get('password')!==fd.get('again')) return aMsg('The passwords do not match.'); if(await aUserOp({op:'password',user:AS.data.me.user,password:fd.get('password')},'Password changed ✓')) f.reset(); }
   if(f.dataset.form==='add'){ if(await aUserOp({op:'add',user:String(fd.get('user')).trim(),password:fd.get('password'),owner:fd.get('owner')==='on',perms:fd.getAll('perm')},'Admin added ✓')) f.reset(); } }
 const SECS=[['overview','Overview & players'],['map','Live map'],['discovery','Map discovery'],['resources','Resources'],['dinos','Dinos & tames'],['breeding','Breeding'],['deaths','Deaths & kills'],['crafting','Crafting'],['history','Activity & history'],['kiosk','Kiosk'],['leaderboard','Leaderboard (counts only)'],['server','Server info']];
+const OV_FEATURES=[['profile','Personal stats'],['map','Live map marker'],['tame','Tame events'],['birth','Birth events'],['death','Deaths & tame losses'],['kill','Kill-feed events'],['join','Join/leave events'],['craft','Crafting events'],['server','Server events']];
 const PERM_LABELS={servers:'Server names & clusters',restart:'Restart servers',console:'Console',mods:'Mods',tabs:'Visible tabs & public page',tribes:'Tribe pages',kiosk:'Kiosk setup',pins:'Map pins'};
 const tribeUrl=t=>location.origin+location.pathname+'?tribe='+encodeURIComponent(t.token);
+const overlayMemberUrl=m=>location.origin+'/overlay?member='+encodeURIComponent(m.token);
 const trSrv=t=>(t.servers||[]).map(i=>esc(svOf(i)?.name||i)).join(', ')||'not seen on a server yet';
 function aTribes(){ const L=AS.data.tribes||[], S=AS.data.servers||[];
   return dtable('atr',{title:'Tribe pages',sub:`${L.length} tribe${L.length===1?'':'s'} · ${L.filter(t=>t.token).length} with a link`,ph:'Search tribe or member…',find:t=>[t.name,...(t.members||[])].join(' '),
     empty:'No tribes yet – they appear when the agent reports the tribe list.',
-    note:'<p class="muted">Give each tribe a secret link to its own page. It only shows that tribe\'s players, dinos, discoveries and resources – never other tribes. Use the edit button to choose what each tribe can see.</p>',
+    note:'<p class="muted">Tribe pages are scoped to one tribe. OBS overlays are opt-in: enable a tribe, choose its allowed features, then enable individual member links. Each member link only returns that player’s own data.</p>',
     icon:t=>icBox('flag',t.token?'':'blue'),
     filters:[{k:'ln',label:'Link',opts:[['1','Has a link'],['0','No link yet']],test:(t,v)=>!!t.token===(v==='1')},...(S.length>1?[{k:'srv',label:'Server',opts:S.map(s=>[s.instance,s.name]),test:(t,v)=>(t.servers||[]).includes(v)}]:[])],
     cols:[{h:'Tribe',k:'name',f:t=>`<b>${esc(t.name)}</b><small>${trSrv(t)} · ${(t.members||[]).length} member${(t.members||[]).length===1?'':'s'}${t.dinos!=null?' · '+t.dinos+' dinos':''}</small>`},
       {h:'Link',k:'token',sv:t=>t.token?1:0,f:t=>t.token?'<span class="pill ok">on</span>':'<span class="pill">off</span>'},
       {h:'Can see',k:'secs',sv:t=>t.sections.length,f:t=>`${t.sections.length} of ${SECS.length} sections<small>${t.sections.includes('kiosk')?'Own kiosk on':'No kiosk'}</small>`},
+      {h:'OBS overlay',k:'overlay_enabled',sv:t=>t.overlay_enabled?1:0,f:t=>`${t.overlay_enabled?'<span class="pill ok">on</span>':'<span class="pill">off</span>'}<small>${(t.overlay_members||[]).filter(m=>m.enabled).length} member links</small>`},
       {h:'Views',k:'views',n:1,sv:t=>t.stats?.views||0,f:t=>t.token?`${t.stats?.views||0}<small>${t.stats?.week||0} this week</small>`:'–'},
       {h:'Last opened',k:'last',sv:t=>t.stats?.last||0,f:t=>t.token?(t.stats?.last?ago(t.stats.last):'never'):'–'}],
     actions:t=>{ const u=t.token?tribeUrl(t):'';
       return (t.token?ibtn('copy','Copy link',`data-a="tcopy" data-u="${esc(u)}"`)+ibtn('tv',t.sections.includes('kiosk')?'Copy kiosk link':'Kiosk is turned off for this tribe',t.sections.includes('kiosk')?`data-a="tcopy" data-u="${esc(u)}#kiosk"`:'disabled')
         :ibtn('link','Create link',`data-a="tlink" data-tn="${esc(t.name)}"`))+ibtn('edit','Edit '+t.name,`data-a="tedit" data-tn="${esc(t.name)}"`); },
     rows:L}); }
-function tribeDrawer(name){ const t=(AS.data.tribes||[]).find(x=>x.name===name); if(!t) return drawerClose(); const S=new Set(t.sections), st=t.stats||{}, u=t.token?tribeUrl(t):'';
+function tribeDrawer(name){ const t=(AS.data.tribes||[]).find(x=>x.name===name); if(!t) return drawerClose(); const S=new Set(t.sections), OF=new Set(t.overlay_features||[]), st=t.stats||{}, u=t.token?tribeUrl(t):'', OM=t.overlay_members||[];
   const w=drawer(`${dwHead(icBox('flag'),t.name,`${trSrv(t)} · ${(t.members||[]).length} member${(t.members||[]).length===1?'':'s'}`)}
     <h3>Secret link</h3>${t.token?`<input class="fin" readonly value="${esc(u)}" onclick="this.select()">
       <div class="ks-bar" style="margin:0;padding:0;border:0"><button data-a="tcopy" data-u="${esc(u)}">Copy link</button>${S.has('kiosk')?`<button data-a="tcopy" data-u="${esc(u)}#kiosk">Copy kiosk link</button>`:''}<button data-a="tnew" data-tn="${esc(t.name)}">New code</button><button data-a="trevoke" data-tn="${esc(t.name)}" class="lnk" style="color:var(--red)">Turn off</button></div>
@@ -1756,9 +1812,16 @@ function tribeDrawer(name){ const t=(AS.data.tribes||[]).find(x=>x.name===name);
       <p class="muted" style="margin:0"><b>New code</b> makes a fresh link and stops the old one working.</p>`
      :`<p class="muted" style="margin:0">No link yet – the tribe cannot see its page.</p><div><button class="pri" data-a="tlink" data-tn="${esc(t.name)}">Create link</button></div>`}
     <form style="display:flex;flex-direction:column;gap:10px;flex:1"><h3>What they can see</h3><div class="chk">${SECS.map(([k,l])=>`<label><input type="checkbox" name="sec" value="${k}" ${S.has(k)?'checked':''}>${l}</label>`).join('')}</div>
+    <h3>OBS overlay access</h3><div class="chk"><label><input type="checkbox" name="overlay_enabled" ${t.overlay_enabled?'checked':''}>Enable personal overlays for this tribe</label></div>
+    <p class="muted" style="margin:0">New members and new overlay links start disabled. Members can change display options in their URL, but cannot enable features that are not checked here and allowed above.</p>
+    <div class="chk">${OV_FEATURES.map(([k,l])=>`<label><input type="checkbox" name="overlay_feature" value="${k}" ${OF.has(k)?'checked':''}>${l}</label>`).join('')}</div>
+    <h3>Individual member links</h3>${OM.length?`<div class="chk">${OM.map(m=>`<div class="ov-member"><label><input type="checkbox" name="overlay_member" value="${esc(m.name)}" ${m.enabled?'checked':''}><span>${esc(m.name)}<small class="muted" style="display:block">${m.enabled&&t.overlay_enabled?'Personal link enabled':'Disabled until enabled here and above'}</small></span></label>${m.token?`<button type="button" class="ib" title="Copy personal OBS link" data-a="tcopy" data-u="${esc(overlayMemberUrl(m))}" ${m.enabled&&t.overlay_enabled?'':'disabled'}>${svg(IC.copy)}</button><button type="button" class="ib" title="Renew personal link" data-a="trotate" data-tn="${esc(t.name)}" data-member="${esc(m.name)}">${svg(IC.refresh)}</button>`:''}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">Member links appear automatically when the server roster reports tribe members.</p>'}
+    <p class="muted" style="margin:0">Optional display settings: <code>?mapc=circle</code> (map only), <code>?mapc=square</code>, <code>?mapc=mini-circle</code>, <code>?radius=8</code> GPS units, <code>?coords=true</code> (coordinates below map), <code>?coordscolor=FFB000</code> (GPS text color), <code>?label=name</code> (otherwise an arrow), <code>?side=left</code>, <code>?scale=1.2</code>, <code>?duration=20</code>, <code>?events=tame,birth</code>, <code>?sound=true</code>. Display options never grant extra data.</p>
     <div class="ks-bar"><button class="pri">Save</button><button type="button" data-dwx>Cancel</button></div></form>`,w=>{
     w.dataset.tribe=name; w.addEventListener('click',e=>{ if(e.target.closest('[data-a]')) adminClick(e); });
-    w.querySelector('form').onsubmit=async e=>{ e.preventDefault(); await aTribeOp({op:'sections',tribe:name,sections:new FormData(e.target).getAll('sec')},'Saved ✓'); drawerClose(); }; }); }
+    w.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target);
+      await aTribeOp({op:'settings',tribe:name,sections:f.getAll('sec'),overlay_enabled:f.get('overlay_enabled')==='on',
+        overlay_features:f.getAll('overlay_feature'),overlay_members:f.getAll('overlay_member')},'Saved ✓'); drawerClose(); }; }); }
 const PERM_SHORT={servers:'Servers',restart:'Restart',console:'Console',mods:'Mods',tabs:'Tabs',tribes:'Tribes',kiosk:'Kiosk',pins:'Pins'};
 function aAccount(){ const me=AS.data.me||{}, U=AS.data.users, P=AS.data.all_perms||Object.keys(PERM_LABELS);
   const you=me.user==='shared key'?`<div class="asec"><h2>Your account</h2><p class="muted">You are using the shared key from <code>server.json</code>. It works like an owner. Create a personal account below and log in with that instead.</p></div>`
@@ -1801,6 +1864,7 @@ async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ e.
   if(a==='tcopy'){ const u=b.dataset.u; return navigator.clipboard?.writeText(u).then(()=>aMsg('Link copied ✓'),()=>prompt('Copy this link:',u))??prompt('Copy this link:',u); }
   if(a==='tlink') return aTribeOp({op:'link',tribe:b.dataset.tn},'Link created ✓');
   if(a==='tnew'){ if(confirm(`Make a new link for ${b.dataset.tn}?\n\nThe old link stops working straight away.`)) aTribeOp({op:'link',tribe:b.dataset.tn,new:true},'New link created ✓'); return; }
+  if(a==='trotate'){ if(confirm(`Renew ${b.dataset.member}'s personal overlay link?\n\nThe old URL stops working straight away.`)) aTribeOp({op:'rotate_member',tribe:b.dataset.tn,member:b.dataset.member},'Personal overlay link renewed ✓'); return; }
   if(a==='trevoke'){ if(confirm(`Turn off the page for ${b.dataset.tn}?\n\nThe link stops working. You can create a new one later.`)) aTribeOp({op:'revoke',tribe:b.dataset.tn},'Link turned off ✓'); return; }
   if(a==='uedit') return userDrawer(b.dataset.u);
   if(a==='tedit') return tribeDrawer(b.dataset.tn);
@@ -1835,6 +1899,7 @@ function openProfile(name){ PROFILE=name; TAB='profile'; location.hash='player/'
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-profile]'); if(b) openProfile(b.dataset.profile); });
 addEventListener('hashchange',()=>{ routeFromHash(); render(); });
 async function load(){
+  if(OVERLAY){ overlayStart(); return; }
   const sel=document.getElementById('inst');
   if(!sel.options.length||Date.now()-SVT>=29000){ await loadServers();
     sel.onchange=()=>{ localStorage.setItem('arkhimedes-inst',sel.value); KS.seen=null; load(); };
@@ -1842,6 +1907,194 @@ async function load(){
   const r=await fetch(TU('api/summary?instance='+encodeURIComponent(sel.value)+(TT&&!VIEWED?'&view=1':''))); if(r.ok){ VIEWED=true; D=await r.json(); LOADED=Date.now(); srvLabel(); for(const p of D.players||[]){ const d=(D.player_details||{})[p.name]; if(d&&d.level!=null) p.level=d.level; } MS.live=(D.world&&D.world.live)||null; render(); kCheckNews(); }
   if(TAB==='kiosk') kWallLoad();
 }
-render(); load(); setInterval(()=>{ if(TAB==='kiosk'||Date.now()-LOADED>=29000) load(); },10000); setInterval(pollLive,2000); setInterval(()=>TAB==='map'&&loadHeat(),15000); setInterval(()=>isMap()&&loadFog(),15000); addEventListener('resize',()=>{ if(TAB==='server') render(); if(isMap()) drawMap(); });
+const OVQ=new URLSearchParams(location.search);
+const ovBool=v=>v==='1'||v==='true'||v==='yes';
+const ovNum=(v,fallback,min,max)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))?Number(v):fallback));
+const OV_SIDE=OVQ.get('side')==='left'?'left':'right';
+const OV_SCALE=ovNum(OVQ.get('scale'),1,.65,1.8);
+const OV_DURATION=ovNum(OVQ.get('duration'),18,6,120);
+const OV_RADIUS=ovNum(OVQ.get('radius'),8,1,20);
+const OV_MAPC=(OVQ.get('mapc')||'').toLowerCase();
+const OV_LABEL=OVQ.get('label')==='name'?'name':'arrow';
+const OV_MAP_ONLY=['true','1','circle','square'].includes(OV_MAPC);
+const OV_MAP_MINI=OV_MAPC==='mini'||OV_MAPC==='mini-circle'||OV_MAPC==='mini-square';
+const OV_MAP_SHAPE=OV_MAPC==='square'||OV_MAPC==='mini-square'?'square':'circle';
+const OV_INFO=ovBool(OVQ.get('info')||'');
+const OV_TALLY=ovBool(OVQ.get('tally')||'');
+const OV_SOUND=ovBool(OVQ.get('sound')||'');
+const OV_COORDS=ovBool(OVQ.get('coords')||'');
+const OV_EVENT_DEFAULT=['tame','birth','death','kill','join'];
+const OV_EVENTS=new Set((OVQ.get('events')||OV_EVENT_DEFAULT.join(',')).toLowerCase()==='all'
+  ?['tame','birth','death','kill','join','craft','server']
+  :(OVQ.get('events')||OV_EVENT_DEFAULT.join(',')).toLowerCase().split(',').map(s=>s.trim()).filter(Boolean));
+let OVROOT=null, OVDATA=null, OVINSTANCE='', OVSEEN=new Set(), OVFIRST=true, OVBUSY=false, OVSTARTED=false, OVIMAGE=null, OVAUDIO=null;
+function ovRoot(){
+  if(OVROOT) return OVROOT;
+  document.documentElement.classList.add('overlay'); document.body.classList.add('overlay');
+  OVROOT=document.createElement('div'); OVROOT.id='ov-root'; OVROOT.dataset.side=OV_SIDE;
+  OVROOT.style.setProperty('--ov-scale',OV_SCALE);
+  OVROOT.classList.toggle('map-only',OV_MAP_ONLY);
+  OVROOT.innerHTML=`<div id="ov-info" ${OV_INFO?'':'hidden'}><i class="ov-dot"></i><span id="ov-info-text"></span></div>
+    <div id="ov-tally" ${OV_TALLY?'':'hidden'}></div><div id="ov-stack" aria-live="polite"></div><div id="ov-error" hidden role="status"></div>
+    <div id="ov-mapbox" class="${OV_MAP_SHAPE}" ${OV_MAP_ONLY||OV_MAP_MINI?'':'hidden'}><canvas id="ov-map"></canvas><span class="ov-compass">N ↑</span><span class="ov-map-caption" id="ov-map-caption"></span></div>
+    <div id="ov-coords" ${OV_COORDS?'':'hidden'}></div>`;
+  const coordsColor=OVQ.get('coordscolor');
+  if(OV_COORDS&&coordsColor!==null){
+    const hex=coordsColor.replace(/^#/,'');
+    if(/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) OVROOT.querySelector('#ov-coords').style.color='#'+hex;
+    else console.warn('Invalid coordscolor value; use a 3- or 6-digit hex color.');
+  }
+  document.body.appendChild(OVROOT); return OVROOT;
+}
+function ovError(text){ const el=ovRoot().querySelector('#ov-error'); el.textContent=text; el.hidden=false; }
+function ovClearError(){ const el=ovRoot().querySelector('#ov-error'); el.textContent=''; el.hidden=true; }
+async function ovJson(url){
+  const r=await fetch(url,{cache:'no-store'}), d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||`Request failed (${r.status})`);
+  return d;
+}
+const ovFeature=e=>({tame:'tame',tame_lost:'death',tame_starved:'death',birth:'birth',gestation:'birth',
+  death:'death',kill:'kill',join:'join',leave:'join',craft:'craft',build:'server',destroyed:'server',tribe_log:'server'}[e.type]||'');
+const ovKey=e=>e.id||[e.t,e.type,e.player,e.name,e.dino,e.item,e.text].join('|');
+function ovStory(e){
+  const type=e.type, victim=e.victim||{}, killer=e.killer||{}, actor=e.player||e.name||'';
+  const species=e.species||victim.species||'', dino=e.dino||victim.name||species||'Creature', level=e.level??victim.level;
+  const tribe=e.tribe||victim.tribe||'', by=actor||killer.name||e.killer_label||'';
+  const detail=[by,tribe,level!=null?'Lv '+level:''].filter(Boolean).join(' · ');
+  if(type==='tame') return {title:`${species||dino} tamed`,detail:detail||dino,label:'Tame',icon:'paw',color:'#2ee6a8'};
+  if(type==='birth'||type==='gestation') return {title:type==='birth'?`${species||dino} born`:`${species||dino} gestation`,detail:detail||tribe,label:type==='birth'?'Birth':'Breeding',icon:'dna',color:'#ffc850'};
+  if(type==='death') return {title:`${e.player||'Player'} died`,detail:e.killer||tribe||'Cause unknown',label:'Death',icon:'skull',color:'#ff6470'};
+  if(type==='kill') return {title:`${victim.name||victim.species||'Creature'} killed`,detail:`${e.killer_label||killer.name||killer.species||'Unknown'} → ${victim.name||victim.species||'target'}`,label:'Kill',icon:'skull',color:'#ff6470'};
+  if(type==='join'||type==='leave') return {title:`${e.name||'Player'} ${type==='join'?'joined':'left'}`,detail:tribe,label:type==='join'?'Arrival':'Departure',icon:'users',color:'#7aa8ff'};
+  if(type==='craft') return {title:`Crafted ${e.item||'item'}`,detail:[by,Number(e.qty)>1?'×'+e.qty:''].filter(Boolean).join(' · '),label:'Crafting',icon:'hammer',color:'#b48cff'};
+  return {title:e.text||`${type==='destroyed'?'Structure destroyed':type==='build'?'Structure built':'Server activity'}`,
+    detail:[by,tribe].filter(Boolean).join(' · '),label:'Server',icon:'server',color:'#22c3ee'};
+}
+function ovSound(e){
+  if(!OV_SOUND) return;
+  try{
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C) throw new Error('Audio is not supported in this browser source.');
+    OVAUDIO??=new C();
+    const play=()=>{ const now=OVAUDIO.currentTime, osc=OVAUDIO.createOscillator(), gain=OVAUDIO.createGain();
+      osc.type='sine'; osc.frequency.value=e.type==='death'||e.type==='kill'?392:e.type==='join'?659:784;
+      gain.gain.setValueAtTime(.0001,now); gain.gain.exponentialRampToValueAtTime(.16,now+.03);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.32); osc.connect(gain); gain.connect(OVAUDIO.destination);
+      osc.start(now); osc.stop(now+.34); };
+    if(OVAUDIO.state==='suspended') OVAUDIO.resume().then(play).catch(()=>ovError('OBS browser audio is blocked; enable audio for this browser source.'));
+    else play();
+  }catch(err){ ovError(err.message||'OBS browser audio could not start.'); }
+}
+function ovCard(e){
+  if(OV_MAP_ONLY||!OV_EVENTS.has(ovFeature(e))) return;
+  const s=ovStory(e), card=document.createElement('article');
+  card.className='ov-card'; card.style.setProperty('--ov-accent',s.color);
+  const icon=IC[s.icon]||IC.star;
+  card.innerHTML=`<div class="ov-row"><span class="ov-icon">${svg(icon)}</span><div class="ov-copy"><div class="ov-kicker">${esc(s.label)}</div><div class="ov-title">${esc(s.title)}</div><div class="ov-detail">${esc(s.detail||'')}</div></div><time class="ov-meta">${tm(e.t)}</time></div><i class="ov-meter" style="animation-duration:${OV_DURATION}s"></i>`;
+  const stack=ovRoot().querySelector('#ov-stack'); stack.insertBefore(card,stack.firstChild);
+  while(stack.children.length>5) stack.lastElementChild.remove();
+  ovSound(e);
+  setTimeout(()=>{ if(!card.isConnected) return; card.classList.add('out'); setTimeout(()=>card.remove(),380); },OV_DURATION*1000);
+}
+function ovMapInfo(data){
+  if(data?.map?.cal) return data.map;
+  const world=data?.world||{}, live=world.live||data?.live||{}, all=[...(live.players||[]),...(world.players||[])];
+  const player=OVQ.get('player');
+  const found=all.find(p=>player&&String(p.name||'').toLowerCase()===player.toLowerCase())||all.find(p=>p.online)||all[0];
+  return {name:world.map,cal:world.cal,position:found||null};
+}
+function ovDrawMap(data){
+  if(!OV_MAP_ONLY&&!OV_MAP_MINI) return;
+  const map=ovMapInfo(data), box=ovRoot().querySelector('#ov-mapbox'), canvas=box.querySelector('canvas'), cal=map?.cal||{};
+  if(!map?.cal){ if(OV_MAP_ONLY) ovError('Map view is not available for this link. Ask the tribe admin to allow the live map.'); return; }
+  ovRoot().querySelector('#ov-map-caption').textContent=map.position?.online===false?'last save':map.position?.online?'live':'';
+  const dpr=window.devicePixelRatio||1, w=canvas.clientWidth, h=canvas.clientHeight;
+  if(!w||!h) return;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){ canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr); }
+  const c=canvas.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+  const span=Number(cal.max)-Number(cal.min), image=cal.image, p=map.position||{};
+  const hasPos=span>0&&Number.isFinite(p.x)&&Number.isFinite(p.y), ymin=Number(cal.ymin??cal.min);
+  const gps=Number(cal.gps)||1, londiv=Number(cal.londiv)||gps, latdiv=Number(cal.latdiv)||gps;
+  c.fillStyle='rgba(6,10,15,.72)'; c.fillRect(0,0,w,h);
+  if(image&&hasPos){
+    if(!OVIMAGE||OVIMAGE.dataset.name!==image){ OVIMAGE=new Image(); OVIMAGE.dataset.name=image; OVIMAGE.onload=()=>OVDATA&&ovDrawMap(OVDATA); OVIMAGE.src='maps/'+encodeURIComponent(image); }
+    if(OVIMAGE.complete&&OVIMAGE.naturalWidth){
+      const cx=(p.x-Number(cal.min))/span*OVIMAGE.naturalWidth, cy=(p.y-ymin)/span*OVIMAGE.naturalHeight;
+      const rx=OV_RADIUS*londiv/span*OVIMAGE.naturalWidth, ry=OV_RADIUS*latdiv/span*OVIMAGE.naturalHeight;
+      const sx=w/(rx*2), sy=h/(ry*2);
+      c.drawImage(OVIMAGE,w/2-cx*sx,h/2-cy*sy,OVIMAGE.naturalWidth*sx,OVIMAGE.naturalHeight*sy);
+    }
+  }
+  if(!hasPos||!image||!OVIMAGE?.naturalWidth){ c.strokeStyle='rgba(46,230,168,.22)'; c.lineWidth=1;
+    for(let i=1;i<4;i++){ c.beginPath(); c.moveTo(w*i/4,0); c.lineTo(w*i/4,h); c.moveTo(0,h*i/4); c.lineTo(w,h*i/4); c.stroke(); } }
+  if(hasPos){
+    const x=w/2, y=h/2;
+    c.save(); c.translate(x,y); c.fillStyle='#2ee6a8'; c.strokeStyle='#04110c'; c.lineWidth=2;
+    c.shadowColor='#2ee6a8'; c.shadowBlur=14; c.beginPath(); c.moveTo(0,-12); c.lineTo(9,9); c.lineTo(0,5); c.lineTo(-9,9); c.closePath(); c.fill(); c.stroke(); c.shadowBlur=0; c.restore();
+    if(OV_LABEL==='name'){
+      const label=map.position.name||data.member||'Player';
+      c.font='700 11px system-ui'; c.textAlign='center'; const tw=c.measureText(label).width, bw=Math.min(w*.72,tw+16), by=y+20;
+      c.fillStyle='rgba(6,10,15,.82)'; c.beginPath(); c.roundRect(x-bw/2,by,bw,20,10); c.fill();
+      c.fillStyle='#e8f1ee'; c.fillText(label,x,by+14,w*.66);
+    }
+  }else{ c.fillStyle='rgba(232,241,238,.8)'; c.font='600 13px system-ui'; c.textAlign='center'; c.fillText('Waiting for player position',w/2,h/2); }
+  const coords=ovRoot().querySelector('#ov-coords');
+  if(OV_COORDS&&hasPos){
+    const lat=(p.y-Number(cal.lat0??-50*gps))/latdiv, lon=(p.x-Number(cal.lon0??-50*gps))/londiv;
+    coords.textContent=`GPS ${lat.toFixed(2)} / ${lon.toFixed(2)}`;
+  }else if(OV_COORDS) coords.textContent='GPS position unavailable';
+}
+function ovUpdate(data){
+  OVDATA=data; ovClearError();
+  const info=ovRoot().querySelector('#ov-info-text');
+  if(info) info.textContent=[data.instance||'',data.map?.name||data.world?.map||''].filter(Boolean).join(' · ');
+  const tally=ovRoot().querySelector('#ov-tally');
+  if(OV_TALLY){
+    const p=data.profile||{}, d=data.daily||{};
+    const stats=OVERLAY_MEMBER?[['Tames',p.tames],['Deaths',p.deaths],['Online',p.online?'Yes':'No']]
+      :[['Tames',d.tames],['Births',d.births],['Deaths',d.deaths],['Online',(data.overview?.online||[]).length]];
+    tally.innerHTML=stats.filter(([,v])=>v!=null).map(([k,v])=>`<span class="ov-stat">${esc(k)} <b>${esc(v)}</b></span>`).join('');
+  }
+  ovDrawMap(data);
+}
+async function ovPoll(){
+  if(OVBUSY||!OVINSTANCE) return;
+  OVBUSY=true;
+  try{
+    const url=OVERLAY_MEMBER
+      ?'api/overlay?member='+encodeURIComponent(OVERLAY_MEMBER)+'&instance='+encodeURIComponent(OVINSTANCE)
+      :TU('api/summary?instance='+encodeURIComponent(OVINSTANCE));
+    const data=await ovJson(url); ovUpdate(data);
+    const feed=data.feed||[];
+    if(OVFIRST){ feed.forEach(e=>OVSEEN.add(ovKey(e))); OVFIRST=false; }
+    else{
+      const fresh=feed.filter(e=>!OVSEEN.has(ovKey(e))).reverse();
+      feed.forEach(e=>OVSEEN.add(ovKey(e)));
+      for(const event of fresh) ovCard(event);
+    }
+  }catch(err){ ovError(err.message||'Overlay data could not be loaded.'); }
+  finally{ OVBUSY=false; }
+}
+async function overlayStart(){
+  if(OVSTARTED) return; OVSTARTED=true; ovRoot();
+  try{
+    if(OV_MAPC&&!OV_MAP_ONLY&&!OV_MAP_MINI) throw new Error('Unknown mapc value; use circle, square, mini-circle, or mini-square.');
+    if(OVERLAY_MEMBER){
+      const info=await ovJson('api/overlay?member='+encodeURIComponent(OVERLAY_MEMBER));
+      const requested=OVQ.get('server');
+      if(requested&&!info.instances.includes(requested)) throw new Error('That server is not available to this member link.');
+      OVINSTANCE=requested||info.instances[0];
+    }else{
+      const info=await ovJson(TU('api/servers')), list=info.servers||[], requested=OVQ.get('server');
+      const selected=requested?list.find(s=>s.instance===requested):list.find(s=>s.instance===info.kiosk)||list[0];
+      if(!selected) throw new Error(requested?'That server is not available.':'No server is reporting yet.');
+      OVINSTANCE=selected.instance;
+    }
+    if(!OVINSTANCE) throw new Error('No server is available for this overlay link.');
+    await ovPoll(); setInterval(ovPoll,5000);
+  }catch(err){ ovError(err.message||'Overlay could not start.'); }
+}
+if(OVERLAY) overlayStart(); else { render(); load(); }
+setInterval(()=>{ if(!OVERLAY&&(TAB==='kiosk'||Date.now()-LOADED>=29000)) load(); },10000); setInterval(()=>!OVERLAY&&pollLive(),2000); setInterval(()=>!OVERLAY&&TAB==='map'&&loadHeat(),15000); setInterval(()=>!OVERLAY&&isMap()&&loadFog(),15000); addEventListener('resize',()=>{ if(!OVERLAY&&TAB==='server') render(); if(!OVERLAY&&isMap()) drawMap(); if(OVERLAY&&OVDATA) ovDrawMap(OVDATA); });
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&TAB==='kiosk') go('overview'); });
 </script></body></html>

@@ -4,7 +4,8 @@ import tempfile
 import unittest
 
 from arkhimedes import agent
-from arkhimedes.server import MapImages, Store, clean_servers, clean_tabs, history_csv, servers_view, tribe_view
+from arkhimedes.server import (Handler, MapImages, Store, clean_servers, clean_tabs, history_csv,
+                               member_overlay_view, overlay_event_for_member, servers_view, tribe_view)
 from arkhimedes.tribes import TribeLinks, tabs_for
 
 
@@ -142,6 +143,70 @@ class TribeLinkTests(unittest.TestCase):
             self.links.count("Hogs", ip, "Firefox")
         st = self.links.stats("Hogs")
         self.assertEqual((st["views"], st["visitors"], st["week"]), (3, 2, 3))
+
+    def test_member_overlay_links_are_personal_and_disabled_by_default(self):
+        known = {"Hogs": {"characters": {"Rowan", "Mira"}}}
+        rows = self.links.sync_members(known)["Hogs"]["overlay_members"]
+        rowan, mira = rows["rowan"], rows["mira"]
+        self.assertNotEqual(rowan["token"], mira["token"])
+        self.assertFalse(rowan["enabled"])
+        self.assertEqual(self.links.find_member(rowan["token"])[1]["name"], "Rowan")
+
+        self.links.configure_overlay("Hogs", ["overview", "map", "deaths"], True,
+                                     ["profile", "map", "death"], ["ROWAN"])
+        self.assertTrue(self.links.find_member(rowan["token"])[1]["enabled"])
+        self.assertFalse(self.links.find_member(mira["token"])[1]["enabled"])
+        self.assertTrue(self.links.find_member(rowan["token"])[2])
+
+        old_token = rowan["token"]
+        self.links.rotate_member("Hogs", "Rowan")
+        self.assertIsNone(self.links.find_member(old_token))
+        new_token = self.links.all()["Hogs"]["overlay_members"]["rowan"]["token"]
+        self.assertEqual(self.links.find_member(new_token)[1]["name"], "Rowan")
+
+        refreshed = self.links.sync_members({"Hogs": {"characters": {"Mira", "Kai"}}})["Hogs"]["overlay_members"]
+        self.assertNotIn("rowan", refreshed)
+        self.assertNotEqual(refreshed["kai"]["token"], mira["token"])
+
+    def test_member_overlay_view_contains_only_the_selected_player(self):
+        res = {
+            "players": [{"name": "Rowan", "tribe": "Hogs", "tames": 3},
+                        {"name": "Mira", "tribe": "Hogs", "tames": 9}],
+            "feed": [{"id": "1", "type": "tame", "player": "Rowan"},
+                     {"id": "2", "type": "death", "player": "Mira"},
+                     {"id": "3", "type": "kill", "killer": {"kind": "player", "name": "Rowan"},
+                      "victim": {"kind": "player", "name": "Mira"}}],
+            "live": {"players": [{"name": "Rowan", "x": 1, "y": 2},
+                                 {"name": "Mira", "x": 3, "y": 4}]},
+            "world": {"map": "Island", "cal": {"image": "Island.png"},
+                      "players": [{"name": "Rowan", "x": 5, "y": 6},
+                                  {"name": "Mira", "x": 7, "y": 8}]},
+        }
+        out = member_overlay_view(res, "Rowan", {"Rowan", "rowan-platform"},
+                                  {"profile", "map", "tame", "death", "kill"}, "A")
+        self.assertEqual(out["profile"]["tames"], 3)
+        self.assertEqual([e["id"] for e in out["feed"]], ["1", "3"])
+        self.assertEqual(out["map"]["position"]["name"], "Rowan")
+        self.assertFalse(overlay_event_for_member({"type": "birth", "tribe": "Hogs"}, {"rowan"}))
+
+    def test_overlay_route_is_lan_only_or_member_token_scoped(self):
+        from ipaddress import ip_network
+        from types import SimpleNamespace
+
+        def request(path):
+            h = Handler.__new__(Handler)
+            h.path = path
+            h.headers = {}
+            h.client_address = ("198.51.100.10", 1234)
+            h.server = SimpleNamespace(public=True, proxies=[], allow=[ip_network("192.168.0.0/16")])
+            h._send = lambda code, body, ctype="application/json", cache=False: (code, body, ctype)
+            return h.do_GET()
+
+        self.assertEqual(request("/overlay")[0], 403)
+        self.assertEqual(request("/overlay?tribe=shared-code")[0], 403)
+        code, page, _ = request("/overlay?member=member-code")
+        self.assertEqual(code, 200)
+        self.assertIn(b'<html lang="en" class="overlay">', page)
 
     def test_tribe_view_hides_other_tribes_and_server_info(self):
         res = {"tribes": [{"name": "Hogs"}, {"name": "Solo"}],

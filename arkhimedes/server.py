@@ -985,18 +985,64 @@ def known_tribes(store):
         for tr in roster.get("tribes", []):
             if not tr.get("name"):
                 continue
-            t = out.setdefault(tr["name"], {"instances": [], "members": set(), "characters": set(), "dinos": 0})
+            t = out.setdefault(tr["name"], {"instances": [], "members": set(), "characters": set(),
+                                            "member_instances": {}, "aliases": {}, "dinos": 0})
             t["instances"].append(inst)
             for m in tr.get("members") or []:
                 t["characters"].add(m)
                 t["members"].update((m, char2plat.get(m, m)))
+                t["member_instances"].setdefault(m.casefold(), []).append(inst)
+                if char2plat.get(m):
+                    t["aliases"].setdefault(m.casefold(), set()).add(char2plat[m])
+                t["aliases"].setdefault(m.casefold(), set()).add(m)
             t["dinos"] += tr.get("dinos") or 0
     return out
 
 
 FEED_SECTION = {"craft": "crafting", "death": "deaths", "tame_lost": "deaths", "kill": "deaths", "tame": "dinos",
                 "birth": "breeding", "gestation": "breeding"}
+OVERLAY_TRIBE_SECTION = {"profile": "overview", "map": "map", "tame": "dinos", "birth": "breeding",
+                         "death": "deaths", "kill": "deaths", "join": "overview", "craft": "crafting",
+                         "server": "server"}
+OVERLAY_EVENT_FEATURE = {"tame": "tame", "tame_lost": "death", "tame_starved": "death", "death": "death",
+                         "kill": "kill", "birth": "birth", "gestation": "birth", "join": "join", "leave": "join",
+                         "craft": "craft", "build": "server", "destroyed": "server", "tribe_log": "server"}
 SERVER_FIELDS = ("dinos_now", "structures_now", "fps", "frame_ms", "spikes", "saves", "save_avg", "save_max")
+
+
+def overlay_event_for_member(event, names):
+    """Keep only events with an explicit actor or player victim matching this member."""
+    candidates = [event.get("player"), event.get("name")]
+    for key in ("killer", "victim"):
+        actor = event.get(key)
+        if isinstance(actor, dict) and actor.get("kind") == "player":
+            candidates.append(actor.get("name"))
+    return any(isinstance(name, str) and name.casefold() in names for name in candidates)
+
+
+def member_overlay_view(res, member, aliases, features, instance):
+    """Return only this player's allowed overlay data, never the surrounding tribe/server summary."""
+    names = {str(name).casefold() for name in aliases if name}
+    names.add(member.casefold())
+    allowed = set(features)
+    feed = [event for event in res.get("feed", [])
+            if OVERLAY_EVENT_FEATURE.get(event.get("type")) in allowed and overlay_event_for_member(event, names)]
+    result = {"instance": instance, "member": member, "features": sorted(allowed), "feed": feed}
+    if "profile" in allowed:
+        result["profile"] = next((p for p in res.get("players", []) if p.get("name", "").casefold() == member.casefold()), None)
+    if "map" in allowed:
+        world = res.get("world") or {}
+        live = (res.get("live") or {}).get("players") or []
+        saved = world.get("players") or []
+        position = next((p for p in live if str(p.get("name") or "").casefold() in names), None)
+        is_live = position is not None
+        position = position or next((p for p in saved if str(p.get("name") or "").casefold() in names), None)
+        point = {k: position[k] for k in ("name", "x", "y", "t", "online") if position and k in position}
+        if position and "online" not in point:
+            point["online"] = is_live
+        result["map"] = {"name": world.get("map"), "cal": world.get("cal"),
+                         "position": point}
+    return result
 
 
 def tribe_view(store, inst, res, tribe, members, sections):
@@ -1490,6 +1536,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, "local network only\n", "text/plain")
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
+        if u.path == "/api/overlay" and q.get("member", [""])[0]:
+            return self._member_overlay(q, q["member"][0])
         if u.path.startswith("/api/") and q.get("t", [""])[0]:
             return self._tribe_get(u.path, q, q["t"][0])
         if u.path == "/api/auth":
@@ -1501,9 +1549,18 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/servers":
                 return self._send(200, {"servers": [], "private": True, "audience": "public", "tabs": {}, "kiosk": ""})
             return self._send(403, {"error": "this page is private - ask the admin for your tribe link"})
-        if u.path == "/":
+        if u.path in ("/", "/overlay"):
+            if u.path == "/overlay" and q.get("tribe") and not q.get("member"):
+                return self._send(403, "Use your member-specific overlay link from the tribe admin.\n",
+                                  "text/plain; charset=utf-8")
+            if u.path == "/overlay" and not q.get("member") and not self._allowed():
+                return self._send(403, "The unrestricted OBS overlay is available on the local network. Tribe members need a personal overlay link.\n",
+                                  "text/plain; charset=utf-8")
             with open(os.path.join(HERE, "page.html"), "rb") as fh:
                 page = fh.read().replace(b"__ARKHIMEDES_VERSION__", __version__.encode())
+                if u.path == "/overlay":
+                    page = page.replace(b'<html lang="en">', b'<html lang="en" class="overlay">', 1)
+                    page = page.replace(b"<body>", b'<body class="overlay">', 1)
                 return self._send(200, page, "text/html; charset=utf-8")
         if u.path == "/api/instances":
             return self._send(200, self.server.store.instances())
@@ -1618,6 +1675,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/status":
                 return self._send(200, {"ok": True, "commands": self._status(inst, data)})
             added = self.server.store.ingest(inst, data.get("events") or [], data.get("roster"))
+            if data.get("roster") is not None:
+                self.server.tribes.sync_members(known_tribes(self.server.store))
         except (ValueError, KeyError, TypeError) as exc:
             return self._send(400, {"error": str(exc)})
         return self._send(200, {"ok": True, "added": added})
@@ -1729,28 +1788,75 @@ class Handler(BaseHTTPRequestHandler):
 
     def _tribes_admin(self):
         known, links = known_tribes(self.server.store), self.server.tribes
+        links.sync_members(known)
         cfgs = links.all()
         out = []
         for n in sorted(set(known) | set(cfgs), key=str.casefold):
             k, c = known.get(n) or {}, cfgs.get(n) or {}
             out.append({"name": n, "servers": k.get("instances", []), "members": sorted(k.get("characters", ())),
                         "dinos": k.get("dinos"), "token": c.get("token"), "created": c.get("created"),
-                        "sections": c.get("sections") or list(tribelinks.DEFAULT_SECTIONS), "stats": links.stats(n)})
+                        "sections": c.get("sections") or list(tribelinks.DEFAULT_SECTIONS),
+                        "overlay_enabled": bool(c.get("overlay_enabled")),
+                        "overlay_features": c.get("overlay_features") or [],
+                        "overlay_members": sorted((dict(v) for v in (c.get("overlay_members") or {}).values()),
+                                                  key=lambda m: m.get("name", "").casefold()),
+                        "stats": links.stats(n)})
         return out
 
     def _tribe_admin(self, data):
         name, op, links = str(data.get("tribe") or ""), data.get("op"), self.server.tribes
         if name not in known_tribes(self.server.store) and name not in links.all():
             return self._send(404, {"error": "unknown tribe"})
+        links.sync_members(known_tribes(self.server.store))
         if op == "link":
             links.link(name, new=bool(data.get("new")))
         elif op == "revoke":
             links.revoke(name)
         elif op == "sections":
             links.set_sections(name, data.get("sections"))
+        elif op == "settings":
+            links.configure_overlay(name, data.get("sections"), data.get("overlay_enabled"),
+                                    data.get("overlay_features"), data.get("overlay_members"))
+        elif op == "rotate_member":
+            links.rotate_member(name, str(data.get("member") or ""))
         else:
             return self._send(400, {"error": "unknown op"})
         return self._send(200, {"ok": True, "tribes": self._tribes_admin()})
+
+    def _member_overlay(self, q, token):
+        if self._locked():
+            return self._send(429, {"error": "too many wrong links - wait 10 minutes"})
+        hit = self.server.tribes.find_member(token)
+        if not hit:
+            self._fail()
+            return self._send(404, {"error": "this member overlay link is not valid"})
+        tribe, record, enabled = hit
+        if not enabled or not record.get("enabled"):
+            return self._send(403, {"error": "this member overlay is disabled by the tribe admin"})
+        info = known_tribes(self.server.store).get(tribe) or {}
+        member = record["name"]
+        key = member.casefold()
+        instances = sorted(set(info.get("member_instances", {}).get(key, ())))
+        if not instances:
+            return self._send(404, {"error": "this member is no longer listed in the tribe"})
+        instance = q.get("instance", [""])[0]
+        if not instance:
+            return self._send(200, {"member": member, "instances": instances})
+        if instance not in instances:
+            return self._send(404, {"error": "unknown server for this member"})
+        cfg = self.server.tribes.get(tribe) or {}
+        tribe_sections = set(cfg.get("sections") or tribelinks.DEFAULT_SECTIONS)
+        features = [f for f in cfg.get("overlay_features") or ()
+                    if tribe_sections and OVERLAY_TRIBE_SECTION.get(f) in tribe_sections]
+        if not features:
+            return self._send(403, {"error": "the tribe admin has not allowed any overlay features"})
+        live = self.server.live.get(instance)
+        mapname = (live or {}).get("map") or self.server.geo.get("_last", {}).get(instance)
+        res = summary(self.server.store, instance, 24, self.server.maps, live,
+                      self.server.geo.get(mapname), self.server.map_override,
+                      tribe=tribe, members=info.get("members", ()))
+        aliases = info.get("aliases", {}).get(key, {member})
+        return self._send(200, member_overlay_view(res, member, aliases, features, instance))
 
     def _tribe_get(self, path, q, token):
         """Everything a secret tribe link can read: only that tribe, only the sections the admin allowed."""

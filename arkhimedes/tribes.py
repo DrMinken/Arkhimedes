@@ -8,6 +8,7 @@ from datetime import date
 
 SECTIONS = ("overview", "map", "discovery", "resources", "dinos", "breeding", "deaths", "crafting", "history",
             "kiosk", "leaderboard", "server")
+OVERLAY_FEATURES = ("profile", "map", "tame", "birth", "death", "kill", "join", "craft", "server")
 DEFAULT_SECTIONS = ("overview", "map", "discovery", "resources", "dinos", "breeding", "deaths", "crafting",
                     "history", "kiosk")
 # page tab -> section that must be on for a tribe link to show it
@@ -23,6 +24,12 @@ def clean_sections(value):
     if not isinstance(value, (list, tuple)):
         raise ValueError("sections must be a list")
     return [s for s in SECTIONS if s in value]
+
+
+def clean_overlay_features(value):
+    if not isinstance(value, (list, tuple)):
+        raise ValueError("overlay features must be a list")
+    return [s for s in OVERLAY_FEATURES if s in value]
 
 
 def tabs_for(sections):
@@ -79,6 +86,76 @@ class TribeLinks:
             tribes[name] = cfg
             self.store.setting_set("tribes", tribes)
             return cfg
+
+    def sync_members(self, known):
+        """Create a private overlay token for each current tribe member, preserving explicit access choices."""
+        with self.lock:
+            tribes = self.all()
+            changed = False
+            for name, info in known.items():
+                cfg = dict(tribes.get(name) or {"sections": list(DEFAULT_SECTIONS)})
+                previous = cfg.get("overlay_members") or {}
+                members = {}
+                for member in sorted(info.get("characters", ()), key=str.casefold):
+                    key = member.casefold()
+                    old = previous.get(key) or {}
+                    members[key] = {"name": member, "token": old.get("token") or secrets.token_urlsafe(24),
+                                    "enabled": bool(old.get("enabled"))}
+                if members != previous:
+                    cfg["overlay_members"] = members
+                    tribes[name] = cfg
+                    changed = True
+            if changed:
+                self.store.setting_set("tribes", tribes)
+            return tribes
+
+    def configure_overlay(self, name, sections, enabled, features, members):
+        clean_page_sections = clean_sections(sections)
+        if not isinstance(enabled, bool):
+            raise ValueError("overlay enabled must be a boolean")
+        clean_features = clean_overlay_features(features)
+        if not isinstance(members, (list, tuple)) or not all(isinstance(m, str) for m in members):
+            raise ValueError("overlay members must be a list of names")
+        with self.lock:
+            tribes = self.all()
+            cfg = dict(tribes.get(name) or {})
+            linked = dict(cfg.get("overlay_members") or {})
+            allowed = {m.casefold() for m in members}
+            for key, record in linked.items():
+                record = dict(record)
+                record["enabled"] = key in allowed
+                linked[key] = record
+            cfg.update(sections=clean_page_sections, overlay_enabled=enabled,
+                       overlay_features=clean_features, overlay_members=linked)
+            tribes[name] = cfg
+            self.store.setting_set("tribes", tribes)
+            return cfg
+
+    def rotate_member(self, name, member):
+        key = member.casefold()
+        with self.lock:
+            tribes = self.all()
+            cfg = dict(tribes.get(name) or {})
+            linked = dict(cfg.get("overlay_members") or {})
+            record = dict(linked.get(key) or {})
+            if not record:
+                raise ValueError("unknown tribe member")
+            record["token"] = secrets.token_urlsafe(24)
+            linked[key] = record
+            cfg["overlay_members"] = linked
+            tribes[name] = cfg
+            self.store.setting_set("tribes", tribes)
+            return record["token"]
+
+    def find_member(self, token):
+        """Find a member overlay bearer token without revealing other members' identities."""
+        hit = None
+        for tribe, cfg in self.all().items():
+            members = cfg.get("overlay_members") or {}
+            for record in members.values():
+                if record.get("token") and hmac.compare_digest(str(record["token"]), str(token or "")):
+                    hit = (tribe, dict(record), bool(cfg.get("overlay_enabled")))
+        return hit
 
     def count(self, name, ip, agent):
         """One page load through a tribe link: total, per day (30 days), unique visitors (hashed)."""

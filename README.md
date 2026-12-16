@@ -79,6 +79,7 @@ optionally add the live-map plugin with
 | set up from scratch, step by step | [docs/getting-started.md](docs/getting-started.md) |
 | run it on a Windows PC | [docs/windows.md](docs/windows.md) |
 | get live positions, the clock/weather, resources, kills and player details | [docs/plugin.md](docs/plugin.md) |
+| create a personal OBS overlay for tribe members | [docs/tribe-overlays.md](docs/tribe-overlays.md) |
 | use another map, or add a map picture | [docs/maps.md](docs/maps.md) |
 | let friends outside my home see the page, with HTTPS | [docs/public.md](docs/public.md) |
 | know what to do when ARK or AsaApi updates | [docs/updates.md](docs/updates.md) |
