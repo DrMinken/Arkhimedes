@@ -329,8 +329,67 @@ nav .nbadge{background:var(--red);color:#fff;border-radius:99px;font-size:10px;f
 .uperm{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px}.uperm label{display:flex;gap:4px;align-items:center}
 .aform{display:grid;gap:8px;max-width:640px}.aform .row{display:flex;gap:8px;flex-wrap:wrap}.aform .fin{flex:1 1 180px}
 .awho{margin-left:auto;font-size:13px}.atable tr.me td{background:rgba(255,255,255,.04)}
+/* data tables: search, filter menu, icons, row actions, pager */
+.dt{margin-bottom:16px}.card>.dt:last-child,.asec>.dt:last-child{margin-bottom:0}
+.dt-hd{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:12px}.dt-hd h2{margin:0!important}
+.dt-sub{color:var(--dim);font-size:12px}
+.dt-tools{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dt-q{position:relative;display:flex;align-items:center}.dt-q svg{position:absolute;left:10px;width:15px;height:15px;color:var(--dim);pointer-events:none}
+.dt-q input{width:230px;background:rgba(255,255,255,.04);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:7px 10px 7px 32px;font:inherit;font-size:13px}
+.dt-q input:focus{outline:none;border-color:rgba(46,230,168,.55);box-shadow:0 0 0 3px rgba(46,230,168,.12)}
+.dt-fw{position:relative}
+.dt-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:240px;background:#0c141a;border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.8);display:grid;gap:10px;animation:fade .15s ease}
+.dt-menu label{display:grid;gap:4px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}.dt-menu select{width:100%;text-transform:none;letter-spacing:0}
+.dt-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.12)}
+.dt table th{background:rgba(255,255,255,.03);white-space:nowrap}.dt table th:not([data-dts]){cursor:default}
+.dt table th.sorted{color:var(--acc)}.dt table th.sorted::after{content:" ↓"}.dt table th.sorted.asc::after{content:" ↑"}
+.dt tbody tr:hover td{background:rgba(255,255,255,.03)}.dt tbody tr.me td{background:rgba(46,230,168,.05)}
+.dt td small{display:block;color:var(--dim);font-size:11.5px}.dt td .fin{width:100%;min-width:120px}
+.nm{display:flex;align-items:center;gap:10px;min-width:0}.nm>div{min-width:0}
+.ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(46,230,168,.1);color:var(--acc);overflow:hidden}
+.ic{position:relative}.ic svg{width:16px;height:16px}.ic img{position:absolute;inset:2px;width:26px;height:26px;object-fit:contain;background:#f4f0e4;border-radius:7px}
+.ic.blue{background:rgba(122,168,255,.12);color:var(--blue)}.ic.violet{background:rgba(180,140,255,.12);color:var(--violet)}.ic.gold{background:rgba(255,200,80,.12);color:var(--gold)}
+.av{flex:none;position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#04110c;background:var(--avc,var(--grad))}
+.av.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:var(--acc);border:2px solid #0b1217}
+td.dt-act,th.dt-act{text-align:right;white-space:nowrap;width:1%}
+.ib{display:inline-grid;place-items:center;width:30px;height:30px;padding:0;border-radius:9px;background:transparent;border:1px solid transparent;color:var(--dim)}
+.ib svg{width:16px;height:16px}.ib:hover{color:var(--fg);border-color:var(--line);background:rgba(255,255,255,.05)}
+.ib.on{color:var(--acc);border-color:rgba(46,230,168,.4);background:rgba(46,230,168,.08)}.ib.del:hover{color:var(--red);border-color:rgba(255,100,112,.4);background:rgba(255,100,112,.08)}
+.ib.box{border-color:var(--line);background:rgba(255,255,255,.04)}.ib[disabled]{opacity:.35;pointer-events:none}
+.dt-ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;color:var(--dim);font-size:12px}
+.dt-pg{margin-left:auto;display:flex;gap:4px;align-items:center}.dt-pg button{min-width:30px;height:30px;padding:0 8px;border-radius:8px;font-size:12px}
+.dt-pg button.on{background:var(--grad);color:#04110c;border-color:transparent;font-weight:700}.dt-pg button[disabled]{opacity:.35;pointer-events:none}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.own{color:var(--gold);border-color:rgba(255,200,80,.35);background:rgba(255,200,80,.08)}
+@media(max-width:700px){.dt-tools{margin-left:0;width:100%}.dt-q{flex:1}.dt-q input{width:100%}.dt-pg{margin-left:0}}
+/* header account button + menu */
+.acct{position:relative;margin-left:4px}.acct>button{display:flex;align-items:center;gap:8px;white-space:nowrap}.acct>button svg{width:15px;height:15px}
+.acct>button.in{padding:3px 12px 3px 3px;border-radius:999px}.acct .av{width:26px;height:26px;font-size:10.5px}
+.amenu{position:absolute;right:0;top:calc(100% + 8px);z-index:50;min-width:210px;background:#0c141a;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.8);animation:fade .15s ease}
+.amenu .who{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:12px;color:var(--dim)}.amenu .who b{display:block;color:var(--fg);font-size:14px}
+.amenu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:transparent;padding:8px 10px;border-radius:8px;text-align:left}.amenu button svg{width:16px;height:16px;color:var(--dim)}
+.amenu button:hover{background:rgba(255,255,255,.06)}@media(max-width:700px){.acct>button.in>span:not(.av){display:none}.acct>button.in{padding:3px}}
+/* slide-in drawer */
+.dw-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;animation:fade .2s ease}
+.dw{position:fixed;top:0;right:0;bottom:0;z-index:151;width:min(460px,100%);background:#0b1217;border-left:1px solid var(--line);box-shadow:-24px 0 60px -20px rgba(0,0,0,.85);padding:22px;overflow:auto;display:flex;flex-direction:column;gap:14px;animation:dwIn .25s ease}
+@keyframes dwIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.dw-hd{display:flex;align-items:center;gap:12px}.dw-hd h2{margin:0;font-size:16px}.dw-hd small{display:block;color:var(--dim)}.dw-hd .ib{margin-left:auto}
+.dw h3{margin:6px 0 0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dw .fin{width:100%;flex:none}.dw .ks-bar{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.chk{display:grid;gap:2px}.chk label{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;font-size:13px;cursor:pointer}.chk label:hover{background:rgba(255,255,255,.04)}
+.chk input{width:16px;height:16px;accent-color:var(--acc)}.chk label.own{border:1px solid rgba(255,200,80,.3);background:rgba(255,200,80,.05);margin-bottom:4px}
+/* combined admin panel */
+.apanel{padding:0}.apanel>.atabs{margin:0;padding:8px;border-bottom:1px solid var(--line);gap:2px}
+.apanel>.atabs button{border:0;background:transparent;color:var(--dim);padding:8px 14px}.apanel>.atabs button:hover{color:var(--fg);background:rgba(255,255,255,.05)}
+.apanel>.atabs button.on{color:#04110c;background:var(--grad)}.apanel>.atabs #amsg{margin-left:auto;padding-right:8px}
+.apanel>#aalerts:not(:empty){padding:14px 20px 0}.apanel>#aalerts .alerts{margin:0}.apanel>#abody{padding:18px 20px 20px}
+.asec+.asec,.dt+.asec{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.asec>h2{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;margin:0 0 14px;letter-spacing:.08em;text-transform:uppercase}.asec>h2::before{content:"";width:4px;height:16px;border-radius:4px;background:var(--grad)}.cchip svg{width:14px;height:14px;color:var(--acc)}
+.note{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);margin:0 0 14px;color:var(--dim)}
+.astrip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.gv[hidden]{display:none}
+.cchip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);font-size:12.5px}
+.cchip b{font-weight:700}.cchip .dot{margin:0 2px 0 6px}
 </style></head><body>
-<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst" aria-label="Server"></select><span class="iname" id="instname"></span><span class="tbadge" id="tname" hidden></span><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="gv" id="gamever" onclick="go('server')" hidden></button><button class="kbtn" id="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button></header>
+<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst" aria-label="Server"></select><span class="iname" id="instname"></span><span class="tbadge" id="tname" hidden></span><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="gv" id="gamever" onclick="go('server')" hidden></button><button class="kbtn" id="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button><div class="acct" id="acct" hidden></div></header>
 <nav id="tabs"></nav>
 <main id="main"><p class="muted">Loading…</p></main>
 <script>
@@ -406,6 +465,74 @@ function table(id,cols,rows){
     rows.map(r=>`<tr>${cols.map(c=>`<td class="${c.n?'n':''}">${c.f?c.f(r):esc(r[c.k])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="muted">No data yet.</td></tr>`}</table>`;
 }
 function sortBy(id,k){ const s=SORT[id]; SORT[id]={k,d:s&&s.k===k?-s.d:-1}; render(); }
+// ---------- data tables: search, filter/sort menu, name icons, row actions and pages ----------
+// o: {title, sub, note, tools, cols:[{h,k,n,f,sv,ns}], rows, find:r=>text, ph, filters:[{k,label,opts:[[v,label]],test}], icon:r=>html, actions:r=>html, rowCls, size, empty}
+Object.assign(IC,{eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',edit:'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z',
+  trash:'M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 5v5m4-5v5',copy:'M9 9h11v11H9zM5 15H4V4h11v1',filter:'M3 5h18l-7 8v6l-4 2v-8Z',plus:'M12 5v14M5 12h14',x:'M18 6 6 18M6 6l12 12',
+  link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1m2 7a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',refresh:'M21 12a9 9 0 1 1-2.6-6.4L21 8m0-5v5h-5',power:'M12 2v10m6.4-5.4a9 9 0 1 1-12.8 0',
+  user:'M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',logout:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14 5-5-5-5m5 5H9',key:'M15 3a6 6 0 0 0-5.7 7.9L3 17.2V21h3.8v-2.4h2.4v-2.4h2.4l1.5-1.5A6 6 0 1 0 15 3Zm1.5 5.5h.01',
+  puzzle:'M10 3h4v2.5a2 2 0 1 0 4 0V3h3v7h-2.5a2 2 0 1 0 0 4H21v7h-7v-2.5a2 2 0 1 0-4 0V21H3v-7h2.5a2 2 0 1 0 0-4H3V3h7Z'});
+const TS={}, TREG={};
+const uniq=a=>[...new Set(a.filter(v=>v!=null&&v!==''))].sort((x,y)=>String(x).localeCompare(String(y)));
+const initials=n=>{ const w=String(n||'?').trim().split(/[\s_.\-]+/).filter(Boolean); return ((w[0]||'?')[0]+(w.length>1?w[1][0]:(w[0]||'')[1]||'')).toUpperCase(); };
+const avatar=(n,on,col)=>`<span class="av${on?' on':''}" style="--avc:${col||kHashCol(n)}">${esc(initials(n))}</span>`;
+const icBox=(icon,cls='')=>`<span class="ic ${cls}">${svg(IC[icon])}</span>`;
+const spBox=n=>`<span class="ic">${svg(IC.paw)}${n?`<img src="${sImg(n)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`;
+const ibtn=(icon,title,attrs='',cls='')=>`<button type="button" class="ib ${cls}" title="${esc(title)}" aria-label="${esc(title)}" ${attrs}>${svg(IC[icon])}</button>`;
+function dtable(id,o){ TREG[id]=o; const st=TS[id]??={q:'',f:{},p:0};
+  const menu=(o.filters||[]).length||o.cols.some(c=>c.k&&!c.ns);
+  return `<div class="dt" id="dt-${id}"><div class="dt-hd">${o.title?`<h2>${o.title}</h2>`:''}${o.sub?`<span class="dt-sub">${o.sub}</span>`:''}<div class="dt-tools">
+    ${o.find?`<label class="dt-q">${svg(IC.search)}<input type="search" id="dtq-${id}" data-dtq="${id}" placeholder="${esc(o.ph||'Search…')}" value="${esc(st.q)}" autocomplete="off"></label>`:''}
+    ${menu?`<div class="dt-fw">${ibtn('filter','Filter and sort',`data-dtm="${id}"`,'box'+(dtActive(id)?' on':''))}</div>`:''}${o.tools||''}</div></div>${o.note||''}<div id="dtb-${id}">${dtBody(id)}</div></div>`; }
+const dtActive=id=>Object.values(TS[id]?.f||{}).some(v=>v);
+function dtRows(id){ const o=TREG[id], st=TS[id]; let R=o.rows||[]; const q=st.q.trim().toLowerCase();
+  if(q&&o.find) R=R.filter(r=>String(o.find(r)).toLowerCase().includes(q));
+  for(const f of o.filters||[]){ const v=st.f[f.k]; if(v) R=R.filter(r=>f.test(r,v)); }
+  const s=SORT[id], c=s&&o.cols.find(c=>c.k===s.k);
+  if(c){ const val=c.sv||(r=>r[c.k]); R=[...R].sort((a,b)=>{ const x=val(a)??'', y=val(b)??''; return (typeof x==='string'||typeof y==='string'?String(x).localeCompare(String(y)):x-y)*s.d; }); }
+  return R; }
+const pgList=(p,n)=>{ if(n<=7) return [...Array(n).keys()]; const L=[...new Set([0,n-1,p-1,p,p+1])].filter(x=>x>=0&&x<n).sort((a,b)=>a-b), out=[];
+  L.forEach((x,i)=>{ if(i&&x-L[i-1]>1) out.push(-1); out.push(x); }); return out; };
+function dtBody(id){ const o=TREG[id], st=TS[id], size=o.size||10, R=dtRows(id), n=R.length, all=(o.rows||[]).length, s=SORT[id];
+  const pages=Math.max(1,Math.ceil(n/size)); if(st.p>=pages) st.p=pages-1; if(st.p<0) st.p=0;
+  const P=R.slice(st.p*size,st.p*size+size), span=o.cols.length+(o.actions?1:0);
+  const head=o.cols.map(c=>{ const sortable=c.k&&!c.ns, on=sortable&&s?.k===c.k;
+    return `<th class="${c.n?'n':''}${on?' sorted'+(s.d>0?' asc':''):''}" ${sortable?`data-dts="${id}" data-k="${esc(c.k)}" title="Sort by ${esc(c.h)}"`:''}>${esc(c.h)}</th>`; }).join('')+(o.actions?'<th class="dt-act"></th>':'');
+  const cell=(c,r,i)=>{ let v=c.f?c.f(r):esc(r[c.k]??'–'); if(!i&&o.icon) v=`<div class="nm">${o.icon(r)}<div>${v}</div></div>`; return `<td class="${c.n?'n':''}">${v}</td>`; };
+  const body=P.map(r=>`<tr class="${o.rowCls?o.rowCls(r):''}">${o.cols.map((c,i)=>cell(c,r,i)).join('')}${o.actions?`<td class="dt-act">${o.actions(r)}</td>`:''}</tr>`).join('')
+    ||`<tr><td colspan="${span}" class="muted">${all?'Nothing matches your search or filter.':esc(o.empty||'No data yet.')}</td></tr>`;
+  const pg=pages>1?`<div class="dt-pg"><button data-dtp="${id}" data-p="${st.p-1}" ${st.p?'':'disabled'} aria-label="Previous page">‹</button>${pgList(st.p,pages).map(p=>p<0?'<span>…</span>':`<button data-dtp="${id}" data-p="${p}" class="${p===st.p?'on':''}">${p+1}</button>`).join('')}<button data-dtp="${id}" data-p="${st.p+1}" ${st.p<pages-1?'':'disabled'} aria-label="Next page">›</button></div>`:'';
+  return `<div class="dt-scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>${all?`<div class="dt-ft"><span>Showing ${n?st.p*size+1:0} to ${Math.min(n,st.p*size+size)} of ${n}${n!==all?` <span class="muted">(filtered from ${all})</span>`:''}</span>${pg}</div>`:''}`; }
+function dtRefresh(id){ const el=document.getElementById('dtb-'+id); if(el&&TREG[id]) el.innerHTML=dtBody(id); document.querySelector(`[data-dtm="${id}"]`)?.classList.toggle('on',dtActive(id)); }
+function dtMenuClose(){ document.querySelectorAll('.dt-menu').forEach(m=>m.remove()); }
+function dtMenu(id,btn){ const was=document.querySelector('.dt-menu')?.dataset.id; dtMenuClose(); if(was===id) return;
+  const o=TREG[id], st=TS[id], s=SORT[id], m=document.createElement('div'); m.className='dt-menu'; m.dataset.id=id;
+  m.innerHTML=(o.filters||[]).filter(f=>f.opts.length).map(f=>`<label>${esc(f.label)}<select data-dtf="${esc(f.k)}"><option value="">All</option>${f.opts.map(([v,l])=>`<option value="${esc(v)}" ${st.f[f.k]===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`).join('')
+    +`<label>Sort by<select data-dtsort><option value="">Default order</option>${o.cols.filter(c=>c.k&&!c.ns).map(c=>`<option value="${esc(c.k)}" ${s?.k===c.k?'selected':''}>${esc(c.h)}</option>`).join('')}</select></label>
+    <label>Order<select data-dtdir><option value="-1">Highest / Z first</option><option value="1" ${s?.d===1?'selected':''}>Lowest / A first</option></select></label><button type="button" data-dtclear>Clear search &amp; filters</button>`;
+  btn.parentElement.appendChild(m);
+  m.onchange=e=>{ e.stopPropagation(); const t=e.target, d=+m.querySelector('[data-dtdir]').value;
+    if(t.dataset.dtf!=null){ st.f[t.dataset.dtf]=t.value; st.p=0; }
+    else if('dtsort' in t.dataset){ if(t.value) SORT[id]={k:t.value,d}; else delete SORT[id]; }
+    else if(SORT[id]) SORT[id].d=d;
+    dtRefresh(id); };
+  m.onclick=e=>{ e.stopPropagation(); if(!e.target.closest('[data-dtclear]')) return; st.f={}; st.q=''; st.p=0; delete SORT[id];
+    const q=document.getElementById('dtq-'+id); if(q) q.value=''; dtRefresh(id); dtMenuClose(); }; }
+document.addEventListener('input',e=>{ const id=e.target.dataset?.dtq; if(!id||!TS[id]) return; TS[id].q=e.target.value; TS[id].p=0; dtRefresh(id); });
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-dtp],[data-dts],[data-dtm]');
+  if(!t){ if(!e.target.closest('.dt-menu')) dtMenuClose(); return; }
+  if(t.dataset.dtp){ const id=t.dataset.dtp; TS[id].p=+t.dataset.p; dtRefresh(id); const top=document.getElementById('dt-'+id)?.getBoundingClientRect().top; if(top<80) document.getElementById('dt-'+id).scrollIntoView({block:'start'}); }
+  else if(t.dataset.dts){ const id=t.dataset.dts, k=t.dataset.k, s=SORT[id]; SORT[id]={k,d:s&&s.k===k?-s.d:-1}; dtRefresh(id); }
+  else dtMenu(t.dataset.dtm,t); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') dtMenuClose(); });
+// ---------- slide-in side panel ----------
+function drawer(html,setup){ drawerClose(); const bg=document.createElement('div'), w=document.createElement('aside');
+  bg.className='dw-bg'; w.className='dw'; w.setAttribute('role','dialog'); w.innerHTML=html; bg.onclick=drawerClose;
+  document.body.append(bg,w); w.addEventListener('click',e=>{ if(e.target.closest('[data-dwx]')) drawerClose(); });
+  setup?.(w); setTimeout(()=>w.querySelector('input:not([type=checkbox]):not([readonly]),select')?.focus(),50); return w; }
+function drawerClose(){ document.querySelectorAll('.dw,.dw-bg').forEach(x=>x.remove()); }
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.querySelector('.dw')&&!document.querySelector('.modal')) drawerClose(); });
+const dwHead=(icon,title,sub)=>`<div class="dw-hd">${icon}<div><h2>${esc(title)}</h2>${sub?`<small>${sub}</small>`:''}</div>${ibtn('x','Close','data-dwx')}</div>`;
 // ---------- species pictures and info (fetched from the ARK wiki by the stats server and cached there) ----------
 const SPC={}, DX={open:''};
 const sImg=(n,kind)=>'img/species?name='+encodeURIComponent(n)+(kind?'&kind='+kind:'');
@@ -456,8 +583,11 @@ function dexDetail(sp){ const i=spInfo(sp.name)||{};
     <div class="grid">${tile(sp.alive.length,'Alive now')+tile(sp.tamed,'Tamed')+tile(sp.lost,'Lost')+tile(sp.starved,'Starved')+tile(sp.max_level?'Lvl '+sp.max_level:'–','Best tame')}</div>
     ${sp.killers.length?`<h2>What kills them</h2>${bars(sp.killers,'red')}`:''}
     <button onclick="dexOpen('')">Close</button></div></div>
-    <h2 style="margin-top:14px">Individuals</h2><table><tr><th>Name</th><th>Tribe</th><th class="n">Level at tame</th><th>Tamed</th><th>Status</th></tr>
-    ${sp.list.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.tribe)}</td><td class="n">${r.level??'–'}</td><td>${r.t?tm(r.t)+(r.player?' by '+esc(r.player):''):'–'}</td><td>${st(r)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">None</td></tr>'}</table></div>`; }
+    <div style="margin-top:18px">${dtable('dx',{title:'Individuals',sub:sp.list.length+' known',ph:'Search name, tribe or tamer…',find:r=>[r.name,r.tribe,r.player,r.rider].join(' '),empty:'None',
+      icon:()=>spBox(sp.name),filters:[{k:'st',label:'Status',opts:[['alive','Alive'],['lost','Lost'],['gone','Not in last save']],test:(r,v)=>v==='gone'?r.status!=='alive'&&r.status!=='lost':r.status===v},
+        {k:'tribe',label:'Tribe',opts:uniq(sp.list.map(r=>r.tribe)).map(t=>[t,t]),test:(r,v)=>r.tribe===v}],
+      cols:[{h:'Name',k:'name',f:r=>`<b>${esc(r.name)}</b>`},{h:'Tribe',k:'tribe',f:r=>esc(r.tribe||'–')},{h:'Level at tame',k:'level',n:1,f:r=>r.level??'–'},{h:'Tamed',k:'t',f:r=>r.t?tm(r.t)+(r.player?' by '+esc(r.player):''):'–'},{h:'Status',k:'status',f:st}],
+      rows:sp.list})}</div></div>`; }
 function dexOpen(n){ DX.open=DX.open===n?'':n; render(); if(DX.open) scrollTo({top:0,behavior:'smooth'}); }
 function showOnMap(x,y){ go('map'); setTimeout(()=>{ const cv=document.getElementById('map'), C=cal(); if(!cv||!MS.mv) return;
   MS.mv.k=MS.mv.fit*20; MS.mv.ox=cv.clientWidth/2-(x-C.min)*MS.mv.k; MS.mv.oy=cv.clientHeight/2-(y-C.ymin)*MS.mv.k; MS.flash={x,y,t:performance.now()}; drawMap(); kick(); },50); }
@@ -658,11 +788,15 @@ function dailyTab(m){
 }
 function breedingTab(m){
   const b=D.live?.breeding, babies=b?.babies||[], gestating=b?.gestating||[];
-  const rows=(items,label)=>items.map(d=>`<tr><td><b>${esc(d.name)}</b><div class="muted">${esc(d.species)}</div></td><td>${esc(d.tribe||'No tribe')}</td><td>${d.progress!=null?`${Math.round(d.progress*100)}%`:'–'}</td><td>${d.x!=null&&d.y!=null?`GPS ${fmtG(...gps(d.x,d.y))} <button onclick="showOnMap(${d.x},${d.y})">Map</button>`:'–'}</td></tr>`).join('')||`<tr><td colspan="4" class="muted">No ${label} are being tracked.</td></tr>`;
+  const bt=(id,title,note,items,label,what)=>dtable(id,{title,note:`<p class="muted">${note}</p>`,ph:'Search name, species or tribe…',find:d=>[d.name,d.species,d.tribe].join(' '),empty:`No ${label} are being tracked.`,
+    icon:d=>spBox(d.species),filters:[{k:'sp',label:'Species',opts:uniq(items.map(d=>d.species)).map(t=>[t,t]),test:(d,v)=>d.species===v},{k:'tribe',label:'Tribe',opts:uniq(items.map(d=>d.tribe||'No tribe')).map(t=>[t,t]),test:(d,v)=>(d.tribe||'No tribe')===v}],
+    actions:d=>d.x!=null&&d.y!=null?ibtn('map','Show on map',`onclick="showOnMap(${d.x},${d.y})"`):'',
+    cols:[{h:'Name',k:'name',f:d=>`<b>${esc(d.name)}</b><small>${esc(d.species)}</small>`},{h:'Tribe',k:'tribe',f:d=>esc(d.tribe||'No tribe')},
+      {h:what,k:'progress',n:1,f:d=>d.progress!=null?`${Math.round(d.progress*100)}%`:'–'},{h:'Location',k:'x',ns:1,f:d=>d.x!=null&&d.y!=null?`GPS ${fmtG(...gps(d.x,d.y))}`:'–'}],rows:items});
   m.innerHTML=`<div class="grid">${tile(babies.length,'Growing babies')+tile(gestating.length,'Gestating dinos')+tile(b?.sampled?ago(b.sampled):'–','Last sample')}</div>
     ${b?'':`<div class="card"><p class="muted">The currently loaded server plugin is not sending breeding telemetry. The tracker will populate when the opt-in hooks are runtime-validated and enabled.</p></div>`}
-    <div class="card"><h2>Growing babies</h2><p class="muted">Live ASA baby-age readings, sampled by the server plugin.</p><table><tr><th>Name</th><th>Tribe</th><th>Growth</th><th>Location</th></tr>${rows(babies,'babies')}</table></div>
-    <div class="card"><h2>Gestating dinos</h2><p class="muted">Gestation tracking starts when the plugin observes a tamed dino begin gestating.</p><table><tr><th>Name</th><th>Tribe</th><th>Progress</th><th>Location</th></tr>${rows(gestating,'gestations')}</table></div>
+    <div class="card">${bt('bb','Growing babies','Live ASA baby-age readings, sampled by the server plugin.',babies,'babies','Growth')}
+    <div class="asec">${bt('gs','Gestating dinos','Gestation tracking starts when the plugin observes a tamed dino begin gestating.',gestating,'gestations','Progress')}</div></div>
     <p class="muted">Tracking is event-based to avoid scanning every wild dino. Babies or pregnancies already active when the plugin loads may not appear until a new birth or gestation change.</p>`;
 }
 // ---------- ARK server version / update notice ----------
@@ -686,10 +820,14 @@ function gameCard(){ const g=D.game;
     <li><b>Server panel</b> (AscendedPanel and similar): use its update button</li>
     <li><b>Manually:</b> <code>steamcmd +force_install_dir &lt;ark folder&gt; +login anonymous +app_update 2430930 validate +quit</code></li></ul>
     <p class="muted">Big ARK updates can break AsaApi plugins until AsaApi releases a matching version. The updater offers to refresh AsaApi; if ARK then fails to start, run ArkAscendedServer.exe instead of AsaApiLoader.exe until AsaApi catches up.</p>`:''}</div>`; }
-function render(){
+function render(){ const a=document.activeElement, q=a?.dataset?.dtq, pos=a?.selectionStart; render0(); acctRender();
+  if(q){ const el=document.getElementById('dtq-'+q); if(el&&el!==a){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch{} } } }
+function tabsRender(){ const stale=SV.servers.filter(s=>s.reporting==='stale').length;
+  document.getElementById('tabs').innerHTML=TABS.filter(([k])=>tabOn(k)).map(([k,l,i])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')" title="${l}">${svg(IC[i])}<span>${l}</span>${k==='admin'&&stale?`<span class="nbadge" title="Servers not reporting">${stale}</span>`:''}</button>`).join(''); }
+function render0(){
+  if(SV.loaded&&TAB==='admin'&&SV.audience==='lan'&&!loggedIn()){ TAB='overview'; history.replaceState(null,'','#overview'); acctLogin('admin'); }
   if(SV.loaded&&TAB!=='profile'&&!tabOn(TAB)){ TAB='overview'; history.replaceState(null,'','#overview'); }
-  const stale=SV.servers.filter(s=>s.reporting==='stale').length;
-  document.getElementById('tabs').innerHTML=TABS.filter(([k])=>tabOn(k)).map(([k,l,i])=>`<button class="${k===TAB?'on':''}" onclick="go('${k}')" title="${l}">${svg(IC[i])}<span>${l}</span>${k==='admin'&&stale?`<span class="nbadge" title="Servers not reporting">${stale}</span>`:''}</button>`).join('');
+  tabsRender();
   document.getElementById('kbtn').hidden=!tabOn('kiosk');
   if(!D){ document.body.classList.toggle('kiosk',TAB==='kiosk'); return; } const O=D.overview, m=document.getElementById('main');
   document.getElementById('since').textContent=D.tracking_since?'Tracking since '+tm(D.tracking_since):'';
@@ -723,10 +861,16 @@ function render(){
     <div class="grid">${tile(t.members.length,'Members')+tile(t.dinos_now,'Tames alive (save)')+tile(t.tames,'Tamed')+tile(t.lost,'Tames lost')+tile(t.deaths,'Member deaths')+tile(ago(t.last),'Last activity')}</div>
     <div class="cols"><div><div class="muted">Members</div>${t.members.map(n=>`<span class="chip">${playerLink(n)}</span>`).join('')||'<p class="muted">–</p>'}</div>
     <div><div class="muted">Most tamed</div>${bars(t.top_species)}</div><div><div class="muted">Tames lost to</div>${bars(t.lost_by,'red')}</div></div></div>`).join('')||'<p class="muted">No tribes recorded yet.</p>';
-  if(TAB==='players') m.innerHTML=`<div class="card"><h2>Players</h2>${table('pl',[
-      {h:'Player',k:'name',f:r=>`<span class="dot ${r.online?'on':''}"></span>${playerLink(r.name)}${r.platform?` <span class="muted">(${esc(r.platform)})</span>`:''}`},
-      {h:'Level',k:'level',n:1,f:r=>r.level??'–'},{h:'Tribe',k:'tribe'},{h:'Deaths',k:'deaths',n:1},{h:'Dino kills',k:'dino_kills',n:1},{h:'Player kills',k:'player_kills',n:1},{h:'Top killer',k:'deaths',f:r=>r.top_killer?playerLink(r.top_killer[0])+` <span class="muted">×${r.top_killer[1]}</span>`:'–'},
-      {h:'Tames',k:'tames',n:1},{h:'Sessions',k:'sessions',n:1},{h:'Playtime',k:'playtime',n:1,f:r=>dur(r.playtime)},{h:'Last seen',k:'last_seen',f:r=>r.online?'<span class="tame">online</span>':ago(r.last_seen)}],D.players)}</div>
+  if(TAB==='players') m.innerHTML=`<div class="card">${dtable('pl',{title:'Players',sub:`${D.players.filter(p=>p.online).length} online · ${D.players.length} seen`,size:15,
+      ph:'Search player, tribe or platform…',find:r=>[r.name,r.tribe,r.platform].join(' '),empty:'No players seen yet.',
+      icon:r=>avatar(r.name,r.online,kHashCol(r.tribe||r.name)),
+      filters:[{k:'on',label:'Status',opts:[['1','Online now'],['0','Offline']],test:(r,v)=>!!r.online===(v==='1')},{k:'tribe',label:'Tribe',opts:uniq(D.players.map(p=>p.tribe)).map(t=>[t,t]),test:(r,v)=>r.tribe===v}],
+      actions:r=>ibtn('eye','Open profile',`onclick="location.hash='player/'+encodeURIComponent(${esc(JSON.stringify(r.name))})"`),
+      cols:[{h:'Player',k:'name',f:r=>`${playerLink(r.name)}${r.platform?`<small>${esc(r.platform)}</small>`:''}`},
+      {h:'Level',k:'level',n:1,f:r=>r.level??'–'},{h:'Tribe',k:'tribe',f:r=>esc(r.tribe||'–')},{h:'Deaths',k:'deaths',n:1},{h:'Dino kills',k:'dino_kills',n:1},{h:'Player kills',k:'player_kills',n:1},
+      {h:'Top killer',k:'top',sv:r=>r.top_killer?.[1]??0,f:r=>r.top_killer?playerLink(r.top_killer[0])+` <span class="muted">×${r.top_killer[1]}</span>`:'–'},
+      {h:'Tames',k:'tames',n:1},{h:'Sessions',k:'sessions',n:1},{h:'Playtime',k:'playtime',n:1,f:r=>dur(r.playtime)},{h:'Last seen',k:'last_seen',sv:r=>r.online?Infinity:r.last_seen||0,f:r=>r.online?'<span class="tame">online</span>':ago(r.last_seen)}],
+      rows:D.players})}</div>
     <div class="cols"><div class="card"><h2>What kills players</h2>${bars(D.death_by,'red')}</div><div class="card"><h2>Most dino kills by players</h2>${bars(D.dino_kills_by,'red')}</div></div>`;
   if(TAB==='tames') m.innerHTML=`<div class="cols"><div class="card"><h2>Most tamed species</h2>${bars(D.tamed_species)}</div>
     <div class="card"><h2>Species lost most</h2>${bars(D.lost_species,'red')}</div><div class="card"><h2>Tames killed by</h2>${bars(D.lost_by,'red')}</div></div>
@@ -1339,6 +1483,31 @@ function authHdr(){ const h={'Content-Type':'application/json'}; if(SESS()) h['X
 function authLost(){ localStorage.removeItem('arkhimedes-session'); localStorage.removeItem('arkhimedes-key'); }
 async function ensureLogin(){ return SESS()||SKEY()?true:loginDialog(); }
 async function logout(){ try{ await fetch('api/auth/logout',{method:'POST',headers:authHdr(),body:'{}'}); }catch{} authLost(); }
+// ---------- header account button ----------
+let ME=null, MEAT=0;
+const loggedIn=()=>!!(SESS()||SKEY());
+async function acctRefresh(){ MEAT=Date.now();
+  if(!SESS()){ ME=SKEY()?{user:'shared key',owner:true,perms:[]}:null; acctRender(); return; }
+  try{ const d=await (await fetch('api/auth',{headers:authHdr()})).json(); if(d.user) ME=d; else{ authLost(); ME=null; tabsRender(); } }catch{}
+  acctRender(); }
+function acctRender(){ const el=document.getElementById('acct'); if(!el) return; const show=!TT&&SV.loaded&&SV.audience==='lan'; el.hidden=!show; if(!show) return;
+  if(loggedIn()&&!MEAT) acctRefresh();
+  const nm=ME?.user==='shared key'?'Shared key':ME?.user||'', sig=loggedIn()?'in|'+nm:'out'; if(el.dataset.sig===sig) return; el.dataset.sig=sig;
+  el.innerHTML=loggedIn()?`<button class="in" data-acct aria-haspopup="menu" title="Your admin account">${avatar(nm||'…',false,'var(--grad)')}<span>${esc(nm||'Admin')}</span></button>`
+    :`<button data-acct title="Log in to the admin page">${svg(IC.user)}<span>Log in</span></button>`; }
+function acctMenuClose(){ document.querySelector('#acct .amenu')?.remove(); }
+function acctLogin(next){ return loginDialog().then(ok=>{ if(ok&&next) go(next); return ok; }); }
+async function acctLogout(){ await logout(); ME=null; MEAT=0; clearTimeout(AS.timer); AS.data=null; drawerClose(); if(TAB==='admin') go('overview'); else render(); }
+document.getElementById('acct').onclick=e=>{ const el=e.currentTarget, b=e.target.closest('[data-am]');
+  if(b){ acctMenuClose(); const a=b.dataset.am; if(a==='out') return acctLogout(); AS.tab=a==='me'?'account':'servers';
+    if(TAB==='admin'&&document.getElementById('adm')) document.querySelector(`.atabs [data-at="${AS.tab}"]`)?.click(); else go('admin'); return; }
+  if(!e.target.closest('[data-acct]')) return;
+  if(!loggedIn()) return acctLogin('admin');
+  if(el.querySelector('.amenu')) return acctMenuClose();
+  const own=ME?.owner, P=ME?.perms||[];
+  el.insertAdjacentHTML('beforeend',`<div class="amenu" role="menu"><div class="who">Logged in as<b>${esc(ME?.user==='shared key'?'Shared key':ME?.user||'admin')}</b>${own?'Owner – full access':P.length?P.length+' permission'+(P.length>1?'s':''):'View only'}</div>
+    <button data-am="admin" role="menuitem">${svg(IC.shield)}Admin</button><button data-am="me" role="menuitem">${svg(IC.key)}My account</button><button data-am="out" role="menuitem">${svg(IC.logout)}Log out</button></div>`); };
+document.addEventListener('click',e=>{ if(!e.target.closest('#acct')) acctMenuClose(); });
 function loginDialog(msg){ return new Promise(async done=>{ let st={lan:true,admin:true}; try{ st=await (await fetch('api/auth')).json(); }catch{}
   const setup=!st.admin, can=!setup||st.lan, w=document.createElement('div'); w.className='modal';
   w.innerHTML=`<form class="card mbox"><h2>${setup?'Create the admin account':'Admin login'}</h2>
@@ -1348,7 +1517,7 @@ function loginDialog(msg){ return new Promise(async done=>{ let st={lan:true,adm
     ${setup?'<label>Repeat password<input class="fin" type="password" name="again" autocomplete="new-password" required></label>':''}`:''}
     <p class="lost" id="lmsg"></p><div class="ks-bar">${can?`<button class="pri">${setup?'Create account':'Log in'}</button>`:''}<button type="button" data-x>Cancel</button>
     ${setup?'':'<button type="button" data-key class="lnk">Use the shared key instead</button>'}</div></form>`;
-  document.body.appendChild(w); const f=w.querySelector('form'), close=v=>{ w.remove(); done(v); };
+  document.body.appendChild(w); const f=w.querySelector('form'), close=v=>{ w.remove(); if(v){ ME=null; MEAT=0; tabsRender(); acctRender(); } done(v); };
   setTimeout(()=>f.user?.focus(),0);
   w.onkeydown=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(false); } };
   w.querySelector('[data-x]').onclick=()=>close(false);
@@ -1369,9 +1538,12 @@ function tribeHead(){ const T=D&&D.tribe; if(!T) return ''; const C=T.collected|
     <div>${(T.members||[]).map(n=>`<span class="chip">${on.has(n)?'<span class="dot on"></span>':''}${playerLink(n)}</span>`).join('')||'<span class="muted">No members seen yet.</span>'}</div>
     ${C.length?`<h3>Resources collected</h3><div class="tcoll">${C.slice(0,30).map(([it,n])=>`<span class="chip"><img src="img/item?name=${encodeURIComponent(it)}" alt="" loading="lazy" onerror="this.remove()">${esc(it)} <b>${Number(n).toLocaleString()}</b></span>`).join('')}</div>`:''}</div>`; }
 function boardTab(m){ const B=(D.tribe&&D.tribe.leaderboard)||[], me=D.tribe?.name;
-  m.innerHTML=`<div class="card"><h2>Leaderboard</h2><p class="muted">Totals for every tribe on this server – only counts, never where anyone is.</p><div class="awrap"><table class="atable"><thead><tr><th>#</th><th>Tribe</th><th>Members</th><th>Dinos now</th><th>Tames</th><th>Births</th><th>Tames lost</th></tr></thead><tbody>
-    ${B.map((r,i)=>`<tr class="${r.name===me?'me':''}"><td>${i+1}</td><td><b>${esc(r.name)}</b>${r.name===me?' <span class="pill ok">you</span>':''}</td><td>${r.members??'–'}</td><td>${r.dinos_now??'–'}</td><td>${r.tames}</td><td>${r.births}</td><td>${r.lost}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No tribes yet.</td></tr>'}</tbody></table></div></div>`; }
-const tabOn=k=>SV.audience==='tribe'?k==='profile'||SV.tabs[k]===true:k==='admin'?SV.audience==='lan':k!=='leaderboard'&&(k==='profile'||SV.tabs[k]!==false);
+  B.forEach((r,i)=>r.rank=i+1);
+  m.innerHTML=`<div class="card">${dtable('lb',{title:'Leaderboard',note:'<p class="muted">Totals for every tribe on this server – only counts, never where anyone is.</p>',ph:'Search tribe…',find:r=>r.name,empty:'No tribes yet.',
+    icon:r=>icBox('flag',r.name===me?'':'blue'),rowCls:r=>r.name===me?'me':'',
+    cols:[{h:'Tribe',k:'name',f:r=>`<b>${esc(r.name)}</b>${r.name===me?' <span class="pill ok">you</span>':''}<small>#${r.rank}</small>`},{h:'Members',k:'members',n:1,f:r=>r.members??'–'},{h:'Dinos now',k:'dinos_now',n:1,f:r=>r.dinos_now??'–'},
+      {h:'Tames',k:'tames',n:1},{h:'Births',k:'births',n:1},{h:'Tames lost',k:'lost',n:1}],rows:B})}</div>`; }
+const tabOn=k=>SV.audience==='tribe'?k==='profile'||SV.tabs[k]===true:k==='admin'?SV.audience==='lan'&&loggedIn():k!=='leaderboard'&&(k==='profile'||SV.tabs[k]!==false);
 const curInst=()=>document.getElementById('inst').value;
 const svOf=i=>SV.servers.find(s=>s.instance===i);
 const clusterOf=i=>{ const s=svOf(i); return s&&s.cluster?SV.servers.filter(x=>x.cluster===s.cluster):[]; };
@@ -1450,7 +1622,7 @@ function adminTab(m){ if(SV.audience!=='lan'){ m.innerHTML='<div class="card"><h
   if(!SESS()&&!SKEY()){ m.innerHTML=`<div class="card alock"><h2>Admin</h2><p class="muted">Log in to manage servers, clusters, tribe pages and admin users.</p><button class="pri" id="alogin">Log in</button><p class="muted" id="amsg"></p></div>`;
     const go_=()=>loginDialog().then(ok=>{ if(ok){ m.innerHTML=''; adminTab(m); } }); document.getElementById('alogin').onclick=go_; go_(); return; }
   if(document.getElementById('adm')) return;
-  m.innerHTML=`<div id="adm"><div class="atabs">${ATABS.map(([k,l,p])=>`<button data-at="${k}" class="${AS.tab===k?'on':''}" ${p?'hidden':''}>${l}</button>`).join('')}<span class="muted" id="amsg"></span><span class="muted awho" id="awho"></span><button data-a="lock" class="alockbtn" title="Log out in this browser">Log out</button></div><div id="aalerts"></div><div id="abody"><p class="muted">Loading…</p></div></div>`;
+  m.innerHTML=`<div id="adm" class="card apanel"><div class="atabs">${ATABS.map(([k,l,p])=>`<button data-at="${k}" class="${AS.tab===k?'on':''}" ${p?'hidden':''}>${l}</button>`).join('')}<span class="muted" id="amsg"></span></div><div id="aalerts"></div><div id="abody"><p class="muted">Loading…</p></div></div>`;
   const w=document.getElementById('adm'); w.onclick=adminClick; w.onchange=adminChange; w.oninput=adminInput; w.onsubmit=adminSubmit; AS.lines=[]; AS.after=0; adminLoad(); }
 async function adminLoad(){ clearTimeout(AS.timer); if(TAB!=='admin'||!document.getElementById('adm')) return;
   try{ AS.data=await adminFetch('api/admin'); adminAlerts(); adminWho();
@@ -1462,48 +1634,67 @@ async function adminLoad(){ clearTimeout(AS.timer); if(TAB!=='admin'||!document.
   AS.timer=setTimeout(adminLoad,AS.tab==='console'?3000:15000); }
 function adminWho(){ const me=AS.data.me||{}, el=document.getElementById('awho'); if(el) el.textContent=me.user?(me.user==='shared key'?'Using the shared key':'Logged in as '+me.user+(me.owner?' (owner)':'')):'';
   document.querySelectorAll('.atabs [data-at]').forEach(b=>b.hidden=!aTabOk(b.dataset.at)); }
-function adminAlerts(){ const A=AS.data.alerts||[], el=document.getElementById('aalerts'); if(!el) return;
-  el.innerHTML=A.length?`<div class="alerts">${A.map(a=>`<div class="alert ${a.level}"><b>${a.level}</b><span><b style="text-transform:none;letter-spacing:0">${esc(svOf(a.instance)?.name||a.instance)}</b> – ${esc(a.text)}</span></div>`).join('')}</div>`:''; }
+function adminAlerts(){ const A=AS.data.alerts||[], el=document.getElementById('aalerts'); if(!el) return; const G=new Map();
+  for(const a of A){ const k=a.level+'|'+a.text; if(!G.has(k)) G.set(k,{...a,names:[]}); G.get(k).names.push(svOf(a.instance)?.name||a.instance); }
+  const L=[...G.values()], worst=L.find(a=>a.level==='critical')?'critical':L.find(a=>a.level==='warning')?'warning':'info';
+  el.innerHTML=!L.length?'':AS.tab==='servers'?`<div class="alerts">${L.map(a=>`<div class="alert ${a.level}"><b>${a.level}</b><span><b style="text-transform:none;letter-spacing:0">${a.names.map(esc).join(', ')}</b> – ${esc(a.text)}</span></div>`).join('')}</div>`
+    :`<div class="alerts"><div class="alert ${worst}"><b>${A.length} alert${A.length>1?'s':''}</b><span>${esc(L[0].text)}${L.length>1?' and more':''} – <a href="#admin" data-at="servers">see Servers &amp; clusters</a></span></div></div>`; }
 function adminBody(){ const el=document.getElementById('abody'); if(!el||!AS.data) return;
   el.innerHTML=AS.tab==='servers'?aServers():AS.tab==='mods'?aMods():AS.tab==='tabs'?aTabs():AS.tab==='tribes'?aTribes():AS.tab==='account'?aAccount():aConsole(); if(AS.tab==='console') conRender(true); }
 function aServers(){ const A=AS.data, S=A.servers, dr=AS.draft||{}, groups={};
   for(const s of S) (groups[s.cluster||'']??=[]).push(s);
-  const clusters=[...new Set(S.flatMap(s=>[s.cluster,s.detected_cluster]).filter(Boolean))].sort();
-  const card=(title,list,single)=>`<div class="ccard"><h3>${esc(title)}</h3><small class="muted">${single?'Single server':list.length+' server'+(list.length>1?'s':'')+' · '+list.reduce((n,s)=>n+(s.players||0),0)+' online'}</small>
-    <div class="srvs">${list.map(s=>`<div><span class="dot ${repDot(s)}"></span>${esc(s.name)} <span class="muted">· ${s.reporting==='ok'?'reporting':s.reporting==='stale'?'not reporting':'no heartbeat yet'}</span></div>`).join('')}</div></div>`;
-  const cards=Object.keys(groups).filter(Boolean).sort().map(c=>card('Cluster · '+c,groups[c])).join('')+(groups['']||[]).map(s=>card(s.name,[s],1)).join('');
-  const rows=S.map(s=>{ const d=A.details[s.instance]||{}, res=d.result, name=dr.names?.[s.instance]??(s.name===s.instance?'':s.name);
-    const cl=dr.clusters&&s.instance in dr.clusters?dr.clusters[s.instance]??s.detected_cluster:s.cluster;
-    const live=d.plugin_age==null?'<span class="pill">no plugin</span>':d.plugin_age<30?'<span class="pill ok">live</span>':'<span class="pill warn">stale</span>';
-    return `<tr><td><input class="fin" data-f="names" data-i="${esc(s.instance)}" value="${esc(name)}" placeholder="${esc(s.map?s.map.replace(/_WP$/,'').replace(/_/g,' '):s.instance)}"><small>Instance ${esc(s.instance)}${d.session?' · '+esc(d.session):''}</small></td>
-      <td><input class="fin" data-f="clusters" data-i="${esc(s.instance)}" list="aclusters" value="${esc(cl)}" placeholder="No cluster"><small>${s.detected_cluster?'Detected: '+esc(s.detected_cluster):'No ClusterId detected'}${s.cluster_set||(dr.clusters&&s.instance in dr.clusters)?` · <a href="#admin" data-a="auto" data-i="${esc(s.instance)}">use detected</a>`:''}</small></td>
-      <td><span class="dot ${repDot(s)}"></span>${s.reporting==='ok'?'Reporting':s.reporting==='stale'?'Not reporting':'No heartbeat'}<small>${s.heartbeat?'Heartbeat '+ago(Math.floor(s.heartbeat)):'Last event '+ago(s.last_event)}${d.running===false?' · <span class="lost">ARK not running</span>':''}</small></td>
-      <td>${live}<small>${s.players!=null?s.players+' online':'–'}</small></td>
-      <td>${esc(d.version||'–')}<small>${esc(d.host||'')}</small></td>
-      <td style="text-align:center"><input type="radio" name="akiosk" data-k="${esc(s.instance)}" ${(dr.kiosk??A.kiosk)===s.instance?'checked':''} style="accent-color:var(--acc);width:17px;height:17px"></td>
-      <td>${!aCan('restart')?'<small>Your account cannot restart servers</small>':d.can_restart?`<button data-a="restart" data-i="${esc(s.instance)}" ${s.reporting!=='ok'||(res&&res.ok===null)?'disabled':''}>Save &amp; restart</button>`:'<small>Restart off – set <code>restart_command</code> in the agent config</small>'}${res?`<small class="${res.ok===false?'lost':res.ok?'tame':''}">${esc(res.msg)} · ${ago(res.t)}</small>`:''}</td></tr>`; }).join('');
-  return `<div class="cgrid">${cards}</div><div class="card"><h2>Servers</h2><p class="muted">Servers that share an ARK <code>-clusterid</code> are grouped automatically. Type a cluster name to claim or rename a group, or clear it to show a server on its own.</p>
-    <datalist id="aclusters">${clusters.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-    <div class="awrap"><table class="atable"><thead><tr><th>Name</th><th>Cluster</th><th>Status</th><th>Live map</th><th>Agent</th><th>Kiosk</th><th>Restart</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="ks-bar"><button class="pri" data-a="save" ${AS.draft?'':'disabled'}>Save changes</button><button data-a="undo" ${AS.draft?'':'disabled'}>Undo</button><label class="muted"><input type="radio" name="akiosk" data-k="" ${(dr.kiosk??A.kiosk)===''?'checked':''}> Kiosk follows the server picked in the header</label></div></div>`; }
-function aMods(){ const A=AS.data;
-  const st=m=>!m.file?'<span class="pill warn">not downloaded</span>':m.update?'<span class="pill warn">update available</span>':m.latest_file?'<span class="pill ok">up to date</span>':m.error?`<span class="pill bad" title="${esc(m.error)}">check failed</span>`:'<span class="pill">not checked</span>';
-  return (A.curseforge?'':`<div class="card"><h2>Update checks are off</h2><p class="muted">To check CurseForge for new mod versions, get a free API key at <a href="https://console.curseforge.com/" target="_blank" rel="noopener">console.curseforge.com</a>, add <code>"curseforge_key": "…"</code> to the Arkhimedes <code>server.json</code> and restart <code>arkhimedes-server</code>. The key stays on the server.</p></div>`)
-   +A.servers.map(s=>{ const L=(A.details[s.instance]||{}).mods||[];
-    return `<div class="card"><h2>${esc(s.name)} <span class="muted">· ${L.length} mod${L.length===1?'':'s'}</span></h2>${L.length?`<div class="awrap"><table class="atable"><thead><tr><th>Mod</th><th>CurseForge ID</th><th>Installed file</th><th>Latest file</th><th>Status</th><th>Enabled</th></tr></thead><tbody>
-      ${L.map(m=>`<tr><td><b>${m.url?`<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title||m.name||m.id)}</a>`:esc(m.title||m.name||m.id)}</b>${m.installed?`<small>Downloaded ${tm(m.installed)}</small>`:''}</td><td>${esc(m.id)}</td><td>${esc(m.file||'–')}</td>
-        <td>${esc(m.latest_name||m.latest_file||'–')}${m.latest_date?`<small>${tm(Date.parse(m.latest_date)/1000)}</small>`:''}</td><td>${st(m)}</td><td>${m.active?'<span class="pill ok">yes</span>':'<span class="pill">no</span>'}</td></tr>`).join('')}</tbody></table></div>`
-      :`<p class="muted">${(A.details[s.instance]||{}).version?'No mods installed.':'Update the agent on this server to 1.6 to list its mods.'}</p>`}</div>`; }).join(''); }
+  const clusters=[...new Set(S.flatMap(s=>[s.cluster,s.detected_cluster]).filter(Boolean))].sort(), kio=dr.kiosk??A.kiosk;
+  const chip=(title,list,icon,single)=>`<span class="cchip" title="${single?'Single server':'Cluster'}">${svg(IC[icon])}<b>${esc(title)}</b>${single?'':list.map(s=>`<span class="dot ${repDot(s)}"></span>${esc(s.name)}`).join('')}${single?`<span class="dot ${repDot(list[0])}"></span>`:''}<span class="muted">· ${list.reduce((n,s)=>n+(s.players||0),0)} online</span></span>`;
+  const strip=Object.keys(groups).filter(Boolean).sort().map(c=>chip(c,groups[c],'link')).join('')+(groups['']||[]).map(s=>chip(s.name,[s],'server',1)).join('');
+  const repKey=s=>s.reporting==='ok'||s.reporting==='stale'?s.reporting:'none';
+  return `<div class="astrip">${strip}</div><datalist id="aclusters">${clusters.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  ${dtable('asv',{title:'Servers',sub:`${S.length} server${S.length===1?'':'s'} · ${S.filter(s=>s.reporting==='ok').length} reporting`,ph:'Search name, map or cluster…',empty:'No servers have reported yet.',
+    find:s=>[s.name,s.instance,s.map,s.cluster,s.detected_cluster].join(' '),
+    note:'<p class="muted">Servers that share an ARK <code>-clusterid</code> are grouped automatically. Type a cluster name to claim or rename a group, or clear it to show a server on its own.</p>',
+    icon:s=>icBox('server',s.reporting==='ok'?'':s.reporting==='stale'?'gold':'blue'),
+    filters:[{k:'cl',label:'Cluster',opts:[['-','No cluster'],...clusters.map(c=>[c,c])],test:(s,v)=>v==='-'?!s.cluster:s.cluster===v},
+      {k:'rep',label:'Status',opts:[['ok','Reporting'],['stale','Not reporting'],['none','No heartbeat yet']],test:(s,v)=>repKey(s)===v}],
+    cols:[{h:'Name',k:'name',f:s=>{ const d=A.details[s.instance]||{}, name=dr.names?.[s.instance]??(s.name===s.instance?'':s.name);
+        return `<input class="fin" data-f="names" data-i="${esc(s.instance)}" value="${esc(name)}" placeholder="${esc(s.map?s.map.replace(/_WP$/,'').replace(/_/g,' '):s.instance)}" aria-label="Name for ${esc(s.instance)}"><small>Instance ${esc(s.instance)}${d.session?' · '+esc(d.session):''}</small>`; }},
+      {h:'Cluster',k:'cluster',f:s=>{ const cl=dr.clusters&&s.instance in dr.clusters?dr.clusters[s.instance]??s.detected_cluster:s.cluster;
+        return `<input class="fin" data-f="clusters" data-i="${esc(s.instance)}" list="aclusters" value="${esc(cl)}" placeholder="No cluster" aria-label="Cluster for ${esc(s.instance)}"><small>${s.detected_cluster?'Detected: '+esc(s.detected_cluster):'No ClusterId detected'}${s.cluster_set||(dr.clusters&&s.instance in dr.clusters)?` · <a href="#admin" data-a="auto" data-i="${esc(s.instance)}">use detected</a>`:''}</small>`; }},
+      {h:'Status',k:'reporting',sv:repKey,f:s=>{ const d=A.details[s.instance]||{}, res=d.result;
+        return `<span class="dot ${repDot(s)}"></span>${s.reporting==='ok'?'Reporting':s.reporting==='stale'?'Not reporting':'No heartbeat'}<small>${s.heartbeat?'Heartbeat '+ago(Math.floor(s.heartbeat)):'Last event '+ago(s.last_event)}${d.running===false?' · <span class="lost">ARK not running</span>':''}</small>${res?`<small class="${res.ok===false?'lost':res.ok?'tame':''}">${esc(res.msg)} · ${ago(res.t)}</small>`:''}`; }},
+      {h:'Live map',k:'players',n:1,f:s=>{ const d=A.details[s.instance]||{}; return `${d.plugin_age==null?'<span class="pill">no plugin</span>':d.plugin_age<30?'<span class="pill ok">live</span>':'<span class="pill warn">stale</span>'}<small>${s.players!=null?s.players+' online':'–'}</small>`; }},
+      {h:'Agent',k:'agent',ns:1,f:s=>{ const d=A.details[s.instance]||{}; return `${esc(d.version||'–')}<small>${esc(d.host||'')}</small>`; }},
+      {h:'Kiosk',k:'kiosk',ns:1,f:s=>`<input type="radio" name="akiosk" data-k="${esc(s.instance)}" ${kio===s.instance?'checked':''} title="Show this server on the kiosk" style="accent-color:var(--acc);width:17px;height:17px">`}],
+    actions:s=>{ const d=A.details[s.instance]||{}, res=d.result;
+      return !aCan('restart')?ibtn('power','Your account cannot restart servers','disabled'):!d.can_restart?ibtn('power','Restart is off – set restart_command in the agent config','disabled')
+        :ibtn('power','Save & restart',`data-a="restart" data-i="${esc(s.instance)}" ${s.reporting!=='ok'||(res&&res.ok===null)?'disabled':''}`,'del'); },
+    rows:S})}
+  <div class="ks-bar"><button class="pri" data-a="save" ${AS.draft?'':'disabled'}>Save changes</button><button data-a="undo" ${AS.draft?'':'disabled'}>Undo</button><label class="muted"><input type="radio" name="akiosk" data-k="" ${kio===''?'checked':''}> Kiosk follows the server picked in the header</label></div>`; }
+const modKey=m=>!m.file?'nd':m.update?'up':m.latest_file?'ok':m.error?'err':'nc';
+function aMods(){ const A=AS.data, S=A.servers, R=S.flatMap(s=>((A.details[s.instance]||{}).mods||[]).map(m=>({...m,_s:s.instance,_n:s.name})));
+  const st=m=>({nd:'<span class="pill warn">not downloaded</span>',up:'<span class="pill warn">update available</span>',ok:'<span class="pill ok">up to date</span>',err:`<span class="pill bad" title="${esc(m.error||'')}">check failed</span>`,nc:'<span class="pill">not checked</span>'})[modKey(m)];
+  const old=S.filter(s=>!(A.details[s.instance]||{}).version), ups=R.filter(m=>m.update).length;
+  return dtable('amod',{title:'Mods',sub:`${R.length} mod${R.length===1?'':'s'} on ${S.length} server${S.length===1?'':'s'}${ups?` · <span style="color:var(--gold)">${ups} update${ups>1?'s':''}</span>`:''}`,
+    ph:'Search mod name or ID…',find:m=>[m.title,m.name,m.id,m._n].join(' '),empty:'No mods installed.',
+    note:(A.curseforge?'':`<p class="note"><b>Update checks are off.</b> To check CurseForge for new mod versions, get a free API key at <a href="https://console.curseforge.com/" target="_blank" rel="noopener">console.curseforge.com</a>, add <code>"curseforge_key": "…"</code> to the Arkhimedes <code>server.json</code> and restart <code>arkhimedes-server</code>. The key stays on the server.</p>`)
+      +(old.length?`<p class="muted">Update the agent to 1.6 to list mods on: ${old.map(s=>esc(s.name)).join(', ')}.</p>`:''),
+    icon:m=>icBox('puzzle',m.update?'gold':'violet'),
+    filters:[...(S.length>1?[{k:'srv',label:'Server',opts:S.map(s=>[s.instance,s.name]),test:(m,v)=>m._s===v}]:[]),
+      {k:'st',label:'Status',opts:[['up','Update available'],['ok','Up to date'],['nc','Not checked'],['err','Check failed'],['nd','Not downloaded']],test:(m,v)=>modKey(m)===v},
+      {k:'on',label:'Enabled',opts:[['1','Enabled'],['0','Not enabled']],test:(m,v)=>!!m.active===(v==='1')}],
+    cols:[{h:'Mod',k:'title',sv:m=>m.title||m.name||m.id,f:m=>`<b>${esc(m.title||m.name||m.id)}</b>${m.installed?`<small>Downloaded ${tm(m.installed)}</small>`:''}`},
+      ...(S.length>1?[{h:'Server',k:'_n'}]:[]),{h:'CurseForge ID',k:'id'},{h:'Installed file',k:'file',f:m=>esc(m.file||'–')},
+      {h:'Latest file',k:'latest_file',f:m=>`${esc(m.latest_name||m.latest_file||'–')}${m.latest_date?`<small>${tm(Date.parse(m.latest_date)/1000)}</small>`:''}`},
+      {h:'Status',k:'st',sv:modKey,f:st},{h:'Enabled',k:'active',sv:m=>m.active?1:0,f:m=>m.active?'<span class="pill ok">yes</span>':'<span class="pill">no</span>'}],
+    actions:m=>m.url?`<a class="ib" href="${esc(m.url)}" target="_blank" rel="noopener" title="Open on CurseForge" aria-label="Open on CurseForge">${svg(IC.link)}</a>`:'',rows:R}); }
 const TAB_LABELS=[...TABS.filter(([k])=>k!=='admin'&&k!=='leaderboard').map(([k,l])=>[k,l]),['kiosk','Kiosk (TV view)']];
 function aTabs(){ const T=AS.tabs||AS.data.tabs, ck=(a,k)=>`<input type="checkbox" data-ta="${a}" data-tk="${k}" ${T[a][k]!==false?'checked':''} ${k==='overview'?'disabled':''}>`;
   const pub=AS.pub??AS.data.public_page!==false;
-  return `<div class="card"><h2>Public page</h2><label class="muted" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pub ${pub?'checked':''}> Show the normal page to visitors from outside the local network</label>
+  return `<div class="asec"><h2>Public page</h2><label class="muted" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pub ${pub?'checked':''}> Show the normal page to visitors from outside the local network</label>
     <p class="muted">Turn this off to keep the page private: outsiders then only see a login box. Tribe links from <b>Tribe pages</b> keep working either way. The LAN always sees the page.</p></div>
-    <div class="card"><h2>Visible tabs</h2><p class="muted">Choose which tabs people see on the local network and from outside (the internet, through a public page). Admin is only ever shown on the local network. Hidden tabs disappear from the menu; History search and the kiosk are also blocked on the server.</p>
+    <div class="asec"><h2>Visible tabs</h2><p class="muted">Choose which tabs people see on the local network and from outside (the internet, through a public page). Admin is only ever shown on the local network. Hidden tabs disappear from the menu; History search and the kiosk are also blocked on the server.</p>
     <div class="tabgrid"><div class="hd">Tab</div><div class="hd c">LAN</div><div class="hd c">Outside</div>${TAB_LABELS.map(([k,l])=>`<div>${esc(l)}</div><div class="c">${ck('lan',k)}</div><div class="c">${ck('public',k)}</div>`).join('')}</div>
     <div class="ks-bar"><button class="pri" data-a="savetabs" ${AS.tabs||AS.pub!=null?'':'disabled'}>Save</button><button data-a="undotabs" ${AS.tabs||AS.pub!=null?'':'disabled'}>Undo</button></div></div>`; }
 function aConsole(){ const S=AS.data.servers; if(!AS.con||!svOf(AS.con)) AS.con=curInst();
-  return `<div class="card"><div class="conbar"><select data-c="srv">${S.map(s=>`<option value="${esc(s.instance)}" ${s.instance===AS.con?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  return `<div class="asec"><div class="conbar"><select data-c="srv">${S.map(s=>`<option value="${esc(s.instance)}" ${s.instance===AS.con?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
     <input class="fin" data-c="filter" type="search" placeholder="Filter lines…" value="${esc(AS.filter)}" style="flex:1 1 200px">
     <select data-c="level"><option value="">All lines</option><option value="w" ${AS.level==='w'?'selected':''}>Warnings &amp; errors</option><option value="j" ${AS.level==='j'?'selected':''}>Joins, chat &amp; tribe logs</option></select>
     <label><input type="checkbox" data-c="pause" ${AS.pause?'checked':''}> Pause</label><span class="muted" id="ccount"></span></div>
@@ -1532,7 +1723,8 @@ function adminChange(e){ const t=e.target;
     aTribeOp({op:'sections',tribe:n,sections:secs},'Saved ✓'); }
   if(t.dataset.uu){ const u=t.dataset.uu, row=[...document.querySelectorAll('#abody [data-uu]')].filter(x=>x.dataset.uu===u);
     aUserOp({op:'access',user:u,owner:row.find(x=>x.dataset.up==='owner')?.checked,perms:row.filter(x=>x.dataset.up!=='owner'&&x.checked).map(x=>x.dataset.up)},'Access saved ✓'); } }
-async function aTribeOp(body,ok){ try{ aMsg('Saving…'); const d=await adminFetch('api/admin/tribes',{method:'POST',body:JSON.stringify(body)}); AS.data.tribes=d.tribes; aMsg(ok); adminBody(); }catch(e){ aMsg(e.message); } }
+async function aTribeOp(body,ok){ try{ aMsg('Saving…'); const d=await adminFetch('api/admin/tribes',{method:'POST',body:JSON.stringify(body)}); AS.data.tribes=d.tribes; aMsg(ok); adminBody();
+    if(body.op!=='sections'&&document.querySelector('.dw')?.dataset.tribe===body.tribe) tribeDrawer(body.tribe); }catch(e){ aMsg(e.message); } }
 async function aUserOp(body,ok){ try{ aMsg('Saving…'); const d=await adminFetch('api/auth/users',{method:'POST',body:JSON.stringify(body)}); if(d.session) localStorage.setItem('arkhimedes-session',d.session); if(d.users) AS.data.users=d.users; aMsg(ok); adminBody(); return true; }catch(e){ aMsg(e.message); return false; } }
 async function adminSubmit(e){ const f=e.target; e.preventDefault(); const fd=new FormData(f);
   if(f.dataset.form==='pw'){ if(fd.get('password')!==fd.get('again')) return aMsg('The passwords do not match.'); if(await aUserOp({op:'password',user:AS.data.me.user,password:fd.get('password')},'Password changed ✓')) f.reset(); }
@@ -1540,24 +1732,68 @@ async function adminSubmit(e){ const f=e.target; e.preventDefault(); const fd=ne
 const SECS=[['overview','Overview & players'],['map','Live map'],['discovery','Map discovery'],['resources','Resources'],['dinos','Dinos & tames'],['breeding','Breeding'],['deaths','Deaths & kills'],['crafting','Crafting'],['history','Activity & history'],['kiosk','Kiosk'],['leaderboard','Leaderboard (counts only)'],['server','Server info']];
 const PERM_LABELS={servers:'Server names & clusters',restart:'Restart servers',console:'Console',mods:'Mods',tabs:'Visible tabs & public page',tribes:'Tribe pages',kiosk:'Kiosk setup',pins:'Map pins'};
 const tribeUrl=t=>location.origin+location.pathname+'?tribe='+encodeURIComponent(t.token);
-function aTribes(){ const L=AS.data.tribes||[];
-  return `<div class="card"><h2>Tribe pages</h2><p class="muted">Give each tribe a secret link to its own page. It only shows that tribe's players, dinos, discoveries and resources – never other tribes. You choose what each tribe can see. <b>New code</b> makes a fresh link and stops the old one working.</p></div>
-  <div class="tlist">${L.map(t=>{ const S=new Set(t.sections), st=t.stats||{}, u=t.token?tribeUrl(t):'';
-    return `<div class="card tcard"><div class="thd"><h3>${svg(IC.flag)} ${esc(t.name)}</h3><small class="muted">${(t.servers||[]).map(i=>esc(svOf(i)?.name||i)).join(', ')||'not seen on a server yet'} · ${(t.members||[]).length} member${(t.members||[]).length===1?'':'s'}${t.dinos!=null?' · '+t.dinos+' dinos':''}</small></div>
-      <div class="tlink">${t.token?`<input class="fin" readonly value="${esc(u)}" onclick="this.select()"><button data-a="tcopy" data-u="${esc(u)}">Copy link</button><button data-a="tcopy" data-u="${esc(u)}#kiosk">Copy kiosk link</button><button data-a="tnew" data-tn="${esc(t.name)}">New code</button><button data-a="trevoke" data-tn="${esc(t.name)}">Turn off</button>`:`<button class="pri" data-a="tlink" data-tn="${esc(t.name)}">Create link</button><span class="muted">No link yet – the tribe cannot see its page.</span>`}</div>
-      ${t.token?`<div class="tstats"><span><b>${st.views||0}</b>views</span><span><b>${st.visitors||0}</b>devices</span><span><b>${st.week||0}</b>views this week</span><span><b>${st.last?ago(st.last):'never'}</b>last opened</span>${t.created?`<span><b>${tm(t.created)}</b>link made</span>`:''}</div>`:''}
-      <div class="tsecs">${SECS.map(([k,l])=>`<label><input type="checkbox" data-ts="${k}" data-tn="${esc(t.name)}" ${S.has(k)?'checked':''}>${l}</label>`).join('')}</div></div>`; }).join('')||'<div class="card"><p class="muted">No tribes yet – they appear when the agent reports the tribe list.</p></div>'}</div>`; }
+const trSrv=t=>(t.servers||[]).map(i=>esc(svOf(i)?.name||i)).join(', ')||'not seen on a server yet';
+function aTribes(){ const L=AS.data.tribes||[], S=AS.data.servers||[];
+  return dtable('atr',{title:'Tribe pages',sub:`${L.length} tribe${L.length===1?'':'s'} · ${L.filter(t=>t.token).length} with a link`,ph:'Search tribe or member…',find:t=>[t.name,...(t.members||[])].join(' '),
+    empty:'No tribes yet – they appear when the agent reports the tribe list.',
+    note:'<p class="muted">Give each tribe a secret link to its own page. It only shows that tribe\'s players, dinos, discoveries and resources – never other tribes. Use the edit button to choose what each tribe can see.</p>',
+    icon:t=>icBox('flag',t.token?'':'blue'),
+    filters:[{k:'ln',label:'Link',opts:[['1','Has a link'],['0','No link yet']],test:(t,v)=>!!t.token===(v==='1')},...(S.length>1?[{k:'srv',label:'Server',opts:S.map(s=>[s.instance,s.name]),test:(t,v)=>(t.servers||[]).includes(v)}]:[])],
+    cols:[{h:'Tribe',k:'name',f:t=>`<b>${esc(t.name)}</b><small>${trSrv(t)} · ${(t.members||[]).length} member${(t.members||[]).length===1?'':'s'}${t.dinos!=null?' · '+t.dinos+' dinos':''}</small>`},
+      {h:'Link',k:'token',sv:t=>t.token?1:0,f:t=>t.token?'<span class="pill ok">on</span>':'<span class="pill">off</span>'},
+      {h:'Can see',k:'secs',sv:t=>t.sections.length,f:t=>`${t.sections.length} of ${SECS.length} sections<small>${t.sections.includes('kiosk')?'Own kiosk on':'No kiosk'}</small>`},
+      {h:'Views',k:'views',n:1,sv:t=>t.stats?.views||0,f:t=>t.token?`${t.stats?.views||0}<small>${t.stats?.week||0} this week</small>`:'–'},
+      {h:'Last opened',k:'last',sv:t=>t.stats?.last||0,f:t=>t.token?(t.stats?.last?ago(t.stats.last):'never'):'–'}],
+    actions:t=>{ const u=t.token?tribeUrl(t):'';
+      return (t.token?ibtn('copy','Copy link',`data-a="tcopy" data-u="${esc(u)}"`)+ibtn('tv',t.sections.includes('kiosk')?'Copy kiosk link':'Kiosk is turned off for this tribe',t.sections.includes('kiosk')?`data-a="tcopy" data-u="${esc(u)}#kiosk"`:'disabled')
+        :ibtn('link','Create link',`data-a="tlink" data-tn="${esc(t.name)}"`))+ibtn('edit','Edit '+t.name,`data-a="tedit" data-tn="${esc(t.name)}"`); },
+    rows:L}); }
+function tribeDrawer(name){ const t=(AS.data.tribes||[]).find(x=>x.name===name); if(!t) return drawerClose(); const S=new Set(t.sections), st=t.stats||{}, u=t.token?tribeUrl(t):'';
+  const w=drawer(`${dwHead(icBox('flag'),t.name,`${trSrv(t)} · ${(t.members||[]).length} member${(t.members||[]).length===1?'':'s'}`)}
+    <h3>Secret link</h3>${t.token?`<input class="fin" readonly value="${esc(u)}" onclick="this.select()">
+      <div class="ks-bar" style="margin:0;padding:0;border:0"><button data-a="tcopy" data-u="${esc(u)}">Copy link</button>${S.has('kiosk')?`<button data-a="tcopy" data-u="${esc(u)}#kiosk">Copy kiosk link</button>`:''}<button data-a="tnew" data-tn="${esc(t.name)}">New code</button><button data-a="trevoke" data-tn="${esc(t.name)}" class="lnk" style="color:var(--red)">Turn off</button></div>
+      <div class="tstats"><span><b>${st.views||0}</b>views</span><span><b>${st.visitors||0}</b>devices</span><span><b>${st.week||0}</b>this week</span><span><b>${st.last?ago(st.last):'never'}</b>last opened</span></div>
+      <p class="muted" style="margin:0"><b>New code</b> makes a fresh link and stops the old one working.</p>`
+     :`<p class="muted" style="margin:0">No link yet – the tribe cannot see its page.</p><div><button class="pri" data-a="tlink" data-tn="${esc(t.name)}">Create link</button></div>`}
+    <form style="display:flex;flex-direction:column;gap:10px;flex:1"><h3>What they can see</h3><div class="chk">${SECS.map(([k,l])=>`<label><input type="checkbox" name="sec" value="${k}" ${S.has(k)?'checked':''}>${l}</label>`).join('')}</div>
+    <div class="ks-bar"><button class="pri">Save</button><button type="button" data-dwx>Cancel</button></div></form>`,w=>{
+    w.dataset.tribe=name; w.addEventListener('click',e=>{ if(e.target.closest('[data-a]')) adminClick(e); });
+    w.querySelector('form').onsubmit=async e=>{ e.preventDefault(); await aTribeOp({op:'sections',tribe:name,sections:new FormData(e.target).getAll('sec')},'Saved ✓'); drawerClose(); }; }); }
+const PERM_SHORT={servers:'Servers',restart:'Restart',console:'Console',mods:'Mods',tabs:'Tabs',tribes:'Tribes',kiosk:'Kiosk',pins:'Pins'};
 function aAccount(){ const me=AS.data.me||{}, U=AS.data.users, P=AS.data.all_perms||Object.keys(PERM_LABELS);
-  const permBoxes=(u,owner,perms)=>`<div class="uperm"><label><input type="checkbox" ${u?`data-uu="${esc(u)}" data-up="owner"`:'name="owner"'} ${owner?'checked':''}><b>Owner</b></label>${P.map(p=>`<label><input type="checkbox" ${u?`data-uu="${esc(u)}" data-up="${p}"`:`name="perm" value="${p}"`} ${owner||perms.includes(p)?'checked':''} ${owner&&u?'disabled':''}>${PERM_LABELS[p]||p}</label>`).join('')}</div>`;
-  return `<div id="aacc">${me.user==='shared key'?`<div class="card"><h2>Your account</h2><p class="muted">You are using the shared key from <code>server.json</code>. It works like an owner. Create a personal account below and log in with that instead.</p></div>`
-   :`<div class="card"><h2>Your account · ${esc(me.user)}</h2><p class="muted">${me.owner?'You are an <b>owner</b>: you can do everything, including managing other admins.':'You can use: '+(me.perms.map(p=>PERM_LABELS[p]||p).join(', ')||'viewing only')+'. Ask an owner for more.'}</p>
-     <form class="aform" data-form="pw"><div class="row"><input class="fin" type="password" name="password" placeholder="New password (8+ characters)" autocomplete="new-password" minlength="8" required><input class="fin" type="password" name="again" placeholder="Repeat new password" autocomplete="new-password" required><button class="pri">Change password</button></div></form></div>`}
-   ${U?`<div class="card"><h2>Admin users</h2><p class="muted">Owners can do everything. For everyone else, tick what they may change. Everyone who is logged in can view the admin overview and alerts.</p>
-     <div class="awrap"><table class="atable"><thead><tr><th>User</th><th>Access</th><th></th></tr></thead><tbody>${U.map(u=>`<tr class="${u.user===me.user?'me':''}"><td><b>${esc(u.user)}</b>${u.user===me.user?' <span class="pill ok">you</span>':''}<small>Added ${u.created?tm(u.created):'–'}</small></td>
-       <td>${permBoxes(u.user,u.owner,u.perms)}</td><td><button data-a="upw" data-u="${esc(u.user)}">Set password</button>${u.user===me.user?'':` <button data-a="urm" data-u="${esc(u.user)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div></div>
-     <div class="card"><h2>Add an admin</h2><form class="aform" data-form="add" autocomplete="off"><div class="row"><input class="fin" name="user" placeholder="Username" maxlength="32" required pattern="[A-Za-z0-9_.@\-]+"><input class="fin" type="password" name="password" placeholder="Password (8+ characters)" autocomplete="new-password" minlength="8" required></div>
-       ${permBoxes('',false,['console','mods'])}<div><button class="pri">Add admin</button></div><p class="muted">Tell them their username and password yourself – they can change the password after logging in.</p></form></div>`:''}</div>`; }
-async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ AS.tab=at.dataset.at; document.querySelectorAll('.atabs [data-at]').forEach(b=>b.classList.toggle('on',b===at)); adminBody(); adminLoad(); return; }
+  const you=me.user==='shared key'?`<div class="asec"><h2>Your account</h2><p class="muted">You are using the shared key from <code>server.json</code>. It works like an owner. Create a personal account below and log in with that instead.</p></div>`
+   :`<div class="asec"><h2>Your account</h2><div class="nm" style="margin-bottom:14px">${avatar(me.user,true,'var(--grad)')}<div><b>${esc(me.user)}</b><small class="muted" style="display:block">${me.owner?'Owner – you can do everything, including managing other admins.':'You can use: '+((me.perms||[]).map(p=>PERM_LABELS[p]||p).join(', ')||'viewing only')+'. Ask an owner for more.'}</small></div></div>
+     <form class="aform" data-form="pw"><div class="row"><input class="fin" type="password" name="password" placeholder="New password (8+ characters)" autocomplete="new-password" minlength="8" required><input class="fin" type="password" name="again" placeholder="Repeat new password" autocomplete="new-password" required><button class="pri">Change password</button></div></form></div>`;
+  const users=!U?'':`<div class="asec">${dtable('ausr',{title:'Admin users',sub:`${U.length} account${U.length===1?'':'s'} · ${U.filter(u=>u.owner).length} owner${U.filter(u=>u.owner).length===1?'':'s'}`,
+    ph:'Search user…',find:u=>u.user+' '+(u.owner?'owner':u.perms.join(' ')),tools:`<button class="pri" data-a="uadd" style="display:flex;align-items:center;gap:6px">${svg(IC.plus).replace('<svg','<svg style="width:15px;height:15px"')}Add admin</button>`,
+    note:'<p class="muted">Owners can do everything. Everyone else only gets the access you give them. Everyone who is logged in can view the admin overview and alerts.</p>',
+    icon:u=>avatar(u.user),rowCls:u=>u.user===me.user?'me':'',
+    filters:[{k:'role',label:'Role',opts:[['owner','Owners'],['admin','Other admins']],test:(u,v)=>!!u.owner===(v==='owner')},{k:'perm',label:'Can use',opts:P.map(p=>[p,PERM_LABELS[p]||p]),test:(u,v)=>u.owner||u.perms.includes(v)}],
+    cols:[{h:'User',k:'user',f:u=>`<b>${esc(u.user)}</b>${u.user===me.user?' <span class="pill ok">you</span>':''}`},
+      {h:'Access',k:'access',sv:u=>u.owner?99:u.perms.length,f:u=>u.owner?'<span class="tag own">Owner · everything</span>':u.perms.length?u.perms.map(p=>`<span class="tag" title="${esc(PERM_LABELS[p]||p)}">${esc(PERM_SHORT[p]||p)}</span>`).join(''):'<span class="muted">View only</span>'},
+      {h:'Added',k:'created',f:u=>u.created?tm(u.created):'–'}],
+    actions:u=>ibtn('edit','Edit '+u.user,`data-a="uedit" data-u="${esc(u.user)}"`)+(u.user===me.user?'':ibtn('trash','Remove '+u.user,`data-a="urm" data-u="${esc(u.user)}"`,'del')),
+    rows:U})}</div>`;
+  return `<div id="aacc">${you}${users}</div>`; }
+function userDrawer(name){ const me=AS.data.me||{}, u=(AS.data.users||[]).find(x=>x.user===name), P=AS.data.all_perms||Object.keys(PERM_LABELS), add=!u, self=u&&u.user===me.user;
+  const own=!!u?.owner, perms=new Set(u?u.perms:['console','mods']);
+  drawer(`${dwHead(add?`<span class="ic">${svg(IC.plus)}</span>`:avatar(name),add?'Add an admin':name,add?'Tell them the username and password yourself – they can change the password after logging in.':self?'This is you':'Added '+(u.created?tm(u.created):'–'))}
+    <form class="aform" autocomplete="off" style="display:flex;flex-direction:column;gap:10px;flex:1">
+     ${add?`<h3>Login</h3><input class="fin" name="user" placeholder="Username" maxlength="32" required pattern="[A-Za-z0-9_.@\-]+" title="Letters, numbers and . _ @ -"><input class="fin" type="password" name="password" placeholder="Password (8+ characters)" autocomplete="new-password" minlength="8" required>`:''}
+     <h3>Access</h3><div class="chk"><label class="own"><input type="checkbox" name="owner" ${own?'checked':''} ${self?'disabled title="You cannot change your own role"':''}><span><b>Owner</b><small class="muted" style="display:block">Everything, including managing other admins</small></span></label>
+      ${P.map(p=>`<label><input type="checkbox" name="perm" value="${p}" ${own||perms.has(p)?'checked':''} ${own?'disabled':''}>${esc(PERM_LABELS[p]||p)}</label>`).join('')}</div>
+     ${add?'':`<h3>${self?'Your password':'Set a new password'}</h3><input class="fin" type="password" name="password" placeholder="Leave empty to keep the current password" autocomplete="new-password" minlength="8">`}
+     <p class="lost" id="dwmsg"></p>
+     <div class="ks-bar"><button class="pri">${add?'Add admin':'Save'}</button><button type="button" data-dwx>Cancel</button>${add||self?'':`<button type="button" class="ib del" data-rm title="Remove admin" style="margin-left:auto">${svg(IC.trash)}</button>`}</div></form>`,w=>{
+    const f=w.querySelector('form'), msg=t=>{ w.querySelector('#dwmsg').textContent=t; };
+    f.owner.onchange=()=>f.querySelectorAll('[name=perm]').forEach(x=>{ x.disabled=f.owner.checked; if(f.owner.checked) x.checked=true; });
+    w.querySelector('[data-rm]')?.addEventListener('click',async()=>{ if(confirm('Remove admin '+name+'?')&&await aUserOp({op:'remove',user:name},'Removed ✓')) drawerClose(); else msg(document.getElementById('amsg')?.textContent||''); });
+    f.onsubmit=async e=>{ e.preventDefault(); const fd=new FormData(f), owner=f.owner.checked, sel=fd.getAll('perm'), pw=String(fd.get('password')||''); msg('');
+      let ok;
+      if(add) ok=await aUserOp({op:'add',user:String(fd.get('user')).trim(),password:pw,owner,perms:sel},'Admin added ✓');
+      else{ ok=self||await aUserOp({op:'access',user:name,owner,perms:sel},'Access saved ✓'); if(ok&&pw) ok=await aUserOp({op:'password',user:name,password:pw},'Saved ✓'); }
+      if(ok) drawerClose(); else msg(document.getElementById('amsg')?.textContent||'Could not save.'); }; }); }
+async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ e.preventDefault(); AS.tab=at.dataset.at; document.querySelectorAll('.atabs [data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at===AS.tab)); adminAlerts(); adminBody(); adminLoad(); return; }
   const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a, i=b.dataset.i; e.preventDefault();
   if(a==='lock'){ await logout(); clearTimeout(AS.timer); AS.data=null; const m=document.getElementById('main'); m.innerHTML='<div class="card alock"><h2>Logged out</h2><button class="pri" id="alogin">Log in again</button></div>'; document.getElementById('alogin').onclick=()=>{ m.innerHTML=''; adminTab(m); }; return; }
   if(a==='undo'){ AS.draft=null; return adminBody(); }
@@ -1566,7 +1802,9 @@ async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ AS
   if(a==='tlink') return aTribeOp({op:'link',tribe:b.dataset.tn},'Link created ✓');
   if(a==='tnew'){ if(confirm(`Make a new link for ${b.dataset.tn}?\n\nThe old link stops working straight away.`)) aTribeOp({op:'link',tribe:b.dataset.tn,new:true},'New link created ✓'); return; }
   if(a==='trevoke'){ if(confirm(`Turn off the page for ${b.dataset.tn}?\n\nThe link stops working. You can create a new one later.`)) aTribeOp({op:'revoke',tribe:b.dataset.tn},'Link turned off ✓'); return; }
-  if(a==='upw'){ const p=prompt('New password for '+b.dataset.u+' (8+ characters):'); if(p) aUserOp({op:'password',user:b.dataset.u,password:p},'Password set ✓'); return; }
+  if(a==='uedit') return userDrawer(b.dataset.u);
+  if(a==='tedit') return tribeDrawer(b.dataset.tn);
+  if(a==='uadd') return userDrawer('');
   if(a==='urm'){ if(confirm('Remove admin '+b.dataset.u+'?')) aUserOp({op:'remove',user:b.dataset.u},'Removed ✓'); return; }
   if(a==='auto'){ AS.draft??={}; (AS.draft.clusters??={})[i]=null; return adminBody(); }
   try{
