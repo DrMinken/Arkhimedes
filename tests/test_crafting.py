@@ -48,6 +48,26 @@ class CraftingTests(unittest.TestCase):
             self.assertEqual(len(store.events("Hog3", ["craft"])), 4)
 
 
+class PerformanceSpikeTests(unittest.TestCase):
+    def test_only_counts_frame_stalls_over_one_second(self):
+        now = int(time.time())
+        events = [
+            {"id": "brief", "t": now, "type": "perf", "gtmax": 250, "fps": 30, "gt": 20,
+             "players": 1, "npc": 0, "structures": 0},
+            {"id": "one-second", "t": now + 1, "type": "perf", "gtmax": 1000, "fps": 30, "gt": 20,
+             "players": 1, "npc": 0, "structures": 0},
+            {"id": "severe", "t": now + 2, "type": "perf", "gtmax": 1001, "fps": 30, "gt": 20,
+             "players": 1, "npc": 0, "structures": 0},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(str(Path(tmp) / "stats.db"))
+            self.addCleanup(store.db.close)
+            store.ingest("Hog3", events, None)
+            report = summary(store, "Hog3", maps={})
+        self.assertEqual(report["overview"]["spikes"], 1)
+        self.assertEqual(report["overview"]["spike_threshold_ms"], 1000)
+
+
 class CleanDetailBodyTest(unittest.TestCase):
     def test_keeps_valid_body_and_colours(self):
         from arkhimedes.server import clean_detail

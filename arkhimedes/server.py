@@ -1030,6 +1030,7 @@ OVERLAY_EVENT_FEATURE = {"tame": "tame", "tame_lost": "death", "tame_starved": "
                          "kill": "kill", "birth": "birth", "gestation": "birth", "join": "join", "leave": "join",
                          "craft": "craft", "build": "server", "destroyed": "server", "tribe_log": "server"}
 SERVER_FIELDS = ("dinos_now", "structures_now", "fps", "frame_ms", "spikes", "saves", "save_avg", "save_max")
+PERF_SPIKE_THRESHOLD_MS = 1000
 
 
 def overlay_event_for_member(event, names):
@@ -1175,6 +1176,52 @@ def _version_tuple(version):
     if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)+", version):
         return ()
     return tuple(map(int, version.split(".")))
+
+
+APP_RELEASES_URL = "https://github.com/DrMinken/Arkhimedes/releases/latest"
+APP_RELEASE_API_URL = "https://api.github.com/repos/DrMinken/Arkhimedes/releases/latest"
+APP_RELEASE_CHECK_SECONDS = 6 * 60 * 60
+
+
+def github_release_status(release, current=__version__):
+    if not isinstance(release, dict):
+        raise ValueError("GitHub release response is not an object")
+    tag = release.get("tag_name")
+    version = tag[1:] if isinstance(tag, str) and tag[:1].lower() == "v" else tag
+    latest_parts = _version_tuple(version)
+    current_parts = _version_tuple(current)
+    if not latest_parts or not current_parts:
+        raise ValueError("GitHub release tag or installed version is invalid")
+    width = max(len(latest_parts), len(current_parts))
+    latest_parts += (0,) * (width - len(latest_parts))
+    current_parts += (0,) * (width - len(current_parts))
+    return {"current": current, "latest": version, "update_available": latest_parts > current_parts,
+            "release_url": APP_RELEASES_URL}
+
+
+def start_github_release_check(state, lock):
+    now = time.time()
+    with lock:
+        if state["checking"] or (state["checked_at"] and now - state["checked_at"] < APP_RELEASE_CHECK_SECONDS):
+            return
+        state["checking"] = True
+
+    def check():
+        try:
+            request = urllib.request.Request(APP_RELEASE_API_URL, headers={
+                "Accept": "application/vnd.github+json", "User-Agent": "Arkhimedes update checker"})
+            with urllib.request.urlopen(request, timeout=5) as response:
+                release = json.load(response)
+            result = github_release_status(release)
+            result["error"] = None
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            result = {"current": __version__, "latest": None, "update_available": None,
+                      "release_url": APP_RELEASES_URL, "error": f"{exc.__class__.__name__}: {exc}"}
+            print(f"GitHub release check failed: {result['error']}", file=sys.stderr, flush=True)
+        with lock:
+            state.update(result, checked_at=time.time(), checking=False)
+
+    threading.Thread(target=check, daemon=True).start()
 
 
 def game_status(ev):
@@ -1405,7 +1452,7 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
 
     step = max(1, len(perf) // 360)
     pts = [perf[i] for i in range(0, len(perf), step)]
-    spikes = sum(1 for p in perf if (p.get("gtmax") or 0) >= 250)
+    spikes = sum(1 for p in perf if (p.get("gtmax") or 0) > PERF_SPIKE_THRESHOLD_MS)
     world = map_data(store, inst, set(online), maps, hours, live, geo, override)
     if world is not None:
         world["kills"] = sorted(map_kills, key=lambda e: e["t"])[-100:]
@@ -1474,7 +1521,7 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
                      "dinos_now": perf[-1]["npc"] if perf else None,
                      "structures_now": perf[-1].get("structures") if perf else None,
                      "fps": perf[-1]["fps"] if perf else None, "frame_ms": perf[-1]["gt"] if perf else None,
-                     "spikes": spikes, "saves": len(saves),
+                     "spikes": spikes, "spike_threshold_ms": PERF_SPIKE_THRESHOLD_MS, "saves": len(saves),
                      "save_avg": round(sum(s["secs"] for s in saves) / len(saves), 2) if saves else None,
                      "save_max": max((s["secs"] for s in saves), default=None)},
         "perf": [{"t": p["t"], "fps": p["fps"], "gt": p["gt"], "gtmax": p["gtmax"],
@@ -1599,6 +1646,10 @@ class Handler(BaseHTTPRequestHandler):
             owner, perms = self.server.accounts.access(user)
             return self._send(200, {"admin": self.server.accounts.has_admin(), "user": user, "owner": owner,
                                     "perms": sorted(perms), "lan": self._allowed()})
+        if u.path == "/api/app-version":
+            start_github_release_check(self.server.app_release, self.server.app_release_lock)
+            with self.server.app_release_lock:
+                return self._send(200, dict(self.server.app_release))
         if u.path.startswith("/api/") and u.path != "/api/species" and not self._page_open():
             if u.path == "/api/servers":
                 return self._send(200, {"servers": [], "private": True, "audience": "public", "tabs": {}, "kiosk": ""})
@@ -2104,6 +2155,9 @@ def run(cfg_path):
         commands={}, accounts=Accounts(store), tribes=tribelinks.TribeLinks(store),
         mods=ModCheck(os.path.join(os.path.dirname(store.path), "mods.json"), cfg.get("curseforge_key") or ""),
         wiki=Wiki(os.path.expanduser(cfg.get("species_dir", os.path.join(DATA_HOME, "species")))),
+        app_release={"current": __version__, "latest": None, "update_available": None,
+                     "release_url": APP_RELEASES_URL, "checked_at": None, "checking": False, "error": None},
+        app_release_lock=threading.Lock(),
         maps_dir=os.path.expanduser(cfg.get("maps_dir", os.path.join(DATA_HOME, "maps"))))
     shared["map_images"] = MapImages(shared["maps_dir"], shared["maps"])
     host = cfg.get("host", "0.0.0.0")
