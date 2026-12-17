@@ -117,6 +117,9 @@ img.ii{width:22px;height:22px;vertical-align:-6px;margin:0 4px;object-fit:contai
 .pd-slot .item-icon{width:34px;height:34px}.pd-slot.empty{border-style:dashed;box-shadow:none;background:rgba(10,15,20,.55);color:var(--dim);font-size:9px;letter-spacing:.06em;text-transform:uppercase}
 .pd-slot .dur{position:absolute;left:5px;right:5px;bottom:-8px;height:4px;border-radius:4px;background:rgba(0,0,0,.55);overflow:hidden}.pd-slot .dur b{display:block;height:100%}
 .pd-extra{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.pd-extra .pd-slot{position:relative;transform:none;width:44px;height:44px}.pd-extra .pd-slot .item-icon{width:32px;height:32px}
+.doll-mode{display:flex;justify-content:center;gap:4px;margin:0 0 8px}.doll-mode button{padding:3px 12px;font-size:11px;font-weight:700}.doll-mode button.on{border-color:var(--acc);color:var(--acc)}
+.paperdoll canvas.fig3d{position:absolute;inset:0;width:100%;height:100%;color:var(--dim);cursor:grab;touch-action:pan-y;border-radius:14px}.paperdoll canvas.fig3d:active{cursor:grabbing}
+.p3d-hint{position:absolute;right:10px;top:8px;font-size:10px;color:var(--dim);pointer-events:none}
 .char-body .body-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;margin:8px 0 0;font-size:12px}
 .badge-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid color-mix(in srgb,var(--bc) 45%,transparent);border-radius:10px;background:color-mix(in srgb,var(--bc) 10%,transparent);color:var(--fg);font-size:12px;font-weight:650}
 .badge-pill svg{width:15px;height:15px;color:var(--bc)}
@@ -791,8 +794,9 @@ const TRAITS=[[0,'big head','small head'],[4,'broad shoulders','narrow shoulders
   [9,'long legs','short legs'],[12,'big feet','small feet'],[13,'wide hips','narrow hips'],[21,'long torso','short torso']];
 const DODO_CM=60;
 const ftIn=cm=>{ const i=Math.round(cm/2.54); return `${Math.floor(i/12)}′${i%12}″`; };
-const lin2rgb=c=>{ if(!Array.isArray(c)) return null; const t=v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)));
-  return `rgb(${t(c[0])},${t(c[1])},${t(c[2])})`; };
+const lin2a=c=>{ if(!Array.isArray(c)) return null; const t=v=>Math.round(255*Math.max(0,Math.min(1,v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055)));
+  return [t(c[0]),t(c[1]),t(c[2])]; };
+const lin2rgb=c=>{ const a=lin2a(c); return a&&`rgb(${a})`; };
 function bodyGeo(d){ const b=d.body||[], k=i=>Math.max(-.5,Math.min(.5,+b[i]||0)), f=(i,a)=>1+k(i)*a, fem=!!d.female;
   const g={k,f,fem,foot:6*f(12,.15),leg:(fem?80:84)*f(9,.2),torso:(fem?50:54)*f(21,.2),neck:8*f(2,.3),head:(fem?24:25)*f(18,.15)*f(0,.15)};
   g.height=g.foot+g.leg+g.torso+g.neck+g.head; return g; }
@@ -837,7 +841,8 @@ function pdSlot(g,label,pos){ const st=pos?`left:${pos[0]}%;top:${pos[1]}%;`:'';
   const q=QUALITY[g.quality], d=g.dur||0, dc=d>.5?'#3ddc84':d>.2?'var(--gold)':'#ff5d5d';
   const tip=[g.name,SLOT[g.slot],q&&q[0],durTxt(g)].filter(Boolean).join(' · ');
   return `<div class="pd-slot" style="${st}--qc:${q?q[1]:'var(--line)'}" title="${esc(tip)}">${craftIcon(g.name)}${hasDur(g)?`<i class="dur"><b style="width:${Math.max(4,d*100)}%;background:${dc}"></b></i>`:''}</div>`; }
-function paperDoll(d){ const by={}; for(const g of d.gear||[]) if(!(g.slot in by)) by[g.slot]=g;
+function paperDoll(d){ if(D3.mode==='3d'){ D3.d=d; return `<div><div class="paperdoll p3d"><canvas class="fig3d" tabindex="0" role="img" aria-label="3D model of this survivor${d.female==null?'':d.female?' (female)':' (male)'} with a dodo for scale. Drag or use the arrow keys to rotate."></canvas><span class="p3d-hint">Drag to rotate</span></div></div>`; }
+  const by={}; for(const g of d.gear||[]) if(!(g.slot in by)) by[g.slot]=g;
   const hand=by[8]||by[9], used=new Set([0,1,2,3,4,hand&&hand.slot]), fig=figure(d);
   let extras=(d.gear||[]).filter(g=>!used.has(g.slot)||by[g.slot]!==g);
   const cape=extras.find(g=>g.slot===14||/\b(cape|cloak)\b/i.test(g.name)); extras=extras.filter(g=>g!==cape);
@@ -845,6 +850,146 @@ function paperDoll(d){ const by={}; for(const g of d.gear||[]) if(!(g.slot in by
   const place=[[0,'Hat'],[1,'Chest'],[4,'Gloves'],[2,'Legs'],[3,'Boots']];
   return `<div><div class="paperdoll">${fig.svg}${place.map(([s,l])=>pdSlot(by[s],l,fig.pos[s])).join('')}${hand?pdSlot(hand,'',fig.pos.hand):''}${cape?pdSlot(cape,'',fig.pos.cape):''}${inside}</div>
     ${below.length?`<div class="pd-extra">${below.map(g=>pdSlot(g)).join('')}</div>`:''}</div>`; }
+// ---- 3D survivor: original procedural geometry (no game assets), software z-buffer renderer ----
+const V3={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  norm:a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }};
+const GEAR_MAT=[[/\btek\b/i,[52,60,78]],[/riot/i,[48,58,72]],[/flak/i,[96,104,112]],[/chitin/i,[74,70,54]],[/ghillie/i,[78,92,52]],[/\bfur\b/i,[204,194,176]],
+  [/desert/i,[196,170,124]],[/scuba/i,[40,72,88]],[/hazard/i,[204,180,64]],[/hide/i,[116,82,54]],[/cloth/i,[156,136,104]]];
+const gearCol=n=>(GEAR_MAT.find(([r])=>r.test(n||''))||[0,[112,98,82]])[1];
+function M3(){ return {v:[],r:[],t:[]}; }
+function m3v(m,p,ref){ m.v.push(p[0],p[1],p[2]); m.r.push(ref[0],ref[1],ref[2]); return m.v.length/3-1; }
+function m3strip(m,A,B,col){ const n=A.length; for(let j=0;j<n;j++){ const k=(j+1)%n; m.t.push([A[j],A[k],B[k],col],[A[j],B[k],B[j],col]); } }
+// tube through elliptical sections {c,a,b,col}; a spans the side axis, b the front (or vertical, for tubes along z)
+function loft(m,secs,col,n=20,caps=[1,1]){ const N=secs.length, rings=secs.map((s,i)=>{
+    const ax=V3.norm(V3.sub(secs[Math.min(N-1,i+1)].c,secs[Math.max(0,i-1)].c)), u=V3.norm(V3.cross(ax,Math.abs(ax[2])>.9?[0,1,0]:[0,0,1])), w=V3.cross(u,ax);
+    const ring=(sc,off)=>Array.from({length:n},(_,j)=>{ const t=j/n*Math.PI*2, o=V3.add(V3.mul(u,s.a*sc*Math.cos(t)),V3.mul(w,s.b*sc*Math.sin(t)));
+      return m3v(m,V3.add(V3.add(s.c,o),V3.mul(ax,off)),V3.add(o,V3.mul(ax,off))); });
+    return {ax,ring:ring(1,0),mk:ring}; });
+  for(let i=0;i<N-1;i++) m3strip(m,rings[i].ring,rings[i+1].ring,secs[i].col||col);
+  [[0,-1],[N-1,1]].forEach(([i,dir],e)=>{ if(!caps[e]) return; const s=secs[i], d=(s.cap??Math.min(s.a,s.b)*.7)*dir, mid=rings[i].mk(.78,d*.6);
+    const tip=m3v(m,V3.add(s.c,V3.mul(rings[i].ax,d)),V3.mul(rings[i].ax,d)), c=s.col||col;
+    m3strip(m,rings[i].ring,mid,c); for(let j=0;j<n;j++) m.t.push([mid[j],mid[(j+1)%n],tip,c]); }); }
+function ellip(m,c,r,col,o={}){ const K=o.k||10, n=o.n||18, p0=o.p0??-Math.PI/2, p1=o.p1??Math.PI/2, ca=Math.cos(o.tilt||0), sa=Math.sin(o.tilt||0);
+  const rows=Array.from({length:K+1},(_,i)=>{ const ph=p0+(p1-p0)*i/K; return Array.from({length:n},(_,j)=>{ const th=j/n*Math.PI*2,
+    x=r[0]*Math.cos(ph)*Math.sin(th), y=r[1]*Math.sin(ph), z=r[2]*Math.cos(ph)*Math.cos(th), l=[x,y*ca+z*sa,-y*sa+z*ca];
+    return m3v(m,V3.add(c,l),l); }); });
+  for(let i=0;i<K;i++) m3strip(m,rows[i],rows[i+1],col); }
+function m3done(m){ const v=m.v, r=m.r, n=new Float32Array(v.length), P=i=>[v[3*i],v[3*i+1],v[3*i+2]];
+  for(const [a,b,c] of m.t){ let fn=V3.cross(V3.sub(P(b),P(a)),V3.sub(P(c),P(a)));
+    if(fn[0]*(r[3*a]+r[3*b]+r[3*c])+fn[1]*(r[3*a+1]+r[3*b+1]+r[3*c+1])+fn[2]*(r[3*a+2]+r[3*b+2]+r[3*c+2])<0) fn=V3.mul(fn,-1);
+    for(const i of [a,b,c]){ n[3*i]+=fn[0]; n[3*i+1]+=fn[1]; n[3*i+2]+=fn[2]; } }
+  for(let i=0;i<n.length;i+=3){ const l=Math.hypot(n[i],n[i+1],n[i+2])||1; n[i]/=l; n[i+1]/=l; n[i+2]/=l; }
+  m.n=n; return m; }
+function survivorMesh(d){ const g=bodyGeo(d), {f,fem}=g, m=M3(), C=d.colors||[];
+  const skin=lin2a(C[0])||[206,160,128], hair=lin2a(C[1])||[59,42,30], iris=lin2a(C[2])||[64,48,36], under=fem?[98,86,80]:[86,82,76];
+  const by={}; for(const it of d.gear||[]) if(!(it.slot in by)) by[it.slot]=it;
+  const mat=s=>by[s]?gearCol(by[s].name):null, shirt=mat(1), pants=mat(2), boots=mat(3), gloves=mat(4), hat=mat(0);
+  const F=g.foot, yH=F+g.leg, T=g.torso, yS=yH+T, Hd=g.head, chin=g.height-Hd, hv=Hd/25;
+  const shW=(fem?15.5:18.5)*f(4,.4), hipW=(fem?16.5:14.5)*f(13,.4), waist=(fem?11.2:13.5)*f(14,.35);
+  const top=shirt||skin, briefs=pants||under, legC=pants||skin, bra=fem?(shirt||under):top;
+  loft(m,[{c:[0,yH-5,.5],a:hipW*.5,b:7,col:briefs},{c:[0,yH,-.5],a:hipW*.95,b:fem?9.8:9.5,col:briefs},{c:[0,yH+7,-.3],a:hipW,b:fem?9.6:10,col:pants||top},
+    {c:[0,yH+T*.34,0],a:waist,b:fem?8.4:9.6,col:top},{c:[0,yH+T*.56,.3],a:(fem?12.6:15.6)*f(4,.2),b:fem?9:10.6,col:bra},
+    {c:[0,yH+T*.8,.6],a:shW*.95,b:fem?8.8:11,col:top},{c:[0,yH+T*.93,0],a:shW,b:fem?8:9.6,col:top},{c:[0,yS-.5,-.5],a:shW*.88,b:fem?7.2:8,col:top},{c:[0,yS+1.8,-.6],a:shW*.55,b:6.6,col:top},
+    {c:[0,yS+3.2,-.4],a:fem?4.8:6,b:fem?5:6}],top,24,[1,0]);
+  for(const x of [-1,1]){
+    ellip(m,[x*hipW*.42,yH+2,-4.4],[hipW*.52,fem?9.5:8.5,fem?7:6.2],briefs);
+    if(fem) ellip(m,[x*5.6,yH+T*.71,4.6],[5.8,6.2,5.6],bra,{tilt:-.25}); else ellip(m,[x*6.6,yH+T*.79,4.6],[7.6,5.6,5],top);
+    ellip(m,[x*(shW-4.4),yS-3.6,-.4],[(fem?4.4:5.2)*f(6,.4),5.4,(fem?4.8:5.6)*f(6,.4)],top);
+    // leg
+    const hx=x*hipW*.5, tA=(fem?8.3:8.2)*f(10,.5), cA=(fem?5:5.5)*f(11,.5), knee=F+g.leg*.47;
+    loft(m,[{c:[hx,yH+3,0],a:tA,b:tA*1.05,col:briefs},{c:[hx,yH-4.5,.2],a:tA*.98,b:tA*1.03,col:legC},{c:[hx*.96,yH-(yH-knee)*.45,.6],a:tA*.84,b:tA*.9,col:legC},
+      {c:[hx*.92,knee+4,1],a:tA*.62,b:tA*.66,col:legC},{c:[hx*.9,knee-2,.8],a:4.7,b:5,col:legC},{c:[hx*.88,knee-12,-1],a:cA,b:cA*1.16,col:legC},
+      {c:[hx*.86,F+16,-.4],a:cA*.78,b:cA*.86,col:boots||legC},{c:[hx*.85,F+8,0],a:3.4,b:3.7,col:boots||skin},{c:[hx*.85,F+1,0],a:3.6,b:4.2,col:boots||skin}],legC,20);
+    const fx=hx*.85, fs=f(12,.3), fc=boots||skin;
+    loft(m,[{c:[fx,F*.6,-4.8],a:3.2*fs,b:F*.55},{c:[fx,F*.68,-1],a:3.9*fs,b:F*.72},{c:[fx+x*.5,F*.56,6*fs],a:4.3*fs,b:F*.56},
+      {c:[fx+x,F*.42,13*fs],a:4.6*fs,b:F*.42},{c:[fx+x*1.3,F*.32,17.5*fs],a:4*fs,b:F*.3,cap:2}],fc,16);
+    // arm
+    const armL=(fem?62:66)*f(5,.4), aw=f(6,.5)*(fem?.86:1), J=[x*(shW-3.6),yS-3.6,-.5], d1=V3.norm([x*.18,-1,-.04]), d2=V3.norm([x*.09,-1,.2]);
+    const el=V3.add(J,V3.mul(d1,armL*.46)), wr=V3.add(el,V3.mul(d2,armL*.4)), sl=shirt||skin, hs=f(8,.4)*(fem?.9:1), hc=gloves||skin;
+    loft(m,[{c:V3.add(J,V3.mul(d1,-2)),a:5.2*aw,b:5.4*aw,col:sl},{c:V3.add(J,V3.mul(d1,armL*.15)),a:5*aw,b:5.4*aw,col:sl},
+      {c:V3.add(J,V3.mul(d1,armL*.28)),a:4.6*aw,b:5.1*aw,col:sl},{c:el,a:3.6*aw,b:3.7*aw,col:sl},{c:V3.add(el,V3.mul(d2,armL*.1)),a:4.1*aw,b:3.9*aw,col:sl},
+      {c:V3.add(wr,V3.mul(d2,-1)),a:2.4*aw,b:2.8*aw,col:gloves||sl},{c:V3.add(wr,V3.mul(d2,1)),a:2.2*aw,b:2.6*aw}],sl,18,[1,0]);
+    loft(m,[{c:wr,a:1.9*hs,b:2.8*hs},{c:V3.add(wr,V3.mul(d2,4*hs)),a:1.9*hs,b:4*hs},{c:V3.add(wr,V3.mul(d2,8*hs)),a:1.6*hs,b:4.1*hs},
+      {c:V3.add(wr,V3.mul(d2,13.5*hs)),a:1.2*hs,b:3.3*hs,cap:2}],hc,14);
+    ellip(m,V3.add(V3.add(wr,V3.mul(d2,5*hs)),[x*.3,0,3.6*hs]),[1.2*hs,3*hs,1.3*hs],hc,{k:6,n:10,tilt:.35});
+  }
+  const nw=f(1,.4)*(fem?.82:1);
+  loft(m,[{c:[0,yS-2,.3],a:5.8*nw,b:6*nw},{c:[0,chin+5*hv,.6],a:5*nw,b:5.4*nw}],skin,18,[0,0]);
+  const hw=f(19,.3)*f(0,.15)*(fem?.95:1), prof=[[0,3.2,2.8,4.6],[.07,5.4,4.8,3.6],[.2,fem?6.3:7,7.4,2],[.35,7.6,9,1],[.5,8.1,10,.6],[.65,8.4,10.4,0],[.8,7.9,9.8,-.6],[.92,6,7.6,-1]];
+  loft(m,prof.map(([t,a,b,z],i)=>({c:[0,chin+t*Hd,z*hv],a:a*hw,b:b*hv*(fem?.97:1),cap:i?(1-t)*Hd:1})),skin,22);
+  const fz=(t,x)=>{ const i=Math.max(0,prof.findIndex(p=>p[0]>t)-1), [t0,a0,b0,z0]=prof[i], [t1,a1,b1,z1]=prof[i+1]||prof[i], k=t1>t0?(t-t0)/(t1-t0):0,
+    a=(a0+(a1-a0)*k)*hw, b=(b0+(b1-b0)*k)*hv; return (z0+(z1-z0)*k)*hv+b*Math.sqrt(Math.max(0,1-(x/a)**2)); };
+  const hy=t=>chin+t*Hd, lip=skin.map((c,i)=>Math.round(c*.72+[46,8,10][i]));
+  ellip(m,[0,hy(.41),fz(.41,0)-.4],[fem?1.3:1.6,(fem?2.4:2.9)*hv,2.1],skin,{k:6,n:12,tilt:-.3});
+  ellip(m,[0,hy(.25),fz(.25,0)-.35],[(fem?2.2:2.5)*hw,.6*hv,.7],lip,{k:5,n:12});
+  for(const x of [-1,1]){ const ex=x*3.2*hw, ez=fz(.52,ex);
+    ellip(m,[ex,hy(.52),ez-.6],[1.55,.85,.7],[232,226,216],{k:5,n:12}); ellip(m,[ex,hy(.52),ez-.05],[.62,.62,.35],iris,{k:4,n:10});
+    ellip(m,[x*3.4*hw,hy(.6),fz(.6,x*3.4*hw)-.3],[2.4,fem?.4:.6,.7],hair,{k:4,n:10});
+    ellip(m,[x*8.1*hw,hy(.5),-.6*hv],[1.4,3*hv,2.4],skin,{k:6,n:12}); }
+  const hc=[0,chin+.62*Hd,-.3*hv];
+  if(hat) ellip(m,hc,[9.9*hw,.47*Hd,11.8*hv],hat,{p0:-.08,tilt:.22});
+  else ellip(m,hc,[8.9*hw,.45*Hd,10.9*hv],hair,{p0:-.15,tilt:.35});
+  if(fem) loft(m,[{c:[0,chin+.6*Hd,-1.4*hv],a:9.1*hw,b:10*hv},{c:[0,chin+.3*Hd,-3.2*hv],a:9.6*hw,b:7.4*hv},{c:[0,chin,-5],a:9.9*hw,b:5.6},
+    {c:[0,yS-7,-7.6],a:10.6,b:3.8,cap:2}],hair,22,[0,1]);
+  return m3done(m); }
+function dodoMesh(){ const m=M3(), G=[138,143,153], Y=[231,196,106];
+  ellip(m,[0,26,0],[12,13,15],G); ellip(m,[0,22,3],[10,10,12],[196,192,182]); ellip(m,[0,32,-14],[5,5,4],[232,228,216],{k:6,n:12});
+  for(const x of [-1,1]){ ellip(m,[x*11,28,-1],[3,7,9],[111,117,128],{k:6,n:12}); ellip(m,[x*4.8,48.5,16.4],[1.1,1.1,1.1],[20,20,20],{k:4,n:8});
+    loft(m,[{c:[x*5,16,1],a:1.5,b:1.5},{c:[x*5,1.2,2],a:1.3,b:1.3}],Y,10); ellip(m,[x*5,.9,4],[2.2,.9,4.6],Y,{k:4,n:12}); }
+  loft(m,[{c:[0,33,9],a:5.2,b:5.2},{c:[0,44,13],a:4.4,b:4.6}],[148,153,163],14,[0,0]);
+  ellip(m,[0,47,14],[6,6,6.5],[154,160,170]); ellip(m,[0,45.5,22],[2.6,2.8,6.5],Y,{k:6,n:12}); ellip(m,[0,44.2,27.6],[2,2.2,2.2],Y,{k:5,n:10});
+  const s=DODO_CM/53; for(let i=0;i<m.v.length;i++) m.v[i]*=s; return m3done(m); }
+// draws each {m,yaw,pitch,tx,s,ox,oy} into one z-buffer; returns ImageData
+function raster(W,H,objs){ const img=new ImageData(W,H), px=new Uint32Array(img.data.buffer), zb=new Float32Array(W*H).fill(-1e9);
+  const L=V3.norm([-.45,.55,.7]), Hh=V3.norm([L[0],L[1],L[2]+1]);
+  for(const o of objs){ const {m}=o, v=m.v, nn=m.n, cy=Math.cos(o.yaw), sy=Math.sin(o.yaw), cp=Math.cos(o.pitch), sp=Math.sin(o.pitch), N=v.length/3;
+    const X=new Float32Array(N), Y=new Float32Array(N), Z=new Float32Array(N), I=new Float32Array(N), S=new Float32Array(N);
+    for(let i=0;i<N;i++){ const x=v[3*i], y=v[3*i+1], z=v[3*i+2], x1=x*cy+z*sy, z1=-x*sy+z*cy;
+      X[i]=o.ox+(x1+o.tx)*o.s; Y[i]=o.oy-(y*cp-z1*sp)*o.s; Z[i]=y*sp+z1*cp;
+      const a=nn[3*i], b=nn[3*i+1], c=nn[3*i+2], n1=a*cy+c*sy, nz1=-a*sy+c*cy, n2=b*cp-nz1*sp, n3=b*sp+nz1*cp;
+      const df=Math.max(0,n1*L[0]+n2*L[1]+n3*L[2]);
+      I[i]=.3+.62*df+.1*n2+.28*Math.pow(1-Math.abs(n3),3); S[i]=.16*Math.pow(Math.max(0,n1*Hh[0]+n2*Hh[1]+n3*Hh[2]),28); }
+    for(const [a,b,c,col] of m.t){ const x0=X[a],y0=Y[a],x1=X[b],y1=Y[b],x2=X[c],y2=Y[c], ar=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0); if(Math.abs(ar)<1e-9) continue;
+      const mnx=Math.max(0,Math.floor(Math.min(x0,x1,x2))), mxx=Math.min(W-1,Math.ceil(Math.max(x0,x1,x2))), mny=Math.max(0,Math.floor(Math.min(y0,y1,y2))), mxy=Math.min(H-1,Math.ceil(Math.max(y0,y1,y2)));
+      for(let py=mny;py<=mxy;py++){ const yy=py+.5; for(let qx=mnx;qx<=mxx;qx++){ const xx=qx+.5;
+        const w0=((x1-xx)*(y2-yy)-(x2-xx)*(y1-yy))/ar, w1=((x2-xx)*(y0-yy)-(x0-xx)*(y2-yy))/ar, w2=1-w0-w1; if(w0<-1e-5||w1<-1e-5||w2<-1e-5) continue;
+        const k=py*W+qx, z=w0*Z[a]+w1*Z[b]+w2*Z[c]; if(z<=zb[k]) continue; zb[k]=z;
+        const it=w0*I[a]+w1*I[b]+w2*I[c], sp2=(w0*S[a]+w1*S[b]+w2*S[c])*255;
+        px[k]=0xff000000|Math.min(255,col[2]*it+sp2)<<16|Math.min(255,col[1]*it+sp2)<<8|Math.min(255,col[0]*it+sp2); } } } }
+  return img; }
+const D3={mode:localStorage.getItem('arkhimedes-doll')||'3d',yaw:.55,pitch:.1,cache:new Map(),d:null,raf:0,drag:null};
+function setDollMode(v){ D3.mode=v; localStorage.setItem('arkhimedes-doll',v); render(); }
+function draw3d(){ D3.raf=0; const cv=document.querySelector('canvas.fig3d'), d=D3.d; if(!cv||!d) return;
+  const key=JSON.stringify([d.body,d.colors,d.female,(d.gear||[]).map(g=>[g.slot,g.name])]);
+  if(!D3.cache.has(key)){ if(D3.cache.size>8) D3.cache.clear(); D3.cache.set(key,survivorMesh(d)); }
+  D3.dodo=D3.dodo||dodoMesh();
+  const r=cv.getBoundingClientRect(), ss=Math.min(2,Math.max(1.25,devicePixelRatio||1)), W=Math.round(r.width*ss), H=Math.round(r.height*ss); if(!W||!H) return;
+  if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+  const g=bodyGeo(d), s=H*.88/215, ox=W*.44, oy=H*.95, cp=Math.cos(D3.pitch), ctx=cv.getContext('2d');
+  const img=raster(W,H,[{m:D3.cache.get(key),yaw:D3.yaw,pitch:D3.pitch,tx:0,s,ox,oy},{m:D3.dodo,yaw:-.95,pitch:D3.pitch,tx:52,s,ox,oy}]);
+  const off=D3.off||(D3.off=document.createElement('canvas')); off.width=W; off.height=H; off.getContext('2d').putImageData(img,0,0);
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H);
+  for(const [x,rx] of [[0,34],[52,22]]){ const gr=ctx.createRadialGradient(0,0,0,0,0,1); gr.addColorStop(0,'rgba(0,0,0,.45)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.save(); ctx.translate(ox+x*s,oy); ctx.scale(rx*s,rx*s*Math.max(.12,Math.sin(D3.pitch)+.1)); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(0,0,1,0,7); ctx.fill(); ctx.restore(); }
+  ctx.drawImage(off,0,0);
+  const st=getComputedStyle(cv), dim=st.color, gold=st.getPropertyValue('--gold').trim()||'#ffb000', Yc=c=>oy-c*cp*s, rx=22*ss;
+  ctx.strokeStyle=ctx.fillStyle=dim; ctx.lineWidth=ss*.8; ctx.font=`${9*ss}px system-ui,sans-serif`; ctx.textBaseline='middle';
+  ctx.beginPath(); ctx.moveTo(rx,Yc(0)); ctx.lineTo(rx,Yc(200));
+  for(let i=0;i<=20;i++){ ctx.moveTo(rx,Yc(i*10)); ctx.lineTo(rx+(i%5?4:7)*ss,Yc(i*10)); }
+  for(let i=1;i<7;i++){ ctx.moveTo(rx,Yc(i*30.48)); ctx.lineTo(rx-4*ss,Yc(i*30.48)); } ctx.stroke();
+  for(const c of [50,100,150,200]) ctx.fillText(c,rx+9*ss,Yc(c));
+  ctx.textAlign='right'; for(let i=1;i<7;i++) ctx.fillText(i+'′',rx-5*ss,Yc(i*30.48)); ctx.textAlign='left';
+  if(d.body){ ctx.strokeStyle=ctx.fillStyle=gold; ctx.setLineDash([3*ss,2.5*ss]); ctx.beginPath(); ctx.moveTo(rx,Yc(g.height)); ctx.lineTo(ox+14*s,Yc(g.height)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font=`700 ${10*ss}px system-ui,sans-serif`; ctx.fillText(`≈ ${Math.round(g.height)} cm · ${ftIn(g.height)}`,rx+10*ss,Yc(g.height)-8*ss); }
+  ctx.fillStyle=dim; ctx.font=`${8*ss}px system-ui,sans-serif`; ctx.textAlign='center'; ctx.fillText('Dodo for scale',ox+52*s,oy+H*.03); ctx.textAlign='left'; }
+const schedule3d=()=>{ if(!D3.raf) D3.raf=requestAnimationFrame(draw3d); };
+document.addEventListener('pointerdown',e=>{ if(!e.target.closest?.('canvas.fig3d')) return; D3.drag={x:e.clientX,y:e.clientY,yaw:D3.yaw,pitch:D3.pitch}; e.target.focus(); e.preventDefault(); });
+addEventListener('pointermove',e=>{ const g=D3.drag; if(!g) return; D3.yaw=g.yaw+(e.clientX-g.x)*.012; D3.pitch=Math.max(-.2,Math.min(.5,g.pitch+(e.clientY-g.y)*.005)); schedule3d(); });
+for(const ev of ['pointerup','pointercancel']) addEventListener(ev,()=>{ D3.drag=null; });
+document.addEventListener('keydown',e=>{ if(!e.target.matches?.('canvas.fig3d')) return; const k={ArrowLeft:[-.26,0],ArrowRight:[.26,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key];
+  if(e.key==='Home'){ D3.yaw=.55; D3.pitch=.1; } else if(k){ D3.yaw+=k[0]; D3.pitch=Math.max(-.2,Math.min(.5,D3.pitch+k[1])); } else return; e.preventDefault(); schedule3d(); });
+addEventListener('resize',schedule3d);
 const pLvl=n=>{ const d=(D&&D.player_details||{})[n]; return d&&d.level!=null?` <span class="muted">Lv ${d.level}</span>`:''; };
 const fmtN=v=>v==null?'–':Math.abs(v)>=1000?Math.round(v).toLocaleString():(Math.round(v*10)/10).toFixed(1);
 // percentage stats are stored either as a bonus (0 = 100 %) or as a multiplier (1 = 100 %)
@@ -864,7 +1009,7 @@ function charCard(name){ const d=(D.player_details||{})[name]; if(!d) return '';
       <div class="xpbar"><div class="muted">XP ${fmtN(d.xp)}${d.xp_next?' / '+fmtN(d.xp_next):''}${d.points?` · <b style="color:var(--gold)">${d.points} point${d.points>1?'s':''} to spend</b>`:''}</div>${xpP!=null?`<i><b style="width:${xpP}%"></b></i>`:''}</div>
       <div class="muted">${spent} points invested</div></div>
     <div class="char-body">
-      <div class="doll">${paperDoll(d)}${bodyMeta.length?`<p class="body-meta">${bodyMeta.map(v=>`<span>${v}</span>`).join('')}</p>`:''}
+      <div class="doll"><div class="doll-mode" role="group" aria-label="Character view">${['2d','3d'].map(v=>`<button class="${D3.mode===v?'on':''}" aria-pressed="${D3.mode===v}" onclick="setDollMode('${v}')">${v.toUpperCase()}</button>`).join('')}</div>${paperDoll(d)}${bodyMeta.length?`<p class="body-meta">${bodyMeta.map(v=>`<span>${v}</span>`).join('')}</p>`:''}
         ${traits.length?`<p class="muted build">Build: ${esc(traits.join(', '))}</p>`:''}
         ${d.body?'':'<p class="muted build">Appearance hasn’t been captured yet. It updates when this player joins the game with LivePositions 1.5 or newer.</p>'}</div>
       <div class="wear"><h2>Wearing</h2>${gear?`<div class="gear">${gear}</div>`:'<p class="muted">Nothing equipped.</p>'}</div>
@@ -896,6 +1041,7 @@ function profileTab(m){
         <div class="badge-list">${badges.map(badgePill).join('')||'<span class="muted">No badges yet — visit Awards to see the milestones.</span>'}</div>
         <p class="muted">Most frequent cause of death: ${p.top_killer?playerLink(p.top_killer[0])+` ×${p.top_killer[1]}`:'None recorded'}</p></section>
     </div><div class="profile-character">${charCard(p.name)||'<section class="card"><h2>Character</h2><p class="muted">No character details recorded yet.</p></section>'}</div></div>`;
+  if(D3.mode==='3d') draw3d();
 }
 function dailyTab(m){
   const d=D.daily||{}, today=D.feed.filter(e=>e.t>=(d.date||0));
