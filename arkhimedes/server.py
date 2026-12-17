@@ -1654,6 +1654,9 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/servers":
                 return self._send(200, {"servers": [], "private": True, "audience": "public", "tabs": {}, "kiosk": ""})
             return self._send(403, {"error": "this page is private - ask the admin for your tribe link"})
+        if u.path == "/survivor.bin":
+            with open(os.path.join(HERE, "survivor.bin"), "rb") as fh:
+                return self._send(200, fh.read(), "application/octet-stream", cache=True)
         if u.path in ("/", "/overlay"):
             if u.path == "/overlay" and q.get("tribe") and not q.get("member"):
                 return self._send(403, "Use your member-specific overlay link from the tribe admin.\n",

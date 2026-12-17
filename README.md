@@ -112,7 +112,7 @@ optionally add the live-map plugin with
 - Deaths, kills, tames, crafts, sessions and playtime per player
 - Profiles put status and totals in a compact header, with last known location and recent activity alongside level, XP, stats, and equipped gear (including quality and durability)
 - A character card draws each survivor's body shape and colours with their armour in place, an estimated height on a cm/feet ruler, and a dodo for scale (needs LivePositions 1.5)
-- The character card has a 3D view: a male or female survivor built from that player's body sliders, skin, hair and eye colours, tinted by the armour they wear. Drag or use the arrow keys to rotate it. It uses original geometry drawn in the browser, so no game assets and no libraries. The 2D card is one click away.
+- The character card shows a picture of the survivor drawn from that player's sex, body sliders, skin, hair and eye colours, tinted by the armour they wear, with the equipped gear in slots beside it (head, cape, chest, gloves, legs and boots). The body is built from the [MakeHuman](https://github.com/makehumancommunity/makehuman) CC0 base mesh and drawn in the browser, so no game assets and no libraries.
 - **Awards**: Hall of Fame, Hall of Shame and unlockable badges
 
 **Server health**
