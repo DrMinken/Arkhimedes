@@ -103,6 +103,7 @@ PYTHONPATH=~/.local/share/arkhimedes/app python3 -m arkhimedes admin ~/.config/a
 
 Running that command for an existing username sets a new password. More admins, each with only the
 access you tick, can be added on **Admin → Admin users**.
+For server clusters, visible tabs, mod status and history search, see [Admin and multi-server](admin.md).
 
 Open the address printed at the end, typically `http://<server-LAN-IP>:8791/`. If the service should
 continue running after you log out, enable user lingering when prompted:

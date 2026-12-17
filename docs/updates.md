@@ -68,8 +68,10 @@ ARK never updates itself. Stop it first (it saves the world on shutdown), then u
 1. Change `ASAAPI_VERSION` and `ASAAPI_COMMIT` in [plugin/fetch-deps.sh](../plugin/fetch-deps.sh), and
    `MinApiVersion` in [plugin/PluginInfo.json](../plugin/PluginInfo.json).
 2. Delete `plugin/deps/AsaApi*` and build (`plugin/ci-build.sh`), or just push - CI builds it.
-3. Test on a server, then bump `__version__` in [arkhimedes/__init__.py](../arkhimedes/__init__.py), commit and
-   push a tag (`git tag v1.2.0 && git push --tags`). CI publishes `LivePositions.zip` to the release.
+3. Test on a server, then bump `__version__` in [arkhimedes/__init__.py](../arkhimedes/__init__.py) and commit.
+   From the repository root, push a tag matching that version:
+   `git tag "v$(python3 -c 'from arkhimedes import __version__; print(__version__)')" && git push --tags`.
+   CI publishes `LivePositions.zip` to the release.
 4. With ARK stopped, users rerun the [plugin installer](plugin.md#install-asaapi-and-livepositions).
    It downloads the newest plugin release and keeps their plugin `config.json`. Start ARK through the loader.
 

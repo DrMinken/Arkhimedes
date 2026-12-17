@@ -1,9 +1,14 @@
 import unittest
 
+from arkhimedes import __version__
 from arkhimedes.server import github_release_status
 
 
 class GithubReleaseStatusTests(unittest.TestCase):
+    def test_current_release_tag_is_not_reported_as_an_update_by_default(self):
+        status = github_release_status({"tag_name": f"v{__version__}"})
+        self.assertFalse(status["update_available"])
+
     def test_detects_newer_release_and_accepts_v_prefix(self):
         status = github_release_status({"tag_name": "v1.6.0"}, "1.5.2")
         self.assertTrue(status["update_available"])

@@ -19,6 +19,8 @@ those records are filtered to that member's tribe. The map uses the latest live 
 available, otherwise the most recent saved position. Admins can disable a tribe or a single member
 link, or renew an individual link to invalidate its previous URL. Treat these URLs like passwords:
 anyone who has a link can open that member's overlay.
+When a member goes offline, their overlay hides the map and clears their notifications so stale
+player information does not remain on screen.
 
 The optional **Wild tame tracker** is also tribe-wide and filtered to the member's tribe. It reports
 wild dinos after a player hit increases torpor, with current torpor, affinity progress, level, and an

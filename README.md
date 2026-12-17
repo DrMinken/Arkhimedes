@@ -78,11 +78,13 @@ optionally add the live-map plugin with
 |---|---|
 | set up from scratch, step by step | [docs/getting-started.md](docs/getting-started.md) |
 | run it on a Windows PC | [docs/windows.md](docs/windows.md) |
+| manage admin accounts, servers, clusters, history and tabs | [docs/admin.md](docs/admin.md) |
 | get live positions, the clock/weather, resources, kills and player details | [docs/plugin.md](docs/plugin.md) |
 | create a personal OBS overlay for tribe members | [docs/tribe-overlays.md](docs/tribe-overlays.md) |
 | use another map, or add a map picture | [docs/maps.md](docs/maps.md) |
 | let friends outside my home see the page, with HTTPS | [docs/public.md](docs/public.md) |
 | know what to do when ARK or AsaApi updates | [docs/updates.md](docs/updates.md) |
+| see what's new in Arkhimedes 1.6.0 | [docs/release-notes-1.6.0.md](docs/release-notes-1.6.0.md) |
 
 
 ## Features
@@ -113,11 +115,17 @@ optionally add the live-map plugin with
 - **Awards**: Hall of Fame, Hall of Shame and unlockable badges
 
 **Server health**
-- FPS, frame time, lag spikes, save times and dino population, with 24 h charts
+- FPS, frame time, severe frame stalls (>1 s), save times and dino population, with 24 h charts
 - A health light that turns amber or red when the server struggles, or the data goes stale
+
+**Admin and multi-server**
+- Admin accounts with permissions, server controls, configurable tabs, mod management and map downloads
+- Group servers into clusters; search and export recorded history across a server, cluster or all servers
+- Personal tribe OBS overlays with member links and admin-controlled features
 
 **Kiosk / newsroom mode** for a TV
 - Full-screen live map that follows online players
+- Split-screen view for multiple servers, grouped by cluster
 - **Breaking news** stories with a TV-style wipe for tames, deaths, births, kills, joins…
 - Scrolling news ticker, "Did you know?" facts, and today's numbers
 - **Kiosk setup** tab: choose exactly which kinds of news pop up and which scroll past
@@ -138,6 +146,8 @@ optionally add the live-map plugin with
 | ![Dino dex](docs/images/dinos.webp) **Dino dex** | ![Awards](docs/images/awards.webp) **Awards** |
 | ![Breeding](docs/images/breeding.webp) **Breeding** | ![Daily](docs/images/daily.webp) **Daily** |
 | ![Kiosk Workshop story grouping repeated crafting completions by item](docs/images/kiosk.webp) **Kiosk mode: Workshop story** | ![Kiosk setup](docs/images/kiosksetup.webp) **Kiosk setup** |
+| ![Admin view for managing server names and clusters](docs/images/admin.webp) **Admin & clusters** | ![Searchable event history with CSV export](docs/images/history.webp) **History** |
+| ![Split-screen kiosk showing multiple servers in a cluster](docs/images/kiosk-split.webp) **Clustered split-screen kiosk** | |
 
 *All screenshots use made-up demo players.*
 
