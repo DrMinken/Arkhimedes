@@ -1195,7 +1195,7 @@ def github_release_status(release, current=__version__):
     width = max(len(latest_parts), len(current_parts))
     latest_parts += (0,) * (width - len(latest_parts))
     current_parts += (0,) * (width - len(current_parts))
-    return {"current": current, "latest": version, "update_available": latest_parts > current_parts,
+    return {"current": current, "latest": version, "tag": tag, "update_available": latest_parts > current_parts,
             "release_url": APP_RELEASES_URL}
 
 
@@ -1222,6 +1222,94 @@ def start_github_release_check(state, lock):
             state.update(result, checked_at=time.time(), checking=False)
 
     threading.Thread(target=check, daemon=True).start()
+
+
+UPDATE_LOOP_SECONDS = 600
+ARK_AUTO_RETRY = 6 * 3600   # don't retry an automatic ARK update for the same build more often than this
+
+
+def update_settings(store):
+    raw = store.setting("updates", {}) or {}
+    ark = raw.get("ark_auto") if isinstance(raw.get("ark_auto"), dict) else {}
+    return {"app_auto": bool(raw.get("app_auto")), "ark_auto": {str(k): True for k, v in ark.items() if v}}
+
+
+def ark_auto_due(inst, game, st, players, tried, now=None):
+    """True when an automatic ARK update may be queued: newer build, ARK running, agent able, nobody online."""
+    now = now or time.time()
+    target = (game or {}).get("latest") or (game or {}).get("latest_version")
+    if not (game and game.get("update") and target):
+        return None
+    if not st or now - (st.get("recv") or 0) > STATUS_STALE or not st.get("can_update") or not st.get("running"):
+        return None
+    if players != 0:  # None means unknown: never update then
+        return None
+    res = st.get("result") or {}
+    if res.get("id") and res.get("ok") is None and now - (res.get("t") or 0) < 1800:
+        return None
+    last = tried.get(inst) or {}
+    if last.get("target") == target and now - last.get("t", 0) < ARK_AUTO_RETRY:
+        return None
+    return target
+
+
+def app_auto_due(settings, release, last):
+    """Version to install automatically, or None. A failed or rolled back version is not retried automatically."""
+    if not settings.get("app_auto") or not release.get("update_available") or not release.get("tag"):
+        return None
+    if last and last.get("target") == release.get("latest") and last.get("state") in ("running", "failed", "rolled_back"):
+        return None
+    return release.get("latest")
+
+
+def queue_command(srv, inst, op, **extra):
+    cid = "%s%d" % (op[0], time.time() * 1000)
+    with srv.status_lock:
+        srv.commands.setdefault(inst, []).append({"id": cid, "op": op, **extra})
+        st = srv.status.get(inst)
+        if st is not None:
+            st["result"] = {"id": cid, "ok": None, "msg": "waiting for the agent (up to 30 s)", "t": int(time.time())}
+    return cid
+
+
+def start_app_update(srv, version, tag):
+    from . import selfupdate
+
+    def work():
+        try:
+            selfupdate.start(tag, version, srv.health_url)
+        except Exception as exc:  # noqa: BLE001 - written to the status file for the admin page
+            print("Arkhimedes self-update failed: %s" % exc, file=sys.stderr, flush=True)
+    threading.Thread(target=work, daemon=True).start()
+
+
+def update_loop(srv):
+    """Every 10 minutes: refresh the release check and run the automatic updates the admin switched on."""
+    from . import selfupdate
+    tried = {}
+    while True:
+        time.sleep(UPDATE_LOOP_SECONDS)
+        try:
+            settings = update_settings(srv.store)
+            start_github_release_check(srv.app_release, srv.app_release_lock)
+            with srv.app_release_lock:
+                release = dict(srv.app_release)
+            version = app_auto_due(settings, release, selfupdate.read_status())
+            if version and not selfupdate.unavailable():
+                print("Installing Arkhimedes v%s automatically" % version, flush=True)
+                start_app_update(srv, version, release["tag"])
+            if settings["ark_auto"]:
+                view = servers_view(srv.store, srv.status, srv.live, srv.maps)
+                players = {s["instance"]: s.get("players") for s in view["servers"]}
+                for inst in settings["ark_auto"]:
+                    target = ark_auto_due(inst, game_status(srv.store.latest(inst, "gamever")), srv.status.get(inst),
+                                          players.get(inst), tried)
+                    if target:
+                        tried[inst] = {"target": target, "t": time.time()}
+                        print("Queued automatic ARK update for %s" % inst, flush=True)
+                        queue_command(srv, inst, "ark_update", force=False)
+        except Exception as exc:  # noqa: BLE001 - keep the loop alive
+            print("update loop: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
 
 
 def game_status(ev):
@@ -1514,7 +1602,7 @@ def summary(store, inst, hours=24, maps=MAPS, live=None, geo=None, override=None
     return {
         "instance": inst, "now": now, "tracking_since": first[0]["t"] if first else None,
         "roster_updated": roster_t,
-        "health": health, "daily": daily, "live": live_view(live), "game": game_status(store.latest(inst, "gamever")),
+        "health": health, "daily": daily, "live": live_view(live),
         "overview": {"online": sorted(online), "players_known": len([p for p in player_rows if p["sessions"] or p["deaths"] or p["kills"]]),
                      "tribes": len(tribe_rows), "tames": sum(tamed_species.values()),
                      "tames_lost": sum(lost_species.values()), "deaths": sum(death_by.values()),
@@ -1646,10 +1734,6 @@ class Handler(BaseHTTPRequestHandler):
             owner, perms = self.server.accounts.access(user)
             return self._send(200, {"admin": self.server.accounts.has_admin(), "user": user, "owner": owner,
                                     "perms": sorted(perms), "lan": self._allowed()})
-        if u.path == "/api/app-version":
-            start_github_release_check(self.server.app_release, self.server.app_release_lock)
-            with self.server.app_release_lock:
-                return self._send(200, dict(self.server.app_release))
         if u.path.startswith("/api/") and u.path != "/api/species" and not self._page_open():
             if u.path == "/api/servers":
                 return self._send(200, {"servers": [], "private": True, "audience": "public", "tabs": {}, "kiosk": ""})
@@ -1740,7 +1824,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/auth/"):
             return self._auth_post(path)
         if path not in ("/api/ingest", "/api/pins", "/api/live", "/api/kiosk", "/api/status",
-                        "/api/admin/servers", "/api/admin/restart", "/api/admin/tribes"):
+                        "/api/admin/servers", "/api/admin/restart", "/api/admin/tribes", "/api/admin/updates"):
             return self._send(404, {"error": "not found"})
         # agents only with the shared key and from the allow list; the admin page only from the allow list;
         # pins and kiosk settings can be edited by a logged-in admin from anywhere the page is visible
@@ -1750,7 +1834,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             page_edit = path in ("/api/pins", "/api/kiosk")
             need = {"/api/pins": "pins", "/api/kiosk": "kiosk", "/api/admin/restart": "restart",
-                    "/api/admin/tribes": "tribes"}.get(path)
+                    "/api/admin/tribes": "tribes", "/api/admin/updates": "updates"}.get(path)
             if not (self._allowed() or (page_edit and self.server.public)) or not self._who():
                 return self._send(403, {"error": "forbidden"})
             if not self._can(*filter(None, [need])):
@@ -1777,6 +1861,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._restart(str(data["instance"]))
             if path == "/api/admin/tribes":
                 return self._tribe_admin(data)
+            if path == "/api/admin/updates":
+                return self._updates(data)
             inst = str(data["instance"])[:64]
             if path == "/api/live":
                 return self._send(200, {"ok": True, "trail": self._live(inst, data)})
@@ -1840,7 +1926,8 @@ class Handler(BaseHTTPRequestHandler):
                  "running": bool(st.get("running")), "cluster": txt(st.get("cluster") or "", 64),
                  "session": txt(st.get("session")), "map": txt(st.get("map"), 64),
                  "plugin_age": st.get("plugin_age") if _num(st.get("plugin_age")) else None,
-                 "can_restart": bool(st.get("can_restart")), "mods": mods, "result": prev.get("result")}
+                 "can_restart": bool(st.get("can_restart")), "can_update": bool(st.get("can_update")),
+                 "mods": mods, "result": prev.get("result")}
         res = data.get("result")
         if isinstance(res, dict) and res.get("id"):
             clean["result"] = {"id": txt(res["id"], 40), "ok": res.get("ok") if isinstance(res.get("ok"), bool) else None,
@@ -1858,20 +1945,56 @@ class Handler(BaseHTTPRequestHandler):
         self.server.mods.want(m["id"] for m in mods)
         return commands
 
-    def _restart(self, inst):
+    def _command(self, inst, op, flag, missing, **extra):
         st = self.server.status.get(inst)
         if not st or time.time() - st["recv"] > STATUS_STALE:
             return self._send(409, {"error": "this server's agent is not reporting"})
-        if not st.get("can_restart"):
-            return self._send(409, {"error": "restart is not enabled - set restart_command in the agent config"})
+        if not st.get(flag):
+            return self._send(409, {"error": missing})
         if (st.get("result") or {}).get("ok") is None and (st.get("result") or {}).get("id") \
                 and time.time() - (st["result"].get("t") or 0) < 900:
-            return self._send(409, {"error": "a restart is already in progress"})
-        cid = "r%d" % (time.time() * 1000)
-        with self.server.status_lock:
-            self.server.commands.setdefault(inst, []).append({"id": cid, "op": "restart"})
-            st["result"] = {"id": cid, "ok": None, "msg": "waiting for the agent (up to 30 s)", "t": int(time.time())}
-        return self._send(200, {"ok": True, "id": cid})
+            return self._send(409, {"error": "a restart or update is already in progress"})
+        return self._send(200, {"ok": True, "id": queue_command(self.server, inst, op, **extra)})
+
+    def _restart(self, inst):
+        return self._command(inst, "restart", "can_restart",
+                             "restart is not enabled - set restart_command in the agent config")
+
+    def _updates(self, data):
+        from . import selfupdate
+        op = data.get("op")
+        settings = update_settings(self.server.store)
+        if op == "app_auto":
+            settings["app_auto"] = bool(data.get("on"))
+        elif op == "ark_auto":
+            inst = str(data.get("instance") or "")
+            if inst not in self.server.store.last_events():
+                return self._send(404, {"error": "unknown server"})
+            if data.get("on"):
+                settings["ark_auto"][inst] = True
+            else:
+                settings["ark_auto"].pop(inst, None)
+        elif op == "ark_update":
+            return self._command(str(data.get("instance") or ""), "ark_update", "can_update",
+                                 "ARK updates are not enabled - set start_command in the agent config",
+                                 force=bool(data.get("force")))
+        elif op == "app_update":
+            why = selfupdate.unavailable()
+            if why:
+                return self._send(409, {"error": why})
+            with self.server.app_release_lock:
+                release = dict(self.server.app_release)
+            if not release.get("update_available") or not release.get("tag"):
+                return self._send(409, {"error": "no newer stable release is known yet"})
+            last = selfupdate.read_status() or {}
+            if last.get("state") == "running" and time.time() - (last.get("t") or 0) < 900:
+                return self._send(409, {"error": "an update is already running"})
+            start_app_update(self.server, release["latest"], release["tag"])
+            return self._send(200, {"ok": True, **self._admin()})
+        else:
+            return self._send(400, {"error": "unknown op"})
+        self.server.store.setting_set("updates", settings)
+        return self._send(200, {"ok": True, **self._admin()})
 
     def _admin(self):
         view = servers_view(self.server.store, self.server.status, self.server.live, self.server.maps)
@@ -1886,9 +2009,17 @@ class Handler(BaseHTTPRequestHandler):
                                            and int(mods[m["id"]]["latest_file"]) > int(m["file"])))
                          for m in st.get("mods") or []]
             st["console_lines"] = len(self.server.console.get(s["instance"], ()))
+            st["game"] = game_status(self.server.store.latest(s["instance"], "gamever"))
             details[s["instance"]] = st
         who = self._who() or ("", False, set())
+        start_github_release_check(self.server.app_release, self.server.app_release_lock)
+        with self.server.app_release_lock:
+            app_release = dict(self.server.app_release)
+        from . import selfupdate
+        app_release.update(auto=update_settings(self.server.store)["app_auto"], last=selfupdate.read_status(),
+                           unavailable=selfupdate.unavailable())
         return {**view, "details": details, "alerts": server_alerts(view, self.server.status, mods),
+                "app_release": app_release, "ark_auto": update_settings(self.server.store)["ark_auto"],
                 "curseforge": bool(self.server.mods.key), "now": time.time(),
                 "me": {"user": who[0], "owner": who[1], "perms": sorted(who[2])}, "all_perms": list(PERMS),
                 "users": self.server.accounts.listing() if who[1] else None,
@@ -2176,11 +2307,16 @@ def run(cfg_path):
         servers.append(tls)
     if not servers:
         sys.exit("nothing to serve: set port and/or tls_cert in %s" % cfg_path)
+    first = servers[0]
+    shared["health_url"] = "%s://%s:%d/" % ("https" if first.tls else "http",
+                                            "127.0.0.1" if host in ("0.0.0.0", "", "::") else "[%s]" % host if ":" in host else host,
+                                            first.server_address[1])
     for srv in servers:
         srv.__dict__.update(shared)
         print("Arkhimedes %s on %s://%s:%s" % ("public page" if srv.public else "LAN page",
                                                "https" if srv.tls else "http", *srv.server_address[:2]), flush=True)
     threading.Thread(target=shared["mods"].loop, daemon=True).start()
+    threading.Thread(target=update_loop, args=(servers[0],), daemon=True).start()
     for srv in servers[1:]:
         threading.Thread(target=srv.serve_forever, daemon=True).start()
     servers[0].serve_forever()

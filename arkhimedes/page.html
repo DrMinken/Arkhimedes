@@ -16,13 +16,11 @@ header h1 .logo svg{width:26px;height:26px;color:#04110c}
 .wm{font-weight:400;letter-spacing:.2em;color:var(--fg)}.wm b{font-weight:900;letter-spacing:.14em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 header .sub{color:var(--dim);font-size:12px;display:flex;align-items:center;gap:6px}
 header .sub:empty{display:none}
-.app-update{align-self:center;margin-left:-7px;padding:2px 8px;border:1px solid rgba(255,200,80,.35);border-radius:999px;background:rgba(255,200,80,.08);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:0;text-decoration:none;white-space:nowrap}
-.app-update:hover{border-color:rgba(255,200,80,.7);background:rgba(255,200,80,.14)}
-.app-update[hidden]{display:none}
 #upd::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(46,230,168,.6);animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(46,230,168,0)}100%{box-shadow:0 0 0 0 rgba(46,230,168,0)}}
 #since{margin-left:auto}
 select,button{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+button:disabled{opacity:.45;cursor:not-allowed}
 select:hover,button:hover{border-color:rgba(46,230,168,.45);background:rgba(46,230,168,.08)}
 button:active{transform:scale(.97)}
 select option{background:#0d1418}
@@ -173,9 +171,6 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 
 
 /* ---------- kiosk / newsroom ---------- */
-.gv{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--dim);background:rgba(46,230,168,.06);border:1px solid rgba(46,230,168,.3);cursor:pointer}
-.gv b{color:var(--fg)}.gv.up{color:#1a1200;background:var(--gold);border-color:var(--gold);animation:gvpulse 2.4s ease-in-out infinite}.gv.up b{color:#1a1200}
-@keyframes gvpulse{50%{box-shadow:0 0 0 5px rgba(255,200,80,.18)}}
 .hright{display:flex;align-items:center;gap:8px}.kbtn[hidden]+.hright{margin-left:auto}.kbtn{margin-left:auto;display:flex;align-items:center;gap:6px}.kbtn svg{width:15px;height:15px}
 body.kiosk{overflow:hidden}body.kiosk header,body.kiosk nav{display:none}body.kiosk main{padding:0;max-width:none;animation:none}
 #kiosk{position:relative;height:100vh;display:grid;grid-template-columns:1fr minmax(300px,24vw);grid-template-rows:auto 1fr auto;gap:12px;padding:12px;overflow:hidden}
@@ -391,7 +386,7 @@ td.dt-act,th.dt-act{text-align:right;white-space:nowrap;width:1%}
 .apanel>#aalerts:not(:empty){padding:14px 20px 0}.apanel>#aalerts .alerts{margin:0}.apanel>#abody{padding:18px 20px 20px}
 .asec+.asec,.dt+.asec{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}.asec>h2{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;margin:0 0 14px;letter-spacing:.08em;text-transform:uppercase}.asec>h2::before{content:"";width:4px;height:16px;border-radius:4px;background:var(--grad)}.cchip svg{width:14px;height:14px;color:var(--acc)}
 .note{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);margin:0 0 14px;color:var(--dim)}
-.astrip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.gv[hidden]{display:none}
+.astrip{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .cchip{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);font-size:12.5px}
 .cchip b{font-weight:700}.cchip .dot{margin:0 2px 0 6px}
 /* OBS source: the document and canvas stay transparent; only event cards get a translucent surface. */
@@ -504,7 +499,7 @@ body.overlay>header,body.overlay>nav,body.overlay>main{display:none!important}
 @media(max-width:600px){#ov-breeding{top:9vh;width:calc(100vw - 2em);max-height:35vh}#ov-taming{width:min(22em,calc(100vw - 2em));max-height:34vh}#ov-taming[data-side="center"]{left:50%}#ov-taming[data-layout="horizontal"]{width:calc(100vw - 2em)}#ov-taming[data-layout="horizontal"] .ov-tame-card{flex-basis:70vw}}
 @media(prefers-reduced-motion:reduce){.ov-card,.ov-card.out,.ov-meter,.ov-breed-sprite,.ov-tame-card,.ov-tame-runner,.ov-tame-runner *{animation-duration:.01ms!important}}
 </style></head><body>
-<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst" aria-label="Server"></select><span class="iname" id="instname"></span><span class="tbadge" id="tname" hidden></span><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="kbtn" id="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button><div class="hright"><button class="gv" id="gamever" onclick="go('server')" hidden></button><div class="acct" id="acct" hidden></div></div></header>
+<header><h1><span class="logo"><svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="2" d="M12.0 13.1 11.8 13.2 11.5 13.2 11.2 13.2 10.9 13.1 10.6 13.0 10.3 12.7 10.0 12.4 9.9 12.0 9.8 11.6 9.8 11.1 9.9 10.6 10.1 10.1 10.4 9.7 10.9 9.3 11.4 9.0 12.0 8.8 12.7 8.7 13.3 8.8 14.0 9.0 14.6 9.4 15.2 9.9 15.7 10.5 16.1 11.2 16.3 12.0 16.3 12.9 16.2 13.7 15.9 14.6 15.4 15.4 14.7 16.1 13.9 16.7 13.0 17.1 12.0 17.3 10.9 17.4 9.9 17.2 8.8 16.8 7.9 16.1 7.0 15.3 6.3 14.3 5.9 13.2 5.6 12.0 5.6 10.7 5.8 9.4 6.3 8.2 7.1 7.1 8.1 6.1 9.2 5.3 10.6 4.8 12.0 4.5 13.5 4.5 15.0 4.9 16.4 5.5 17.7 6.3 18.8 7.5 19.6 8.8 20.2 10.4 20.5 12.0 20.5 13.7 20.1 15.4 19.4 17.0 18.4 18.4 17.1 19.6 15.6 20.6 13.8 21.3 12.0 21.6"/><path stroke-width="1.1" opacity=".75" d="M12.0 21.6L12.0 17.3M15.8 20.5L14.1 16.6M18.7 18.0L15.5 15.2M20.3 14.7L16.3 13.4M20.4 11.1L16.2 11.5M19.1 7.9L15.4 10.0M16.6 5.6L14.1 9.1M13.5 4.6L12.7 8.7M10.4 4.9L11.3 9.0M7.8 6.4L10.4 9.8M6.1 8.7L9.8 10.8M5.6 11.4L9.8 11.8M6.2 14.0L10.2 12.6M7.7 16.0L10.8 13.1M9.8 17.2L11.5 13.2"/></svg></span><span class="wm"><b>ARK</b>HIMEDES</span><span class="ver" id="ver" title="Arkhimedes version">v__ARKHIMEDES_VERSION__</span></h1><select id="inst" aria-label="Server"></select><span class="iname" id="instname"></span><span class="tbadge" id="tname" hidden></span><span class="sub" id="since"></span><span class="sub" id="upd"></span><button class="kbtn" id="kbtn" onclick="go('kiosk')" title="Full-screen newsroom view for a TV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Kiosk</button><div class="hright"><div class="acct" id="acct" hidden></div></div></header>
 <nav id="tabs"></nav>
 <main id="main"><p class="muted">Loading…</p></main>
 <script>
@@ -1053,25 +1048,25 @@ function breedingTab(m){
 }
 // ---------- ARK server version / update notice ----------
 const gvName=(v,b)=>v?'v'+v:b?'build '+b:'unknown';
-function gameBadge(){ const g=D.game, el=document.getElementById('gamever'); el.hidden=!g; if(!g) return;
-  el.classList.toggle('up',!!g.update);
-  el.innerHTML=g.update?`⬆ ARK update <b>${esc(gvName(g.version,g.build))} → ${esc(gvName(g.latest_version,g.latest))}</b>`:`ARK <b>${esc(gvName(g.version,g.build))}</b> ✓`;
-  el.title=g.update?'A new ARK: Survival Ascended server release is out. Click for how to update.':'ARK server is up to date with Steam'; }
-function gameCard(){ const g=D.game;
-  if(!g) return `<div class="card"><h2>ARK server version</h2><p class="muted">No version report yet. The agent checks the installed ARK build against Steam every hour.</p></div>`;
+function gameCard(s,g,d,auto){ const title=`ARK server · ${esc(s.name)}`, can=aCan('updates'), res=d.result, busy=res&&res.ok===null&&Date.now()/1000-res.t<1800;
+  const fresh=s.reporting==='ok', ready=can&&fresh&&d.can_update&&!busy, empty=s.players===0;
+  const why=!can?'Your account cannot run updates':!fresh?'The agent is not reporting':!d.can_update?'Set start_command in the agent config first':busy?'A restart or update is running':'';
+  const controls=`<div class="ks-bar" style="margin:10px 0 0;padding:0;border:0;flex-wrap:wrap">
+    <button data-a="arkup" data-i="${esc(s.instance)}" ${ready&&empty?'':'disabled'} title="${esc(why||(empty?'Save, stop, update and start again':'Only while nobody is online'))}">Update now</button>
+    <button data-a="arkforce" data-i="${esc(s.instance)}" class="del" ${ready?'':'disabled'} title="${esc(why||'Warn players for 5 minutes, save, then update')}">Force update (5-min countdown)</button>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-a="arkauto" data-i="${esc(s.instance)}" ${auto?'checked':''} ${can?'':'disabled'}>Update automatically when nobody is online</label></div>
+    ${!d.can_update?'<p class="muted" style="margin:6px 0 0">Updates from here need <code>start_command</code> (and usually <code>stop_command</code>) in this server’s agent config – see <a href="https://github.com/DrMinken/Arkhimedes/blob/main/docs/updates.md#update-ark-from-the-admin-page" target="_blank" rel="noopener">docs/updates.md</a>.</p>':''}
+    ${res&&/^a/.test(res.id||'')?`<p class="${res.ok===false?'lost':res.ok?'tame':''}" style="margin:6px 0 0">${busy?'⏳ ':''}${esc(res.msg)} · ${ago(res.t)}</p>`:''}`;
+  if(!g) return `<div class="card"><h2>${title}</h2><p class="muted">No version report yet. The agent checks the installed ARK build against Steam every hour.</p>${controls}</div>`;
   const rel=g.released?' (released '+tm(g.released)+')':'', notes=g.patch_notes;
   const changelog=notes?`<p><b>Server changelog:</b>
     ${notes.version?'':`<span class="muted">No official notes matched to ${g.update?'this update':'the running version'} yet.</span> `}
     <a href="${esc(notes.url)}" target="_blank" rel="noopener noreferrer">${notes.version?`Read Wildcard’s patch notes for v${esc(notes.version)}`:'Browse Wildcard’s ASA server patch notes'}</a></p>`:'';
-  return `<div class="card"><h2>ARK server version</h2>
+  return `<div class="card"><h2>${title}</h2>
     <p style="font-weight:700;color:${g.update?'var(--gold)':'var(--acc)'}">${g.update?`Update available: ${esc(gvName(g.version,g.build))} → ${esc(gvName(g.latest_version,g.latest))}`:`Up to date: ${esc(gvName(g.version,g.build))}`}</p>
-    <p class="muted">Running ${esc(gvName(g.version))} · installed Steam build ${esc(g.build||'–')}${g.installed?' from '+tm(g.installed):''} · newest Steam build ${esc(g.latest||'–')}${esc(rel)}</p>
-    ${changelog}
-    ${g.update?`<p>ARK does not update itself. Stop the ARK server (players should log out; the world is saved on shutdown), then update it:</p>
-    <ul><li><b>Arkhimedes installer:</b> <code>./install.sh --update-ark</code> on the ARK machine (Windows: <code>py -3 -m arkhimedes.update_ark "C:\\asa-server"</code>)</li>
-    <li><b>Server panel</b> (AscendedPanel and similar): use its update button</li>
-    <li><b>Manually:</b> <code>steamcmd +force_install_dir &lt;ark folder&gt; +login anonymous +app_update 2430930 validate +quit</code></li></ul>
-    <p class="muted">Big ARK updates can break AsaApi plugins until AsaApi releases a matching version. The updater offers to refresh AsaApi; if ARK then fails to start, run ArkAscendedServer.exe instead of AsaApiLoader.exe until AsaApi catches up.</p>`:''}</div>`; }
+    <p class="muted">Running ${esc(gvName(g.version))} · installed Steam build ${esc(g.build||'–')}${g.installed?' from '+tm(g.installed):''} · newest Steam build ${esc(g.latest||'–')}${esc(rel)} · ${s.players==null?'players online unknown':s.players+' online'}</p>
+    ${changelog}${controls}
+    ${g.update?`<p class="muted">Updating saves the world, stops ARK, updates it with SteamCMD (and AsaApi when installed), then starts it again. Without the buttons: stop ARK and run <code>./install.sh --update-ark</code> on the ARK machine (Windows: <code>py -3 -m arkhimedes.update_ark "C:\\asa-server"</code>). Big ARK updates can break AsaApi plugins until AsaApi releases a matching version.</p>`:''}</div>`; }
 function render(){ const a=document.activeElement, q=a?.dataset?.dtq, pos=a?.selectionStart; render0(); acctRender();
   if(q){ const el=document.getElementById('dtq-'+q); if(el&&el!==a){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch{} } } }
 function tabsRender(){ const stale=SV.servers.filter(s=>s.reporting==='stale').length;
@@ -1084,7 +1079,6 @@ function render0(){
   if(!D){ document.body.classList.toggle('kiosk',TAB==='kiosk'); return; } const O=D.overview, m=document.getElementById('main');
   document.getElementById('since').textContent=D.tracking_since?'Tracking since '+tm(D.tracking_since):'';
   document.getElementById('upd').textContent='Updated '+new Date(D.now*1000).toLocaleTimeString();
-  gameBadge();
   document.body.classList.toggle('kiosk',TAB==='kiosk');
   if(TAB==='kiosk') return kioskTab(m);
   if(TAB==='map') return mapTab(m);
@@ -1105,7 +1099,6 @@ function render0(){
   if(TAB==='server'){ const h=D.health||{}, hc={healthy:'var(--acc)',warning:'var(--gold)',critical:'var(--red)',stale:'var(--red)',unknown:'var(--dim)'}[h.status]||'var(--dim)';
     m.innerHTML=`<div class="grid">${tile(O.fps!=null?O.fps.toFixed(1):'–','FPS now')+tile(O.frame_ms!=null?O.frame_ms.toFixed(1)+' ms':'–','Frame time')+tile(O.spikes,'Severe stalls >1 s (24h)')+tile(O.saves,'Saves (24h)')+tile(O.save_avg!=null?O.save_avg+' s':'–','Avg save')+tile(O.save_max!=null?O.save_max.toFixed(2)+' s':'–','Longest save')+tile(h.status||'unknown','Health')}</div>
     <div class="card"><h2>Health alarm</h2><p style="color:${hc};font-weight:700">${esc(h.message||'No status available')}</p><p class="muted">${h.age!=null?'Last performance heartbeat '+ago(D.now-h.age):'No performance heartbeat has been recorded.'} · Telemetry older than 10 minutes is marked stale; this cannot distinguish a stopped game server from a stopped agent.</p></div>
-    ${gameCard()}
     <div class="card"><h2>Performance – last 24 h</h2><canvas id="cv"></canvas><div class="legend"><span><i style="background:#2ee6a8"></i>FPS (left, max 30)</span><span><i style="background:#7aa8ff"></i>Frame time (right, dashed = 33 ms budget)</span><span><i style="background:#ff6470"></i>Severe frame stall &gt;1 s</span><span><i style="background:#ffc850"></i>Autosave</span></div></div>
     <div class="card"><h2>Dino population – last 24 h</h2><canvas id="pop"></canvas><p class="muted">NPC counts from the existing three-minute server telemetry samples.</p></div>`;
     chart(document.getElementById('cv')); populationChart(document.getElementById('pop')); }
@@ -1871,7 +1864,7 @@ async function adminFetch(url,opt={}){ const r=await fetch(url,{...opt,headers:a
   if(r.status===403&&d.error==='forbidden'){ authLost(); throw Object.assign(new Error('Please log in again'),{auth:1}); }
   if(!r.ok) throw new Error(d.error||('HTTP '+r.status)); return d; }
 const aCan=p=>!!AS.data?.me&&(AS.data.me.owner||AS.data.me.perms.includes(p));
-const ATABS=[['servers','Servers & clusters'],['console','Console','console'],['mods','Mods','mods'],['tabs','Visible tabs','tabs'],['tribes','Tribe pages','tribes'],['account','Admin users']];
+const ATABS=[['servers','Servers & clusters'],['updates','Updates'],['console','Console','console'],['mods','Mods','mods'],['tabs','Visible tabs','tabs'],['tribes','Tribe pages','tribes'],['account','Admin users']];
 const aTabOk=k=>{ const t=ATABS.find(x=>x[0]===k); return !!t&&(!t[2]||aCan(t[2])); };
 function aMsg(t){ const el=document.getElementById('amsg'); if(el) el.textContent=t; }
 function adminTab(m){ if(SV.audience!=='lan'){ m.innerHTML='<div class="card"><h2>Admin</h2><p class="muted">The admin page only works from the local network.</p></div>'; return; }
@@ -1887,7 +1880,7 @@ async function adminLoad(){ clearTimeout(AS.timer); if(TAB!=='admin'||!document.
     if(!(AS.tab==='console'&&document.getElementById('acon'))&&!busy) adminBody(); }
   catch(e){ if(e.auth){ const m=document.getElementById('main'); m.innerHTML=''; adminTab(m); return; } aMsg(e.message); }
   if(AS.tab==='console') await consolePoll();
-  AS.timer=setTimeout(adminLoad,AS.tab==='console'?3000:15000); }
+  AS.timer=setTimeout(adminLoad,AS.tab==='console'?3000:AS.tab==='updates'?5000:15000); }
 function adminWho(){ const me=AS.data.me||{}, el=document.getElementById('awho'); if(el) el.textContent=me.user?(me.user==='shared key'?'Using the shared key':'Logged in as '+me.user+(me.owner?' (owner)':'')):'';
   document.querySelectorAll('.atabs [data-at]').forEach(b=>b.hidden=!aTabOk(b.dataset.at)); }
 function adminAlerts(){ const A=AS.data.alerts||[], el=document.getElementById('aalerts'); if(!el) return; const G=new Map();
@@ -1896,7 +1889,19 @@ function adminAlerts(){ const A=AS.data.alerts||[], el=document.getElementById('
   el.innerHTML=!L.length?'':AS.tab==='servers'?`<div class="alerts">${L.map(a=>`<div class="alert ${a.level}"><b>${a.level}</b><span><b style="text-transform:none;letter-spacing:0">${a.names.map(esc).join(', ')}</b> – ${esc(a.text)}</span></div>`).join('')}</div>`
     :`<div class="alerts"><div class="alert ${worst}"><b>${A.length} alert${A.length>1?'s':''}</b><span>${esc(L[0].text)}${L.length>1?' and more':''} – <a href="#admin" data-at="servers">see Servers &amp; clusters</a></span></div></div>`; }
 function adminBody(){ const el=document.getElementById('abody'); if(!el||!AS.data) return;
-  el.innerHTML=AS.tab==='servers'?aServers():AS.tab==='mods'?aMods():AS.tab==='tabs'?aTabs():AS.tab==='tribes'?aTribes():AS.tab==='account'?aAccount():aConsole(); if(AS.tab==='console') conRender(true); }
+  el.innerHTML=AS.tab==='servers'?aServers():AS.tab==='updates'?aUpdates():AS.tab==='mods'?aMods():AS.tab==='tabs'?aTabs():AS.tab==='tribes'?aTribes():AS.tab==='account'?aAccount():aConsole(); if(AS.tab==='console') conRender(true); }
+function aUpdates(){ const {app_release:a,servers,details}=AS.data, can=aCan('updates'), last=a.last;
+  const status=a.error?`Could not check for releases: ${a.error}`:a.checking?'Checking for updates…':
+    a.update_available?`Update available: v${a.latest}`:a.latest?'Up to date':'No release check result yet';
+  const running=last&&last.state==='running'&&Date.now()/1000-last.t<900;
+  const lastMsg=last?`<p class="${last.state==='ok'?'tame':last.state==='running'?'':'lost'}">${running?'⏳ ':''}${esc(last.msg||last.state)} · ${ago(last.t)}</p>`:'';
+  return `<div class="card"><h2>Arkhimedes version</h2><p>Installed v${esc(a.current)} · ${esc(status)} · <a href="${esc(a.release_url)}" target="_blank" rel="noopener noreferrer">release notes</a></p>
+    ${a.unavailable?`<p class="muted">Updating from here is not available: ${esc(a.unavailable)}.</p>`:`<div class="ks-bar" style="margin:0;padding:0;border:0;flex-wrap:wrap">
+      <button class="pri" data-a="appup" ${can&&a.update_available&&!running?'':'disabled'}>${a.update_available?'Install v'+esc(a.latest):'Install update'}</button>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-a="appauto" ${a.auto?'checked':''} ${can?'':'disabled'}>Install new stable releases automatically</label></div>
+    <p class="muted" style="margin:6px 0 0">Only stable GitHub releases are installed. The current version is backed up first; if the new one does not start within 90 seconds it is rolled back automatically. The page and agents restart for a moment; ARK keeps running.</p>`}
+    ${lastMsg}</div>
+    ${servers.map(s=>gameCard(s,details[s.instance]?.game,details[s.instance]||{},!!(AS.data.ark_auto||{})[s.instance])).join('')}`; }
 function aServers(){ const A=AS.data, S=A.servers, dr=AS.draft||{}, groups={};
   for(const s of S) (groups[s.cluster||'']??=[]).push(s);
   const clusters=[...new Set(S.flatMap(s=>[s.cluster,s.detected_cluster]).filter(Boolean))].sort(), kio=dr.kiosk??A.kiosk;
@@ -1987,7 +1992,7 @@ async function adminSubmit(e){ const f=e.target; e.preventDefault(); const fd=ne
   if(f.dataset.form==='add'){ if(await aUserOp({op:'add',user:String(fd.get('user')).trim(),password:fd.get('password'),owner:fd.get('owner')==='on',perms:fd.getAll('perm')},'Admin added ✓')) f.reset(); } }
 const SECS=[['overview','Overview & players'],['map','Live map'],['discovery','Map discovery'],['resources','Resources'],['dinos','Dinos & tames'],['breeding','Breeding'],['deaths','Deaths & kills'],['crafting','Crafting'],['history','Activity & history'],['kiosk','Kiosk'],['leaderboard','Leaderboard (counts only)'],['server','Server info']];
 const OV_FEATURES=[['profile','Personal stats'],['map','Live map marker'],['tame','Tame events'],['birth','Birth events'],['breeding','Breeding progress (tribe-wide)'],['taming','Wild tame tracker (tribe-wide)'],['death','Deaths & tame losses'],['kill','Kill-feed events'],['join','Join/leave events'],['craft','Crafting events'],['server','Server events']];
-const PERM_LABELS={servers:'Server names & clusters',restart:'Restart servers',console:'Console',mods:'Mods',tabs:'Visible tabs & public page',tribes:'Tribe pages',kiosk:'Kiosk setup',pins:'Map pins'};
+const PERM_LABELS={servers:'Server names & clusters',restart:'Restart servers',updates:'Install updates',console:'Console',mods:'Mods',tabs:'Visible tabs & public page',tribes:'Tribe pages',kiosk:'Kiosk setup',pins:'Map pins'};
 const tribeUrl=t=>location.origin+location.pathname+'?tribe='+encodeURIComponent(t.token);
 const overlayMemberUrl=m=>location.origin+'/overlay?member='+encodeURIComponent(m.token);
 const trSrv=t=>(t.servers||[]).map(i=>esc(svOf(i)?.name||i)).join(', ')||'not seen on a server yet';
@@ -2025,7 +2030,7 @@ function tribeDrawer(name){ const t=(AS.data.tribes||[]).find(x=>x.name===name);
     w.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target);
       await aTribeOp({op:'settings',tribe:name,sections:f.getAll('sec'),overlay_enabled:f.get('overlay_enabled')==='on',
         overlay_features:f.getAll('overlay_feature'),overlay_members:f.getAll('overlay_member')},'Saved ✓'); drawerClose(); }; }); }
-const PERM_SHORT={servers:'Servers',restart:'Restart',console:'Console',mods:'Mods',tabs:'Tabs',tribes:'Tribes',kiosk:'Kiosk',pins:'Pins'};
+const PERM_SHORT={servers:'Servers',restart:'Restart',updates:'Updates',console:'Console',mods:'Mods',tabs:'Tabs',tribes:'Tribes',kiosk:'Kiosk',pins:'Pins'};
 function aAccount(){ const me=AS.data.me||{}, U=AS.data.users, P=AS.data.all_perms||Object.keys(PERM_LABELS);
   const you=me.user==='shared key'?`<div class="asec"><h2>Your account</h2><p class="muted">You are using the shared key from <code>server.json</code>. It works like an owner. Create a personal account below and log in with that instead.</p></div>`
    :`<div class="asec"><h2>Your account</h2><div class="nm" style="margin-bottom:14px">${avatar(me.user,true,'var(--grad)')}<div><b>${esc(me.user)}</b><small class="muted" style="display:block">${me.owner?'Owner – you can do everything, including managing other admins.':'You can use: '+((me.perms||[]).map(p=>PERM_LABELS[p]||p).join(', ')||'viewing only')+'. Ask an owner for more.'}</small></div></div>
@@ -2077,6 +2082,14 @@ async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ e.
   try{
     if(a==='save'){ aMsg('Saving…'); AS.data={...AS.data,...await adminFetch('api/admin/servers',{method:'POST',body:JSON.stringify(AS.draft)})}; AS.draft=null; aMsg('Saved ✓'); await loadServers(); render(); adminBody(); }
     if(a==='savetabs'){ aMsg('Saving…'); const body={}; if(AS.tabs) body.tabs=AS.tabs; if(AS.pub!=null) body.public_page=AS.pub; AS.data={...AS.data,...await adminFetch('api/admin/servers',{method:'POST',body:JSON.stringify(body)})}; AS.tabs=null; AS.pub=null; aMsg('Saved ✓'); await loadServers(); render(); adminBody(); }
+    if(a==='appauto'||a==='arkauto'){ const on=!b.hasAttribute('checked'); aMsg('Saving…');
+      AS.data={...AS.data,...await adminFetch('api/admin/updates',{method:'POST',body:JSON.stringify({op:a==='appauto'?'app_auto':'ark_auto',instance:i,on})})}; aMsg(on?'Automatic updates on ✓':'Automatic updates off ✓'); adminBody(); }
+    if(a==='appup'){ if(!confirm(`Install Arkhimedes v${AS.data.app_release.latest}?\n\nThe page and agents restart for a moment. If the new version does not start, the current one is restored.`)) return;
+      AS.data={...AS.data,...await adminFetch('api/admin/updates',{method:'POST',body:JSON.stringify({op:'app_update'})})}; aMsg('Update started – this page reloads data when Arkhimedes is back.'); adminBody(); }
+    if(a==='arkup'||a==='arkforce'){ const s=svOf(i)||{name:i}, force=a==='arkforce';
+      if(!confirm(force?`Force an ARK update on ${s.name}?\n\nPlayers get a 5-minute countdown, the world is saved, then ARK stops, updates and starts again. Everyone online is disconnected.`
+        :`Update ARK on ${s.name} now?\n\nThe world is saved, ARK stops, updates and starts again. It is skipped if someone joins in the meantime.`)) return;
+      await adminFetch('api/admin/updates',{method:'POST',body:JSON.stringify({op:'ark_update',instance:i,force})}); aMsg('Update requested – the agent picks it up within 30 seconds.'); adminLoad(); }
     if(a==='restart'){ const s=svOf(i)||{name:i}; if(!confirm(`Restart ${s.name}?\n\nPlayers get a warning, the world is saved, then the server restarts. Everyone on it is disconnected for a few minutes.`)) return;
       await adminFetch('api/admin/restart',{method:'POST',body:JSON.stringify({instance:i})}); aMsg('Restart requested – the agent picks it up within 30 seconds.'); adminLoad(); }
   }catch(err){ if(err.auth){ const m=document.getElementById('main'); m.innerHTML=''; return adminTab(m); } aMsg(err.message); } }
@@ -2101,29 +2114,6 @@ function go(t){ PROFILE=''; TAB=t; location.hash=t; render(); }
 function openProfile(name){ PROFILE=name; TAB='profile'; location.hash='player/'+encodeURIComponent(name); render(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-profile]'); if(b) openProfile(b.dataset.profile); });
 addEventListener('hashchange',()=>{ routeFromHash(); render(); });
-async function checkAppUpdate(){
-  const ver=document.getElementById('ver');
-  try{
-    const r=await fetch('api/app-version',{cache:'no-store'});
-    if(!r.ok) throw new Error(`HTTP ${r.status}`);
-    const d=await r.json();
-    ver.title=d.error?`GitHub version check failed: ${d.error}`:`Arkhimedes version v${d.current}`;
-    if(d.error) console.warn('Arkhimedes GitHub version check failed:',d.error);
-    let badge=document.getElementById('app-update');
-    if(d.update_available){
-      if(!badge){
-        badge=document.createElement('a'); badge.id='app-update'; badge.className='app-update';
-        badge.target='_blank'; badge.rel='noopener noreferrer';
-        ver.after(badge);
-      }
-      badge.href=d.release_url; badge.textContent=`v${d.latest} available`; badge.hidden=false;
-    }else if(badge) badge.hidden=true;
-    if(d.checking) setTimeout(checkAppUpdate,5000);
-  }catch(err){
-    ver.title=`GitHub version check unavailable: ${err.message||err}`;
-    console.warn('Arkhimedes GitHub version check failed:',err);
-  }
-}
 async function load(){
   if(OVERLAY){ overlayStart(); return; }
   const sel=document.getElementById('inst');
@@ -2397,8 +2387,7 @@ async function overlayStart(){
     await ovPoll(); setInterval(ovPoll,5000);
   }catch(err){ ovError(err.message||'Overlay could not start.'); }
 }
-if(OVERLAY) overlayStart(); else { render(); load(); checkAppUpdate(); }
+if(OVERLAY) overlayStart(); else { render(); load(); }
 setInterval(()=>{ if(!OVERLAY&&(TAB==='kiosk'||Date.now()-LOADED>=29000)) load(); },10000); setInterval(()=>!OVERLAY&&pollLive(),2000); setInterval(()=>!OVERLAY&&TAB==='map'&&loadHeat(),15000); setInterval(()=>!OVERLAY&&isMap()&&loadFog(),15000); addEventListener('resize',()=>{ if(!OVERLAY&&TAB==='server') render(); if(!OVERLAY&&isMap()) drawMap(); if(OVERLAY&&OVDATA) ovDrawMap(OVDATA); });
-setInterval(()=>!OVERLAY&&checkAppUpdate(),60*60*1000);
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&TAB==='kiosk') go('overview'); });
 </script></body></html>

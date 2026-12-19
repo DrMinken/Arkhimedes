@@ -277,15 +277,16 @@ cd Arkhimedes && git pull && ./install.sh --yes
 
 Your config, history and map pictures are kept. Reload the page in the browser afterwards; the
 version badge next to the logo shows which release is running (it's also in the `Server` HTTP header).
-The dashboard checks GitHub Releases every six hours and links to the latest release when an update
-is available; it never installs updates automatically.
+In **Admin → Updates**, the dashboard checks GitHub Releases and can install a new stable release for
+you, by hand or automatically. It keeps a backup and rolls back if the new version doesn't start.
 For a split setup, repeat the role flag you originally used. Stop ARK before updating its plugin.
 The version number lives in `arkhimedes/__init__.py`.
 `./install.sh --uninstall` stops and removes the services but keeps your data.
 
-**Updating ARK itself:** the page header shows the running ARK version next to **Kiosk** and turns gold
-(`⬆ ARK update v101.27 → v101.28`) when Steam has a newer build. Stop ARK, then run
-`./install.sh --update-ark` (it also offers to update AsaApi). LAN wizard servers warn players, back up the world and restart daily at 04:00
+**Updating ARK itself:** **Admin → Updates** shows the running version, Steam build, and changelog for
+each server. With `start_command` (and usually `stop_command`) in the agent config it can also update
+ARK there: right away when nobody is online, with a 5-minute in-game countdown, or automatically when
+the server is empty. By hand: stop ARK, then run `./install.sh --update-ark` (it also offers to update AsaApi). LAN wizard servers warn players, back up the world and restart daily at 04:00
 and update themselves then. See [docs/updates.md](docs/updates.md).
 
 ## Development

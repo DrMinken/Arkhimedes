@@ -63,6 +63,37 @@ class HistoryTests(unittest.TestCase):
         self.assertTrue(tabs["lan"]["history"])
         self.assertNotIn("admin", tabs["public"])
 
+    def test_update_details_are_only_in_the_authorized_admin_response(self):
+        from threading import Lock
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        self.store.ingest("A", [{"id": "build", "t": 500, "type": "gamever",
+                                 "version": "102.6", "build": "100", "latest": "101"}], None)
+        h = Handler.__new__(Handler)
+        h.server = SimpleNamespace(public=True, store=self.store, maps={}, live={}, status={}, console={},
+                                   geo={}, map_override=None, mods=SimpleNamespace(get=dict, key=""),
+                                   app_release={"current": "1.6.0"}, app_release_lock=Lock())
+        h.path = "/api/admin"
+        h._send = lambda code, body: (code, body)
+        h._page_open = lambda: True
+        h._allowed = lambda: True
+        h._who = lambda: None
+        with patch("arkhimedes.server.start_github_release_check") as check:
+            self.assertEqual(h.do_GET()[0], 403)
+            check.assert_not_called()
+            h._who = lambda: ("operator", False, set())
+            code, admin = h.do_GET()
+            self.assertEqual(code, 200)
+            self.assertEqual(admin["app_release"]["current"], "1.6.0")
+            self.assertTrue(admin["details"]["A"]["game"]["update"])
+            self.assertIsNone(admin["details"]["B"]["game"])
+            check.assert_called_once()
+            h.path = "/api/summary?instance=A"
+            code, summary = h.do_GET()
+            self.assertEqual(code, 200)
+            self.assertNotIn("game", summary)
+
 
 class AgentStatusTests(unittest.TestCase):
     def test_redacts_passwords_from_console_lines(self):

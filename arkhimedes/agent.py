@@ -634,7 +634,7 @@ def agent_status(cfg, inst):
             "running": bool(args), "cluster": str(cluster)[:64], "session": ini.get("sessionname", "")[:120],
             "map": os.path.basename(os.path.normpath(os.path.expanduser(cfg["save_dir"]))),
             "plugin_age": plugin_age, "mods": installed_mods(cfg, args, ini),
-            "can_restart": bool(cfg.get("restart_command"))}
+            "can_restart": bool(cfg.get("restart_command")), "can_update": bool(cfg.get("start_command"))}
 
 
 def rcon_settings(cfg):
@@ -643,6 +643,20 @@ def rcon_settings(cfg):
     port = re.search(r"[?\s]RCONPort=(\d+)", args)
     return (int(cfg.get("rcon_port") or (port.group(1) if port else ini.get("rconport") or 27020)),
             ini.get("serveradminpassword") or (m.group(1) if m else ""))
+
+
+def save_world(cfg, say, timeout=180):
+    """SaveWorld over RCON, then wait until the .ark file has been written and left alone for 5 s."""
+    pattern = os.path.join(os.path.expanduser(cfg["save_dir"]), "*.ark")
+    before = max([os.path.getmtime(f) for f in glob.glob(pattern)] or [0])
+    say("SaveWorld")
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        time.sleep(3)
+        now = max([os.path.getmtime(f) for f in glob.glob(pattern)] or [0])
+        if now > before and time.time() - now > 5:
+            return
+    raise TimeoutError("the world save did not finish within %d minutes; cancelled" % (timeout // 60))
 
 
 def safe_restart(cfg, report):
@@ -658,18 +672,7 @@ def safe_restart(cfg, report):
             say("Broadcast Server restart in %d seconds. The world is saved first." % warn)
             report("warned players, restarting in %d s" % warn)
             time.sleep(warn)
-        saves = glob.glob(os.path.join(os.path.expanduser(cfg["save_dir"]), "*.ark"))
-        before = max([os.path.getmtime(f) for f in saves] or [0])
-        say("SaveWorld")
-        deadline = time.time() + 180
-        while time.time() < deadline:
-            time.sleep(3)
-            now = max([os.path.getmtime(f) for f in glob.glob(os.path.join(os.path.expanduser(cfg["save_dir"]),
-                                                                           "*.ark"))] or [0])
-            if now > before and time.time() - now > 5:
-                break
-        else:
-            raise TimeoutError("the world save did not finish within 3 minutes; restart cancelled")
+        save_world(cfg, say)
     except (OSError, ValueError, PermissionError, struct.error) as exc:
         return report("restart cancelled: %s" % exc, False)
     report("world saved, restarting")
@@ -677,6 +680,94 @@ def safe_restart(cfg, report):
     if done.returncode:
         return report("restart command failed (%d): %s" % (done.returncode, (done.stderr or done.stdout)[-300:]), False)
     return report("restart command finished", True)
+
+FORCE_WARNINGS = (300, 240, 180, 120, 60, 30, 10)
+RECHECK_AT = [0.0]  # when to re-run the version check after an update (once the game has logged its version)
+
+
+def online_players(say):
+    """Player count from RCON ListPlayers; ARK answers "No Players Connected" when empty."""
+    reply = say("ListPlayers")
+    if "no players connected" in reply.casefold():
+        return 0
+    return len(re.findall(r"^\s*\d+\.\s", reply, re.M))
+
+
+def ark_update(cfg, report, force=False, sleep=time.sleep):
+    """Save, stop, update with SteamCMD (plus AsaApi when installed) and start ARK again.
+
+    Without force it only runs when nobody is online; with force players get a 5 minute countdown."""
+    import shlex
+    import subprocess
+    from pathlib import Path
+    from . import rcon
+    root = Path(ark_root(cfg))
+    port, password = rcon_settings(cfg)
+    say = lambda text: rcon.command(port, password, text, timeout=10)  # noqa: E731
+    run = lambda key: subprocess.run(shlex.split(cfg[key]), capture_output=True, text=True, timeout=300)  # noqa: E731
+    was_running = bool(game_args(cfg))
+    try:
+        if was_running:
+            players = online_players(say)
+            if players and not force:
+                return report("update skipped: %d player%s online" % (players, "" if players == 1 else "s"), False)
+            if players:
+                for i, left in enumerate(FORCE_WARNINGS):
+                    say("Broadcast Server update in %s. The world is saved first." %
+                        ("%d minute%s" % (left // 60, "" if left == 60 else "s") if left >= 60 else "%d seconds" % left))
+                    report("players warned: ARK update in %d s" % left)
+                    sleep(left - (FORCE_WARNINGS[i + 1] if i + 1 < len(FORCE_WARNINGS) else 0))
+            report("saving the world")
+            save_world(cfg, say)
+    except (OSError, ValueError, PermissionError, struct.error) as exc:
+        return report("update cancelled: %s" % exc, False)
+    if was_running:
+        report("world saved, stopping ARK")
+        if cfg.get("stop_command"):
+            done = run("stop_command")
+            if done.returncode:
+                return report("stop command failed (%d): %s" % (done.returncode, (done.stderr or done.stdout)[-300:]),
+                              False)
+        else:
+            try:
+                say("DoExit")
+            except (OSError, ConnectionError):
+                pass  # the server closes RCON while it exits
+        deadline = time.time() + 300
+        while game_args(cfg) and time.time() < deadline:
+            sleep(3)
+        if game_args(cfg):
+            return report("ARK did not stop within 5 minutes; update cancelled", False)
+    failed = None
+    try:
+        from .update_ark import DATA, LOADER, WIN64, app_update, refresh_asaapi
+        before = (installed_build(cfg) or {}).get("build")
+        report("downloading the ARK update with SteamCMD")
+        app_update(root, Path(os.path.expanduser(cfg["steam_dir"])) if cfg.get("steam_dir") else DATA / "steamcmd")
+        after = (installed_build(cfg) or {}).get("build")
+        if (root / WIN64 / LOADER).is_file():
+            report("updating AsaApi")
+            try:
+                refresh_asaapi(root)
+            except Exception as exc:  # noqa: BLE001 - ARK itself is updated; keep going
+                failed = "AsaApi update failed (%s)" % exc
+    except Exception as exc:  # noqa: BLE001 - always try to start ARK again
+        failed, before, after = "SteamCMD update failed (%s)" % exc, None, None
+    RECHECK_AT[0] = time.time() + 300
+    if not was_running:
+        if failed and after is None:
+            return report(failed, False)
+        return report("ARK updated (build %s -> %s)%s; it was not running, so it was left stopped"
+                      % (before or "?", after or "?", "; " + failed if failed else ""), not failed)
+    report("starting ARK")
+    done = run("start_command")
+    if done.returncode:
+        return report("%sstart command failed (%d): %s" % (failed + "; " if failed else "", done.returncode,
+                                                           (done.stderr or done.stdout)[-300:]), False)
+    if failed and after is None:
+        return report(failed + "; ARK started again on the old version", False)
+    return report("ARK updated (build %s -> %s)%s and started" % (before or "?", after or "?",
+                                                                   "; " + failed if failed else ""), not failed)
 
 
 def status_loop(cfg, inst, console):
@@ -695,24 +786,32 @@ def status_loop(cfg, inst, console):
                 reply = json.loads(r.read() or b"{}")
             sent = seq
             for cmd in reply.get("commands") or []:
-                if cmd.get("op") == "restart" and st["can_restart"] and busy.acquire(blocking=False):
+                op = cmd.get("op")
+                allowed = {"restart": st["can_restart"], "ark_update": st["can_update"]}.get(op)
+                if allowed is None:
+                    continue
+                if allowed and busy.acquire(blocking=False):
                     def report(msg, ok=None, cid=cmd.get("id")):
                         nonlocal result
                         result = {"id": cid, "ok": ok, "msg": msg, "t": int(time.time())}
                         if ok is not None:
                             busy.release()
-                    report("restart started")
+                    report("%s started" % ("restart" if op == "restart" else "ARK update"))
 
-                    def work(report=report):
+                    def work(report=report, op=op, force=bool(cmd.get("force"))):
                         try:
-                            safe_restart(cfg, report)
+                            if op == "restart":
+                                safe_restart(cfg, report)
+                            else:
+                                ark_update(cfg, report, force)
                         except Exception as exc:  # noqa: BLE001
-                            report("restart failed: %s" % exc, False)
+                            report("%s failed: %s" % (op.replace("_", " "), exc), False)
                     threading.Thread(target=work, daemon=True).start()
-                elif cmd.get("op") == "restart":
+                else:
                     result = {"id": cmd.get("id"), "ok": False, "t": int(time.time()),
-                              "msg": "restart is not enabled for this agent" if not st["can_restart"]
-                              else "a restart is already running"}
+                              "msg": "a restart or update is already running" if allowed else
+                              "restart is not enabled for this agent (set restart_command)" if op == "restart"
+                              else "ARK updates are not enabled for this agent (set start_command)"}
         except Exception as exc:  # noqa: BLE001 - the heartbeat must never stop the agent
             print("agent status: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
         time.sleep(STATUS_EVERY)
@@ -776,6 +875,8 @@ def run(cfg_path):
                 busy = plugin_events(cfg, inst, state, state_path) or busy
             except Exception as exc:  # noqa: BLE001
                 print("agent plugin-events: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
+        if RECHECK_AT[0] and time.time() >= RECHECK_AT[0]:
+            RECHECK_AT[0], last_check = 0.0, 0
         if check_every > 0 and time.time() - last_check >= check_every:
             last_check = time.time()
             try:
