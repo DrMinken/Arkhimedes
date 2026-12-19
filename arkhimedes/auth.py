@@ -18,7 +18,7 @@ SESSION_DAYS = 30
 MIN_PASSWORD = 8
 USER_RE = re.compile(r"^[A-Za-z0-9_.@-]{1,32}$")
 # what the owner can hand out to other admin users; the owner (and the shared key) can do everything
-PERMS = ("servers", "restart", "updates", "console", "mods", "tabs", "tribes", "kiosk", "pins")
+PERMS = ("servers", "restart", "updates", "network", "console", "mods", "tabs", "tribes", "kiosk", "pins")
 _DUMMY = []
 
 

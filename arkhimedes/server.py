@@ -1262,12 +1262,12 @@ def app_auto_due(settings, release, last):
     return release.get("latest")
 
 
-def queue_command(srv, inst, op, **extra):
+def queue_command(srv, inst, op, track=True, **extra):
     cid = "%s%d" % (op[0], time.time() * 1000)
     with srv.status_lock:
         srv.commands.setdefault(inst, []).append({"id": cid, "op": op, **extra})
         st = srv.status.get(inst)
-        if st is not None:
+        if st is not None and track:
             st["result"] = {"id": cid, "ok": None, "msg": "waiting for the agent (up to 30 s)", "t": int(time.time())}
     return cid
 
@@ -1298,6 +1298,11 @@ def update_loop(srv):
             if version and not selfupdate.unavailable():
                 print("Installing Arkhimedes v%s automatically" % version, flush=True)
                 start_app_update(srv, version, release["tag"])
+            for inst in (srv.store.setting("network", {}) or {}).get("upnp_keep", {}):
+                if upnp_keep_due(srv.status.get(inst), last=tried.get("upnp:" + inst, 0)):
+                    tried["upnp:" + inst] = time.time()
+                    print("Re-opening the game port of %s with UPnP" % inst, flush=True)
+                    queue_command(srv, inst, "upnp_open", track=False)
             if settings["ark_auto"]:
                 view = servers_view(srv.store, srv.status, srv.live, srv.maps)
                 players = {s["instance"]: s.get("players") for s in view["servers"]}
@@ -1310,6 +1315,39 @@ def update_loop(srv):
                         queue_command(srv, inst, "ark_update", force=False)
         except Exception as exc:  # noqa: BLE001 - keep the loop alive
             print("update loop: %s: %s" % (exc.__class__.__name__, exc), file=sys.stderr, flush=True)
+
+
+UPNP_RETRY = 3600
+
+
+def clean_net(net):
+    """Keep only the expected fields of an agent's network check."""
+    if not isinstance(net, dict):
+        return None
+    txt = lambda v, n=64: str(v)[:n] if v is not None else None  # noqa: E731
+    port = lambda v: int(v) if isinstance(v, int) and 0 < v < 65536 else None  # noqa: E731
+    act = net.get("action") if isinstance(net.get("action"), dict) else None
+    return {"t": int(net["t"]) if _num(net.get("t"), 0, 4e9) else None, "game_port": port(net.get("game_port")),
+            "rcon_port": port(net.get("rcon_port")), "running": bool(net.get("running")),
+            "listening": bool(net.get("listening")), "lan_ip": txt(net.get("lan_ip"), 45),
+            "public_ip": txt(net.get("public_ip"), 45), "wan_ip": txt(net.get("wan_ip"), 45),
+            "router": txt(net.get("router"), 80), "upnp": bool(net.get("upnp")),
+            "nat": net.get("nat") if net.get("nat") in ("cgnat", "double_nat") else None,
+            "forwarded": bool(net.get("forwarded")), "rcon_exposed": bool(net.get("rcon_exposed")),
+            "mappings": [{"port": port(m.get("port")), "proto": txt(m.get("proto"), 4), "to_port": port(m.get("to_port")),
+                          "desc": txt(m.get("desc"), 80)} for m in (net.get("mappings") or [])[:20] if isinstance(m, dict)],
+            "errors": [txt(e, 200) for e in (net.get("errors") or [])[:5]],
+            "action": {"op": txt(act.get("op"), 20), "ok": bool(act.get("ok")), "msg": txt(act.get("msg"), 300),
+                       "t": int(act["t"]) if _num(act.get("t"), 0, 4e9) else None} if act else None}
+
+
+def upnp_keep_due(st, now=None, last=0):
+    """Re-open the game port with UPnP when the admin asked to keep it open and the router lost it."""
+    now = now or time.time()
+    net = (st or {}).get("net") or {}
+    if not st or now - (st.get("recv") or 0) > STATUS_STALE or not net.get("upnp") or not net.get("listening"):
+        return False
+    return not net.get("forwarded") and now - last > UPNP_RETRY
 
 
 def game_status(ev):
@@ -1824,7 +1862,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.startswith("/api/auth/"):
             return self._auth_post(path)
         if path not in ("/api/ingest", "/api/pins", "/api/live", "/api/kiosk", "/api/status",
-                        "/api/admin/servers", "/api/admin/restart", "/api/admin/tribes", "/api/admin/updates"):
+                        "/api/admin/servers", "/api/admin/restart", "/api/admin/tribes", "/api/admin/updates", "/api/admin/network"):
             return self._send(404, {"error": "not found"})
         # agents only with the shared key and from the allow list; the admin page only from the allow list;
         # pins and kiosk settings can be edited by a logged-in admin from anywhere the page is visible
@@ -1834,7 +1872,8 @@ class Handler(BaseHTTPRequestHandler):
         else:
             page_edit = path in ("/api/pins", "/api/kiosk")
             need = {"/api/pins": "pins", "/api/kiosk": "kiosk", "/api/admin/restart": "restart",
-                    "/api/admin/tribes": "tribes", "/api/admin/updates": "updates"}.get(path)
+                    "/api/admin/tribes": "tribes", "/api/admin/updates": "updates",
+                    "/api/admin/network": "network"}.get(path)
             if not (self._allowed() or (page_edit and self.server.public)) or not self._who():
                 return self._send(403, {"error": "forbidden"})
             if not self._can(*filter(None, [need])):
@@ -1863,6 +1902,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._tribe_admin(data)
             if path == "/api/admin/updates":
                 return self._updates(data)
+            if path == "/api/admin/network":
+                return self._network(data)
             inst = str(data["instance"])[:64]
             if path == "/api/live":
                 return self._send(200, {"ok": True, "trail": self._live(inst, data)})
@@ -1927,7 +1968,7 @@ class Handler(BaseHTTPRequestHandler):
                  "session": txt(st.get("session")), "map": txt(st.get("map"), 64),
                  "plugin_age": st.get("plugin_age") if _num(st.get("plugin_age")) else None,
                  "can_restart": bool(st.get("can_restart")), "can_update": bool(st.get("can_update")),
-                 "mods": mods, "result": prev.get("result")}
+                 "mods": mods, "result": prev.get("result"), "net": clean_net(st.get("net")) or prev.get("net")}
         res = data.get("result")
         if isinstance(res, dict) and res.get("id"):
             clean["result"] = {"id": txt(res["id"], 40), "ok": res.get("ok") if isinstance(res.get("ok"), bool) else None,
@@ -1959,6 +2000,24 @@ class Handler(BaseHTTPRequestHandler):
     def _restart(self, inst):
         return self._command(inst, "restart", "can_restart",
                              "restart is not enabled - set restart_command in the agent config")
+
+    def _network(self, data):
+        inst, op = str(data.get("instance") or ""), data.get("op")
+        if op not in ("check", "upnp_open", "upnp_close"):
+            return self._send(400, {"error": "unknown action"})
+        st = self.server.status.get(inst)
+        if not st or time.time() - st["recv"] > STATUS_STALE:
+            return self._send(409, {"error": "this server's agent is not reporting"})
+        if op != "check":
+            cfg = self.server.store.setting("network", {}) or {}
+            keep = cfg.setdefault("upnp_keep", {})
+            if op == "upnp_open":
+                keep[inst] = True
+            else:
+                keep.pop(inst, None)
+            self.server.store.setting_set("network", cfg)
+        queue_command(self.server, inst, "netcheck" if op == "check" else op, track=False)
+        return self._send(200, {"ok": True})
 
     def _updates(self, data):
         from . import selfupdate
@@ -2020,6 +2079,7 @@ class Handler(BaseHTTPRequestHandler):
                            unavailable=selfupdate.unavailable())
         return {**view, "details": details, "alerts": server_alerts(view, self.server.status, mods),
                 "app_release": app_release, "ark_auto": update_settings(self.server.store)["ark_auto"],
+                "upnp_keep": (self.server.store.setting("network", {}) or {}).get("upnp_keep", {}),
                 "curseforge": bool(self.server.mods.key), "now": time.time(),
                 "me": {"user": who[0], "owner": who[1], "perms": sorted(who[2])}, "all_perms": list(PERMS),
                 "users": self.server.accounts.listing() if who[1] else None,

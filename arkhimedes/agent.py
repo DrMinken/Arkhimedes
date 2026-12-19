@@ -770,6 +770,30 @@ def ark_update(cfg, report, force=False, sleep=time.sleep):
                                                                    "; " + failed if failed else ""), not failed)
 
 
+NET = {"data": None, "action": None, "pending": None, "wake": threading.Event()}
+NET_EVERY = 3600
+
+
+def net_loop(cfg, inst):
+    """Network check at start, every hour and on request; open/close the game port with UPnP on request."""
+    from . import netcheck
+    while True:
+        NET["wake"].wait(NET_EVERY)
+        NET["wake"].clear()
+        op, NET["pending"] = NET.get("pending"), None
+        args, ini = game_args(cfg), ini_values(cfg)
+        if op:
+            try:
+                msg = (netcheck.open_port(inst, args, ini) if op == "upnp_open" else netcheck.close_port(args, ini))
+                NET["action"] = {"op": op, "ok": True, "msg": msg, "t": int(time.time())}
+            except (OSError, ValueError, netcheck.RouterError) as exc:
+                NET["action"] = {"op": op, "ok": False, "msg": str(exc), "t": int(time.time())}
+        try:
+            NET["data"] = dict(netcheck.check(args, ini), action=NET["action"])
+        except Exception as exc:  # noqa: BLE001 - never stop the agent
+            NET["data"] = {"t": int(time.time()), "errors": ["network check failed: %s" % exc], "action": NET["action"]}
+
+
 def status_loop(cfg, inst, console):
     """Heartbeat with server details and new console lines; runs commands queued on the admin page."""
     url = cfg["server_url"].rstrip("/") + "/api/status"
@@ -777,6 +801,7 @@ def status_loop(cfg, inst, console):
     while True:
         try:
             st = agent_status(cfg, inst)
+            st["net"] = NET["data"]
             seq = console["seq"]
             lines = list(console["lines"])[-min(CONSOLE_KEEP, seq - sent):] if seq > sent else []
             body = {"instance": inst, "status": st, "console": lines, "result": result}
@@ -787,6 +812,11 @@ def status_loop(cfg, inst, console):
             sent = seq
             for cmd in reply.get("commands") or []:
                 op = cmd.get("op")
+                if op in ("netcheck", "upnp_open", "upnp_close"):
+                    if cfg.get("net_check", True):
+                        NET["pending"] = op if op != "netcheck" else NET.get("pending")
+                        NET["wake"].set()
+                    continue
                 allowed = {"restart": st["can_restart"], "ark_update": st["can_update"]}.get(op)
                 if allowed is None:
                     continue
@@ -837,6 +867,9 @@ def run(cfg_path):
     console = {"lines": collections.deque(maxlen=CONSOLE_KEEP), "seq": 0}
     if cfg.get("status", True):
         threading.Thread(target=status_loop, args=(cfg, inst, console), daemon=True).start()
+        if cfg.get("net_check", True):
+            NET["wake"].set()
+            threading.Thread(target=net_loop, args=(cfg, inst), daemon=True).start()
     while True:
         busy = False
         try:

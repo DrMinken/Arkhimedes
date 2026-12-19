@@ -1864,7 +1864,7 @@ async function adminFetch(url,opt={}){ const r=await fetch(url,{...opt,headers:a
   if(r.status===403&&d.error==='forbidden'){ authLost(); throw Object.assign(new Error('Please log in again'),{auth:1}); }
   if(!r.ok) throw new Error(d.error||('HTTP '+r.status)); return d; }
 const aCan=p=>!!AS.data?.me&&(AS.data.me.owner||AS.data.me.perms.includes(p));
-const ATABS=[['servers','Servers & clusters'],['updates','Updates'],['console','Console','console'],['mods','Mods','mods'],['tabs','Visible tabs','tabs'],['tribes','Tribe pages','tribes'],['account','Admin users']];
+const ATABS=[['servers','Servers & clusters'],['updates','Updates'],['network','Network'],['console','Console','console'],['mods','Mods','mods'],['tabs','Visible tabs','tabs'],['tribes','Tribe pages','tribes'],['account','Admin users']];
 const aTabOk=k=>{ const t=ATABS.find(x=>x[0]===k); return !!t&&(!t[2]||aCan(t[2])); };
 function aMsg(t){ const el=document.getElementById('amsg'); if(el) el.textContent=t; }
 function adminTab(m){ if(SV.audience!=='lan'){ m.innerHTML='<div class="card"><h2>Admin</h2><p class="muted">The admin page only works from the local network.</p></div>'; return; }
@@ -1880,7 +1880,7 @@ async function adminLoad(){ clearTimeout(AS.timer); if(TAB!=='admin'||!document.
     if(!(AS.tab==='console'&&document.getElementById('acon'))&&!busy) adminBody(); }
   catch(e){ if(e.auth){ const m=document.getElementById('main'); m.innerHTML=''; adminTab(m); return; } aMsg(e.message); }
   if(AS.tab==='console') await consolePoll();
-  AS.timer=setTimeout(adminLoad,AS.tab==='console'?3000:AS.tab==='updates'?5000:15000); }
+  AS.timer=setTimeout(adminLoad,AS.tab==='console'?3000:AS.tab==='updates'||AS.tab==='network'?5000:15000); }
 function adminWho(){ const me=AS.data.me||{}, el=document.getElementById('awho'); if(el) el.textContent=me.user?(me.user==='shared key'?'Using the shared key':'Logged in as '+me.user+(me.owner?' (owner)':'')):'';
   document.querySelectorAll('.atabs [data-at]').forEach(b=>b.hidden=!aTabOk(b.dataset.at)); }
 function adminAlerts(){ const A=AS.data.alerts||[], el=document.getElementById('aalerts'); if(!el) return; const G=new Map();
@@ -1889,7 +1889,37 @@ function adminAlerts(){ const A=AS.data.alerts||[], el=document.getElementById('
   el.innerHTML=!L.length?'':AS.tab==='servers'?`<div class="alerts">${L.map(a=>`<div class="alert ${a.level}"><b>${a.level}</b><span><b style="text-transform:none;letter-spacing:0">${a.names.map(esc).join(', ')}</b> – ${esc(a.text)}</span></div>`).join('')}</div>`
     :`<div class="alerts"><div class="alert ${worst}"><b>${A.length} alert${A.length>1?'s':''}</b><span>${esc(L[0].text)}${L.length>1?' and more':''} – <a href="#admin" data-at="servers">see Servers &amp; clusters</a></span></div></div>`; }
 function adminBody(){ const el=document.getElementById('abody'); if(!el||!AS.data) return;
-  el.innerHTML=AS.tab==='servers'?aServers():AS.tab==='updates'?aUpdates():AS.tab==='mods'?aMods():AS.tab==='tabs'?aTabs():AS.tab==='tribes'?aTribes():AS.tab==='account'?aAccount():aConsole(); if(AS.tab==='console') conRender(true); }
+  el.innerHTML=AS.tab==='servers'?aServers():AS.tab==='updates'?aUpdates():AS.tab==='network'?aNetwork():AS.tab==='mods'?aMods():AS.tab==='tabs'?aTabs():AS.tab==='tribes'?aTribes():AS.tab==='account'?aAccount():aConsole(); if(AS.tab==='console') conRender(true); }
+function netCard(s,n,keep){ const can=aCan('network'), i=esc(s.instance), wait=(AS.netWait||{})[s.instance], busy=wait&&(!n||!n.t||n.t<wait)&&Date.now()/1000-wait<180;
+  const btns=`<div class="ks-bar" style="margin:10px 0 0;padding:0;border:0;flex-wrap:wrap">
+    <button data-a="netcheck" data-i="${i}" ${can&&!busy?'':'disabled'}>${busy?'Checking…':'Check again'}</button>
+    ${n&&n.upnp?(keep||n.mappings.some(m=>/^Arkhimedes/.test(m.desc||'')&&m.port===n.game_port)
+      ?`<button data-a="upnpclose" data-i="${i}" ${can&&!busy?'':'disabled'}>Stop forwarding with UPnP</button>`
+      :`<button class="pri" data-a="upnpopen" data-i="${i}" ${can&&!busy&&!n.forwarded&&!n.nat?'':'disabled'}>Open UDP ${n.game_port} with UPnP</button>`):''}</div>`;
+  if(!n) return `<div class="card"><h2>Network · ${esc(s.name)}</h2><p class="muted">${s.reporting!=='ok'?'The agent is not reporting.':'No network check yet – the agent runs one when it starts (needs Arkhimedes 1.7.1 or newer on the ARK machine).'}</p>${btns}</div>`;
+  const p=n.game_port, addr=n.public_ip?`${n.public_ip}:${p}`:null;
+  const [cls,head,text]=!n.running?['','ARK is not running','Start the server and check again.']
+    :!n.listening?['lost',`ARK is not listening on UDP ${p}`,'The port in the launch settings is not open on this machine. Check the ARK log and the -Port/?Port= setting.']
+    :n.nat==='cgnat'?['lost','Guests outside can’t connect directly (CGNAT)',`Your router’s internet address (${esc(n.wan_ip||'?')}) is not your public address (${esc(n.public_ip||'?')}): the internet provider shares one address between customers, so no port forward can reach you. Ask the provider for a public IPv4 address, or give guests a VPN such as ZeroTier or Tailscale.`]
+    :n.nat==='double_nat'?['lost','Two routers in a row (double NAT)',`The router reports the private address ${esc(n.wan_ip)} as its internet side. Forward UDP ${p} on the outer router too, or put the modem in bridge mode.`]
+    :n.forwarded?['tame','Ready for guests',`The router forwards UDP ${p} to this machine (UPnP). Guests join with <code>open ${esc(addr||'?')}</code> in the ARK console, or find the server in the list.`]
+    :['',`No port forward visible for UDP ${p}`,`Guests need UDP ${p} forwarded to ${esc(n.lan_ip||'this machine')}. ${n.upnp?'Press <b>Open UDP ${p} with UPnP</b>, or add':'Add'} a port forward in the router. A forward added by hand in the router does not show here – if you have one, test it from outside as described below.`];
+  const rows=[['Game port',`UDP ${p} · ${n.listening?'<span class="tame">listening</span>':'<span class="lost">not listening</span>'}`],
+    ['This machine',esc(n.lan_ip||'–')],['Public address',esc(n.public_ip||'unknown')],
+    ['Router',n.upnp?`${esc(n.router||'router')} · UPnP on · internet address ${esc(n.wan_ip||'?')}`:'no UPnP answer (forwarding can’t be read or set from here)'],
+    ['Forwarded to this machine',n.mappings.length?n.mappings.map(m=>`${esc(m.proto)} ${m.port}${m.to_port!==m.port?' → '+m.to_port:''} <span class="muted">${esc(m.desc||'')}</span>`).join('<br>'):'<span class="muted">nothing via UPnP</span>']];
+  return `<div class="card"><h2>Network · ${esc(s.name)}</h2>
+    <p class="${cls}" style="font-weight:700">${busy?'⏳ ':''}${head}</p><p class="muted">${text}</p>
+    ${n.rcon_exposed?`<div class="alert critical"><b>RCON exposed</b><span>The router forwards TCP ${n.rcon_port} (RCON, full admin control) to this machine. Remove that forward now.</span></div>`:''}
+    <table class="atable" style="margin-top:10px"><tbody>${rows.map(([k,v])=>`<tr><td class="muted">${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>
+    ${n.action?`<p class="${n.action.ok?'tame':'lost'}" style="margin:8px 0 0">${esc(n.action.msg)} · ${ago(n.action.t)}</p>`:''}
+    ${n.errors.length?`<p class="muted" style="margin:6px 0 0">${n.errors.map(esc).join('<br>')}</p>`:''}
+    ${btns}
+    ${keep?'<p class="muted" style="margin:6px 0 0">Kept open: if the router forgets the forward (for example after it restarts), it is opened again automatically.</p>':''}
+    ${addr&&n.listening&&!n.nat?`<details style="margin-top:10px"><summary>Test from outside</summary><p class="muted">This page can only see your own network – a real test needs a player outside it. Use a phone hotspot or ask a friend: start ARK, open the console (Tab) and type <code>open ${esc(addr)}</code>. If it joins, guests can play. If it times out, the forward is missing or a firewall blocks UDP ${p}. Never forward RCON (TCP ${n.rcon_port}) or the Arkhimedes admin port.</p></details>`:''}
+    <p class="muted" style="margin:6px 0 0">Checked ${n.t?ago(n.t):'–'}</p></div>`; }
+function aNetwork(){ const {servers,upnp_keep:keep={}}=AS.data;
+  return servers.length?servers.map(s=>netCard(s,AS.data.details[s.instance]?.net,!!keep[s.instance])).join(''):'<div class="card"><p class="muted">No servers yet.</p></div>'; }
 function aUpdates(){ const {app_release:a,servers,details}=AS.data, can=aCan('updates'), last=a.last;
   const status=a.error?`Could not check for releases: ${a.error}`:a.checking?'Checking for updates…':
     a.update_available?`Update available: v${a.latest}`:a.latest?'Up to date':'No release check result yet';
@@ -1992,7 +2022,7 @@ async function adminSubmit(e){ const f=e.target; e.preventDefault(); const fd=ne
   if(f.dataset.form==='add'){ if(await aUserOp({op:'add',user:String(fd.get('user')).trim(),password:fd.get('password'),owner:fd.get('owner')==='on',perms:fd.getAll('perm')},'Admin added ✓')) f.reset(); } }
 const SECS=[['overview','Overview & players'],['map','Live map'],['discovery','Map discovery'],['resources','Resources'],['dinos','Dinos & tames'],['breeding','Breeding'],['deaths','Deaths & kills'],['crafting','Crafting'],['history','Activity & history'],['kiosk','Kiosk'],['leaderboard','Leaderboard (counts only)'],['server','Server info']];
 const OV_FEATURES=[['profile','Personal stats'],['map','Live map marker'],['tame','Tame events'],['birth','Birth events'],['breeding','Breeding progress (tribe-wide)'],['taming','Wild tame tracker (tribe-wide)'],['death','Deaths & tame losses'],['kill','Kill-feed events'],['join','Join/leave events'],['craft','Crafting events'],['server','Server events']];
-const PERM_LABELS={servers:'Server names & clusters',restart:'Restart servers',updates:'Install updates',console:'Console',mods:'Mods',tabs:'Visible tabs & public page',tribes:'Tribe pages',kiosk:'Kiosk setup',pins:'Map pins'};
+const PERM_LABELS={servers:'Server names & clusters',restart:'Restart servers',updates:'Install updates',network:'Network check & UPnP',console:'Console',mods:'Mods',tabs:'Visible tabs & public page',tribes:'Tribe pages',kiosk:'Kiosk setup',pins:'Map pins'};
 const tribeUrl=t=>location.origin+location.pathname+'?tribe='+encodeURIComponent(t.token);
 const overlayMemberUrl=m=>location.origin+'/overlay?member='+encodeURIComponent(m.token);
 const trSrv=t=>(t.servers||[]).map(i=>esc(svOf(i)?.name||i)).join(', ')||'not seen on a server yet';
@@ -2030,7 +2060,7 @@ function tribeDrawer(name){ const t=(AS.data.tribes||[]).find(x=>x.name===name);
     w.querySelector('form').onsubmit=async e=>{ e.preventDefault(); const f=new FormData(e.target);
       await aTribeOp({op:'settings',tribe:name,sections:f.getAll('sec'),overlay_enabled:f.get('overlay_enabled')==='on',
         overlay_features:f.getAll('overlay_feature'),overlay_members:f.getAll('overlay_member')},'Saved ✓'); drawerClose(); }; }); }
-const PERM_SHORT={servers:'Servers',restart:'Restart',updates:'Updates',console:'Console',mods:'Mods',tabs:'Tabs',tribes:'Tribes',kiosk:'Kiosk',pins:'Pins'};
+const PERM_SHORT={servers:'Servers',restart:'Restart',updates:'Updates',network:'Network',console:'Console',mods:'Mods',tabs:'Tabs',tribes:'Tribes',kiosk:'Kiosk',pins:'Pins'};
 function aAccount(){ const me=AS.data.me||{}, U=AS.data.users, P=AS.data.all_perms||Object.keys(PERM_LABELS);
   const you=me.user==='shared key'?`<div class="asec"><h2>Your account</h2><p class="muted">You are using the shared key from <code>server.json</code>. It works like an owner. Create a personal account below and log in with that instead.</p></div>`
    :`<div class="asec"><h2>Your account</h2><div class="nm" style="margin-bottom:14px">${avatar(me.user,true,'var(--grad)')}<div><b>${esc(me.user)}</b><small class="muted" style="display:block">${me.owner?'Owner – you can do everything, including managing other admins.':'You can use: '+((me.perms||[]).map(p=>PERM_LABELS[p]||p).join(', ')||'viewing only')+'. Ask an owner for more.'}</small></div></div>
@@ -2084,6 +2114,11 @@ async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ e.
     if(a==='savetabs'){ aMsg('Saving…'); const body={}; if(AS.tabs) body.tabs=AS.tabs; if(AS.pub!=null) body.public_page=AS.pub; AS.data={...AS.data,...await adminFetch('api/admin/servers',{method:'POST',body:JSON.stringify(body)})}; AS.tabs=null; AS.pub=null; aMsg('Saved ✓'); await loadServers(); render(); adminBody(); }
     if(a==='appauto'||a==='arkauto'){ const on=!b.hasAttribute('checked'); aMsg('Saving…');
       AS.data={...AS.data,...await adminFetch('api/admin/updates',{method:'POST',body:JSON.stringify({op:a==='appauto'?'app_auto':'ark_auto',instance:i,on})})}; aMsg(on?'Automatic updates on ✓':'Automatic updates off ✓'); adminBody(); }
+    if(a==='netcheck'||a==='upnpopen'||a==='upnpclose'){ const op={netcheck:'check',upnpopen:'upnp_open',upnpclose:'upnp_close'}[a], n=AS.data.details[i]?.net;
+      if(a==='upnpopen'&&!confirm(`Ask the router to forward UDP ${n?.game_port} (the ARK game port) to this machine?\n\nOnly the game port is opened – never RCON. Players outside can then join.`)) return;
+      if(a==='upnpclose'&&!confirm(`Remove the UPnP forward for UDP ${n?.game_port}?\n\nPlayers outside can no longer join unless the router has a manual forward.`)) return;
+      await adminFetch('api/admin/network',{method:'POST',body:JSON.stringify({op,instance:i})}); (AS.netWait??={})[i]=Date.now()/1000;
+      aMsg(a==='netcheck'?'Check requested – results in about a minute.':'Sent to the agent – results in about a minute.'); adminLoad(); }
     if(a==='appup'){ if(!confirm(`Install Arkhimedes v${AS.data.app_release.latest}?\n\nThe page and agents restart for a moment. If the new version does not start, the current one is restored.`)) return;
       AS.data={...AS.data,...await adminFetch('api/admin/updates',{method:'POST',body:JSON.stringify({op:'app_update'})})}; aMsg('Update started – this page reloads data when Arkhimedes is back.'); adminBody(); }
     if(a==='arkup'||a==='arkforce'){ const s=svOf(i)||{name:i}, force=a==='arkforce';

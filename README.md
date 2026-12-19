@@ -122,6 +122,7 @@ optionally add the live-map plugin with
 **Admin and multi-server**
 - Admin accounts with permissions, server controls, configurable tabs, mod management and map downloads
 - Group servers into clusters; search and export recorded history across a server, cluster or all servers
+- Network check: see whether guests outside your LAN can join (port forward, CGNAT, exposed RCON), with optional UPnP forwarding of the game port; see [docs/admin.md](docs/admin.md#letting-guests-join-from-outside)
 
 **OBS stream overlay**
 - Transparent OBS Browser Source with sliding event cards, a player-centred mini map with GPS, and live breeding and wild-taming progress
