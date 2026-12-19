@@ -1924,10 +1924,11 @@ function aUpdates(){ const {app_release:a,servers,details}=AS.data, can=aCan('up
   const status=a.error?`Could not check for releases: ${a.error}`:a.checking?'Checking for updates…':
     a.update_available?`Update available: v${a.latest}`:a.latest?'Up to date':'No release check result yet';
   const running=last&&last.state==='running'&&Date.now()/1000-last.t<900;
+  const checkBtn=`<button data-a="appcheck" ${can&&!a.checking?'':'disabled'}>Check for updates</button>`;
   const lastMsg=last?`<p class="${last.state==='ok'?'tame':last.state==='running'?'':'lost'}">${running?'⏳ ':''}${esc(last.msg||last.state)} · ${ago(last.t)}</p>`:'';
   return `<div class="card"><h2>Arkhimedes version</h2><p>Installed v${esc(a.current)} · ${esc(status)} · <a href="${esc(a.release_url)}" target="_blank" rel="noopener noreferrer">release notes</a></p>
-    ${a.unavailable?`<p class="muted">Updating from here is not available: ${esc(a.unavailable)}.</p>`:`<div class="ks-bar" style="margin:0;padding:0;border:0;flex-wrap:wrap">
-      <button class="pri" data-a="appup" ${can&&a.update_available&&!running?'':'disabled'}>${a.update_available?'Install v'+esc(a.latest):'Install update'}</button>
+    ${a.unavailable?`<p class="muted">Updating from here is not available: ${esc(a.unavailable)}.</p>${a.update_available?'':checkBtn}`:`<div class="ks-bar" style="margin:0;padding:0;border:0;flex-wrap:wrap">
+      ${a.update_available?`<button class="pri" data-a="appup" ${can&&!running?'':'disabled'}>Install v${esc(a.latest)}</button>`:checkBtn}
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-a="appauto" ${a.auto?'checked':''} ${can?'':'disabled'}>Install new stable releases automatically</label></div>
     <p class="muted" style="margin:6px 0 0">Only stable GitHub releases are installed. The current version is backed up first; if the new one does not start within 90 seconds it is rolled back automatically. The page and agents restart for a moment; ARK keeps running.</p>`}
     ${lastMsg}</div>
@@ -2119,6 +2120,7 @@ async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ e.
       if(a==='upnpclose'&&!confirm(`Remove the UPnP forward for UDP ${n?.game_port}?\n\nPlayers outside can no longer join unless the router has a manual forward.`)) return;
       await adminFetch('api/admin/network',{method:'POST',body:JSON.stringify({op,instance:i})}); (AS.netWait??={})[i]=Date.now()/1000;
       aMsg(a==='netcheck'?'Check requested – results in about a minute.':'Sent to the agent – results in about a minute.'); adminLoad(); }
+    if(a==='appcheck'){ AS.data={...AS.data,...await adminFetch('api/admin/updates',{method:'POST',body:JSON.stringify({op:'app_check'})})}; aMsg('Checking GitHub for a new release…'); adminBody(); }
     if(a==='appup'){ if(!confirm(`Install Arkhimedes v${AS.data.app_release.latest}?\n\nThe page and agents restart for a moment. If the new version does not start, the current one is restored.`)) return;
       AS.data={...AS.data,...await adminFetch('api/admin/updates',{method:'POST',body:JSON.stringify({op:'app_update'})})}; aMsg('Update started – this page reloads data when Arkhimedes is back.'); adminBody(); }
     if(a==='arkup'||a==='arkforce'){ const s=svOf(i)||{name:i}, force=a==='arkforce';

@@ -279,8 +279,8 @@ cd Arkhimedes && git pull && ./install.sh --yes
 
 Your config, history and map pictures are kept. Reload the page in the browser afterwards; the
 version badge next to the logo shows which release is running (it's also in the `Server` HTTP header).
-In **Admin → Updates**, the dashboard checks GitHub Releases and can install a new stable release for
-you, by hand or automatically. It keeps a backup and rolls back if the new version doesn't start.
+In **Admin → Updates**, the dashboard checks GitHub Releases every hour (or when you press
+**Check for updates**) and can install a new stable release for you, by hand or automatically. It keeps a backup and rolls back if the new version doesn't start.
 For a split setup, repeat the role flag you originally used. Stop ARK before updating its plugin.
 The version number lives in `arkhimedes/__init__.py`.
 `./install.sh --uninstall` stops and removes the services but keeps your data.

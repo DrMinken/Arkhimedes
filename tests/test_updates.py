@@ -165,5 +165,20 @@ class AgentArkUpdateTests(unittest.TestCase):
         self.assertTrue(reports[-1][1], reports)
 
 
+class ReleaseCheckTests(unittest.TestCase):
+    def test_check_for_updates_skips_the_hourly_cache_but_not_more_than_once_a_minute(self):
+        from threading import Lock
+        from arkhimedes import server
+        state = {"checking": False, "checked_at": time.time() - 600}
+        with patch("arkhimedes.server.threading.Thread") as thread:
+            server.start_github_release_check(state, Lock())
+            thread.assert_not_called()
+            server.start_github_release_check(state, Lock(), force=True)
+            thread.assert_called_once()
+            state.update(checking=False, checked_at=time.time() - 10)
+            server.start_github_release_check(state, Lock(), force=True)
+            thread.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()

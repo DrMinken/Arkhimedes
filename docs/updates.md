@@ -102,9 +102,10 @@ ARK never updates itself. Stop it first (it saves the world on shutdown), then u
 
 ## Updating Arkhimedes itself
 
-**Admin → Updates** shows the installed and newest stable release. On a normal `./install.sh` install
-it can also install it: press **Install v…**, or tick **Install new stable releases automatically**
-(checked every 10 minutes; only GitHub releases, never unreleased code). An update:
+**Admin → Updates** shows the installed and newest stable release. GitHub is asked once an hour;
+press **Check for updates** to ask right away. On a normal `./install.sh` install it can also install
+it: press **Install v…**, or tick **Install new stable releases automatically** (only GitHub
+releases, never unreleased code). An update:
 
 1. downloads the release source and checks its version,
 2. moves the current version aside as a backup (`~/.local/share/arkhimedes/app/arkhimedes.bak-v<version>-<time>`, the last two are kept),

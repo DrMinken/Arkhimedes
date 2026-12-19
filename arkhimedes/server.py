@@ -1180,7 +1180,8 @@ def _version_tuple(version):
 
 APP_RELEASES_URL = "https://github.com/DrMinken/Arkhimedes/releases/latest"
 APP_RELEASE_API_URL = "https://api.github.com/repos/DrMinken/Arkhimedes/releases/latest"
-APP_RELEASE_CHECK_SECONDS = 6 * 60 * 60
+APP_RELEASE_CHECK_SECONDS = 60 * 60
+APP_RELEASE_FORCE_SECONDS = 60   # "Check for updates" may ask GitHub at most this often
 
 
 def github_release_status(release, current=__version__):
@@ -1199,10 +1200,11 @@ def github_release_status(release, current=__version__):
             "release_url": APP_RELEASES_URL}
 
 
-def start_github_release_check(state, lock):
+def start_github_release_check(state, lock, force=False):
     now = time.time()
+    wait = APP_RELEASE_FORCE_SECONDS if force else APP_RELEASE_CHECK_SECONDS
     with lock:
-        if state["checking"] or (state["checked_at"] and now - state["checked_at"] < APP_RELEASE_CHECK_SECONDS):
+        if state["checking"] or (state["checked_at"] and now - state["checked_at"] < wait):
             return
         state["checking"] = True
 
@@ -2037,6 +2039,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._command(str(data.get("instance") or ""), "ark_update", "can_update",
                                  "ARK updates are not enabled - set start_command in the agent config",
                                  force=bool(data.get("force")))
+        elif op == "app_check":
+            start_github_release_check(self.server.app_release, self.server.app_release_lock, force=True)
+            return self._send(200, {"ok": True, **self._admin()})
         elif op == "app_update":
             why = selfupdate.unavailable()
             if why:
