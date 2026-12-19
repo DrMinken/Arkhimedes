@@ -36,6 +36,22 @@ jobs:
           name: LivePositions
           path: LivePositions.zip
       - if: startsWith(github.ref, 'refs/tags/v')
+        name: Release notes from docs/release-notes-<version>.md
+        env:
+          TAG: ${{ github.ref_name }}
+          DOCS: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/docs/
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          notes = Path(f"docs/release-notes-{os.environ['TAG'][1:]}.md")
+          body = notes.read_text() if notes.exists() else ""
+          body = re.sub(r"^# .*\n+", "", body)
+          body = re.sub(r"\]\((?!https?:|#)([^)]+)\)", lambda m: "](" + os.environ["DOCS"] + m.group(1) + ")", body)
+          Path("release-body.md").write_text(body)
+          PY
+      - if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: LivePositions.zip
+          body_path: release-body.md
