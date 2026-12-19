@@ -84,7 +84,7 @@ optionally add the live-map plugin with
 | use another map, or add a map picture | [docs/maps.md](docs/maps.md) |
 | let friends outside my home see the page, with HTTPS | [docs/public.md](docs/public.md) |
 | know what to do when ARK or AsaApi updates | [docs/updates.md](docs/updates.md) |
-| see what's new in Arkhimedes 1.6.0 | [docs/release-notes-1.6.0.md](docs/release-notes-1.6.0.md) |
+| see what's new in Arkhimedes 1.7.0 | [docs/release-notes-1.7.0.md](docs/release-notes-1.7.0.md) |
 
 
 ## Features
