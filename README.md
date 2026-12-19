@@ -80,7 +80,7 @@ optionally add the live-map plugin with
 | run it on a Windows PC | [docs/windows.md](docs/windows.md) |
 | manage admin accounts, servers, clusters, history and tabs | [docs/admin.md](docs/admin.md) |
 | get live positions, the clock/weather, resources, kills and player details | [docs/plugin.md](docs/plugin.md) |
-| create a personal OBS overlay for tribe members | [docs/tribe-overlays.md](docs/tribe-overlays.md) |
+| put events, a mini map and breeding/taming progress on a stream with OBS | [docs/tribe-overlays.md](docs/tribe-overlays.md) |
 | use another map, or add a map picture | [docs/maps.md](docs/maps.md) |
 | let friends outside my home see the page, with HTTPS | [docs/public.md](docs/public.md) |
 | know what to do when ARK or AsaApi updates | [docs/updates.md](docs/updates.md) |
@@ -122,7 +122,11 @@ optionally add the live-map plugin with
 **Admin and multi-server**
 - Admin accounts with permissions, server controls, configurable tabs, mod management and map downloads
 - Group servers into clusters; search and export recorded history across a server, cluster or all servers
-- Personal tribe OBS overlays with member links and admin-controlled features
+
+**OBS stream overlay**
+- Transparent OBS Browser Source with sliding event cards, a player-centred mini map with GPS, and live breeding and wild-taming progress
+- A LAN overlay for the whole server, and private per-member links that tribe admins switch on feature by feature
+- Display options in the URL: map-only circle or square, sides, size, card duration, sound and which events to show
 
 **Kiosk / newsroom mode** for a TV
 - Full-screen live map that follows online players
@@ -136,6 +140,29 @@ optionally add the live-map plugin with
 - Pure Python 3 standard library: no pip, no Node, no database server. The page is one self-contained file.
 - Several ARK servers or maps can report to one Arkhimedes site
 - LAN-only by default; one switch makes it **public**, with built-in **HTTPS** or behind a reverse proxy
+
+## OBS overlay
+
+Streaming or recording? Add Arkhimedes as an OBS **Browser Source** on top of your game capture.
+New tames, births, deaths and arrivals slide in as cards, a mini map follows the player, and boxes
+show the tribe's babies and wild tames in progress. Everything else stays transparent.
+
+<p align="center"><img src="docs/images/overlay-personal.webp" alt="A personal OBS overlay: breeding progress, a mini map with GPS, event cards and the taming tracker over a game scene" width="900"></p>
+
+1. **LAN streamers:** open **Kiosk setup** and click **Copy server overlay link**.
+   **Tribe members:** an admin enables personal overlays under **Admin → Tribe pages** and copies the
+   member's private link.
+2. In OBS: **Sources → + → Browser**, paste the link, set the size to **1920 × 1080**, and keep the
+   source above the game capture.
+3. Optionally add display options to the link, for example `&mapc=circle&coords=true` for a round
+   map on its own, or `&side=left&scale=1.2`.
+
+<table><tr>
+<td align="center" valign="top"><img src="docs/images/overlay-map-circle.webp" alt="Map-only circular overlay centred on the player" width="300"><br><b>Map-only source</b> (<code>mapc=circle</code>)</td>
+<td align="center" valign="top"><img src="docs/images/overlay-admin.webp" alt="Admin settings for a tribe's personal overlay features and member links" width="300"><br><b>Admin: overlay access per tribe and member</b></td>
+</tr></table>
+
+Full guide with all URL options and troubleshooting: [docs/tribe-overlays.md](docs/tribe-overlays.md).
 
 ## Screenshots
 
