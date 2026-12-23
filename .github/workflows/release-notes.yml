@@ -1,0 +1,32 @@
+# Keeps the description of every GitHub release in step with CHANGELOG.md.
+name: release-notes
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md, tools/release_notes.py]
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.server_url }}/${{ github.repository }}/blob/main/
+        run: |
+          for v in $(python3 tools/release_notes.py --versions); do
+            tag="v$v"
+            git rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "skip $tag: no tag"; continue; }
+            python3 tools/release_notes.py "$tag" "$BASE" > notes.md
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release edit "$tag" --notes-file notes.md
+            else
+              gh release create "$tag" --verify-tag --latest=false --title "$tag" --notes-file notes.md
+            fi
+            echo "synced $tag"
+          done

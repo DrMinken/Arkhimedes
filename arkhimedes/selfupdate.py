@@ -73,13 +73,16 @@ def package_version(folder):
 
 
 def extract_package(archive, dest):
-    """Unpack only <top>/arkhimedes/** from a GitHub source tarball, refusing links and path tricks."""
+    """Unpack <top>/arkhimedes/** (plus <top>/CHANGELOG.md) from a GitHub source tarball, refusing links and path tricks."""
     dest = Path(dest)
     found = False
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar.getmembers():
             parts = member.name.split("/")
-            if len(parts) < 3 or parts[1] != "arkhimedes" or not all(parts[2:]):
+            changelog = len(parts) == 2 and parts[1] == "CHANGELOG.md"
+            if changelog and member.isfile():
+                parts = [parts[0], "arkhimedes", "CHANGELOG.md"]
+            elif len(parts) < 3 or parts[1] != "arkhimedes" or not all(parts[2:]):
                 continue
             if any(p in ("..", ".") for p in parts) or member.name.startswith("/") or "\\" in member.name:
                 raise ValueError("unsafe path in the release archive: %s" % member.name)
@@ -90,7 +93,7 @@ def extract_package(archive, dest):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with tar.extractfile(member) as src, open(target, "wb") as out:
                     shutil.copyfileobj(src, out)
-                found = True
+                found = found or not changelog
             else:
                 raise ValueError("unexpected link or device in the release archive: %s" % member.name)
     if not found:

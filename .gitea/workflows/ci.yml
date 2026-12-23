@@ -50,9 +50,8 @@ jobs:
           api="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY"; tag="${GITHUB_REF#refs/tags/}"
           id=$(curl -fsS -H "Authorization: token $TOKEN" "$api/releases/tags/$tag" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])' 2>/dev/null || true)
           if [ -z "$id" ]; then
-            body=$(TAG="$tag" python3 -c 'import json,os,re;from pathlib import Path
-          t=os.environ["TAG"];n=Path("src/docs/release-notes-"+t[1:]+".md");b=re.sub(r"^# .*\n+","",n.read_text()) if n.exists() else ""
-          b+="\n\nLivePositions.zip: unzip into ShooterGame/Binaries/Win64/ArkApi/Plugins/ (or let install.sh do it)."
+            body=$(python3 src/tools/release_notes.py "$tag" | TAG="$tag" python3 -c 'import json,os,sys
+          t=os.environ["TAG"];b=sys.stdin.read()+"\n\nLivePositions.zip: unzip into ShooterGame/Binaries/Win64/ArkApi/Plugins/ (or let install.sh do it)."
           print(json.dumps({"tag_name":t,"name":"Arkhimedes "+t,"body":b.strip()}))')
             id=$(curl -fsS -X POST -H "Authorization: token $TOKEN" -H 'Content-Type: application/json' \
               -d "$body" "$api/releases" | python3 -c 'import json,sys;print(json.load(sys.stdin)["id"])')

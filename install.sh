@@ -108,6 +108,7 @@ say "Installing program files to $DATA/app"
 mkdir -p "$DATA/app" "$DATA/maps" "$CONF" "$UNITS"
 rm -rf "$DATA/app/arkhimedes.new"
 cp -r "$REPO_DIR/arkhimedes" "$DATA/app/arkhimedes.new"
+cp "$REPO_DIR/CHANGELOG.md" "$DATA/app/arkhimedes.new/" 2>/dev/null || true
 find "$DATA/app/arkhimedes.new" -name __pycache__ -prune -exec rm -rf {} +
 rm -rf "$DATA/app/arkhimedes"; mv "$DATA/app/arkhimedes.new" "$DATA/app/arkhimedes"
 ok "installed $(git -C "$REPO_DIR" describe --tags --always 2>/dev/null || echo 'from folder')"

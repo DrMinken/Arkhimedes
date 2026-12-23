@@ -88,10 +88,11 @@ class SelfUpdateTests(unittest.TestCase):
     def test_extract_takes_only_the_package_and_refuses_tricks(self):
         good = self.dir / "good.tar.gz"
         tarball(good, {"Arkhimedes-1.7.0/arkhimedes/__init__.py": b"__version__ = '1.7.0'\n",
-                       "Arkhimedes-1.7.0/README.md": b"x"})
+                       "Arkhimedes-1.7.0/CHANGELOG.md": b"## 1.7.0", "Arkhimedes-1.7.0/README.md": b"x"})
         selfupdate.extract_package(good, self.dir / "out")
-        self.assertEqual(os.listdir(self.dir / "out"), ["__init__.py"])
-        for files in ({"t/arkhimedes/../../evil": b"x"}, {"t/arkhimedes/link": None}, {"t/README.md": b"x"}):
+        self.assertEqual(sorted(os.listdir(self.dir / "out")), ["CHANGELOG.md", "__init__.py"])
+        for files in ({"t/arkhimedes/../../evil": b"x"}, {"t/arkhimedes/link": None}, {"t/README.md": b"x"},
+                      {"t/CHANGELOG.md": b"x"}):
             bad = self.dir / "bad.tar.gz"
             tarball(bad, files)
             with self.assertRaises(ValueError):
@@ -178,6 +179,19 @@ class ReleaseCheckTests(unittest.TestCase):
             state.update(checking=False, checked_at=time.time() - 10)
             server.start_github_release_check(state, Lock(), force=True)
             thread.assert_called_once()
+
+
+class ChangelogTests(unittest.TestCase):
+    def test_every_release_has_notes_and_the_page_can_read_them(self):
+        import sys
+        from arkhimedes import __version__, server
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+        import release_notes
+        text = server.changelog_text()
+        self.assertIn(__version__, list(release_notes.sections(text))[:1])
+        body = release_notes.notes("v" + __version__, text, "https://x/")
+        self.assertTrue(body)
+        self.assertNotIn("](docs/", body)
 
 
 if __name__ == "__main__":

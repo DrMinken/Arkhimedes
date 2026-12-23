@@ -1184,6 +1184,18 @@ APP_RELEASE_CHECK_SECONDS = 60 * 60
 APP_RELEASE_FORCE_SECONDS = 60   # "Check for updates" may ask GitHub at most this often
 
 
+def changelog_text():
+    """CHANGELOG.md shipped inside the package (installs) or beside it (a git checkout)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for path in (os.path.join(here, "CHANGELOG.md"), os.path.join(os.path.dirname(here), "CHANGELOG.md")):
+        try:
+            with open(path, encoding="utf-8") as fh:
+                return fh.read()
+        except OSError:
+            continue
+    return ""
+
+
 def github_release_status(release, current=__version__):
     if not isinstance(release, dict):
         raise ValueError("GitHub release response is not an object")
@@ -1794,6 +1806,8 @@ class Handler(BaseHTTPRequestHandler):
                     page = page.replace(b'<html lang="en">', b'<html lang="en" class="overlay">', 1)
                     page = page.replace(b"<body>", b'<body class="overlay">', 1)
                 return self._send(200, page, "text/html; charset=utf-8")
+        if u.path == "/api/changelog":
+            return self._send(200, {"version": __version__, "text": changelog_text()})
         if u.path == "/api/instances":
             return self._send(200, self.server.store.instances())
         if u.path == "/api/summary":

@@ -318,7 +318,11 @@ nav .nbadge{background:var(--red);color:#fff;border-radius:99px;font-size:10px;f
 @media (prefers-reduced-motion:reduce){.kn[class*=fx-].in,.kn[class*=fx-].in .kn-body,.kn[class*=fx-].in .kn-img{animation:knSlide .01s both}}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
 .mbox{width:min(420px,100%);display:flex;flex-direction:column;gap:10px}.mbox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
-.mbox .fin{width:100%}.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;padding:0 4px}
+.mbox .fin{width:100%}
+.chlog{width:min(760px,100%);max-height:86vh;gap:0;background:#0b1217;box-shadow:0 24px 80px rgba(0,0,0,.6)}.chlog-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}.chlog-hd h2{margin:0}
+.chlog-body{overflow:auto;padding:4px 4px 8px 0;line-height:1.55;color:var(--fg)}.chlog-body h4{margin:22px 0 6px;color:var(--acc);font-size:17px;display:flex;align-items:center;gap:8px}.chlog-body h4:first-child{margin-top:12px}
+.chlog-body h5{margin:12px 0 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}.chlog-body ul{margin:0;padding-left:20px}.chlog-body li{margin:3px 0}.chlog-body p{margin:6px 0;color:var(--dim)}
+.chlog-body code{background:rgba(255,255,255,.07);padding:1px 5px;border-radius:5px;font-size:.92em}.chlog-new{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--grad);color:#04110c}.lnk{background:none;border:0;color:var(--acc);text-decoration:underline;cursor:pointer;padding:0 4px}
 .tribehd h2,.tcard h3{display:flex;align-items:center;gap:8px;margin:0}.tribehd h2 svg,.tcard h3 svg{width:20px;height:20px;flex:none}.tcoll{display:flex;flex-wrap:wrap;gap:4px}.tcoll b{margin-left:6px}.tcoll img{width:20px;height:20px;vertical-align:middle;margin-right:4px}
 .ov-member{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:4px 6px;border-bottom:1px solid var(--line)}
 .ov-member label{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
@@ -1920,13 +1924,37 @@ function netCard(s,n,keep){ const can=aCan('network'), i=esc(s.instance), wait=(
     <p class="muted" style="margin:6px 0 0">Checked ${n.t?ago(n.t):'–'}</p></div>`; }
 function aNetwork(){ const {servers,upnp_keep:keep={}}=AS.data;
   return servers.length?servers.map(s=>netCard(s,AS.data.details[s.instance]?.net,!!keep[s.instance])).join(''):'<div class="card"><p class="muted">No servers yet.</p></div>'; }
+const GH_BLOB='https://github.com/DrMinken/Arkhimedes/blob/main/';
+function mdInline(t){ return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+  .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>`<a href="${/^https?:/.test(u)?u:GH_BLOB+u}" target="_blank" rel="noopener noreferrer">${a}</a>`); }
+function mdLite(src,installed){ const out=[]; let cur=null, inList=false;
+  const flush=()=>{ if(!cur) return; const t=mdInline(cur.l.join(' ')); out.push(cur.li?`<li>${t}</li>`:`<p>${t}</p>`); cur=null; };
+  const list=on=>{ if(on!==inList){ out.push(on?'<ul>':'</ul>'); inList=on; } };
+  for(const raw of src.replace(/^# .*\n/,'').split('\n')){ const l=raw.trimEnd(), hm=l.match(/^(#{2,3}) +(.*)/), li=l.match(/^- +(.*)/);
+    if(!l.trim()){ flush(); continue; }
+    if(hm){ flush(); list(false); const n=hm[1].length+2, mine=n===4&&hm[2].split(/\s/)[0]===installed;
+      out.push(`<h${n}>${mdInline(hm[2])}${mine?' <span class="chlog-new">installed</span>':''}</h${n}>`); }
+    else if(li){ flush(); list(true); cur={li:1,l:[li[1]]}; }
+    else if(cur&&(!cur.li||/^\s/.test(l))) cur.l.push(l.trim());
+    else { flush(); list(false); cur={l:[l.trim()]}; } }
+  flush(); list(false); return out.join(''); }
+async function changelogDialog(){ const a=AS.data?.app_release||{}, w=document.createElement('div'); w.className='modal'; w.tabIndex=-1;
+  w.innerHTML=`<div class="card mbox chlog" role="dialog" aria-modal="true" aria-labelledby="chlog-t"><div class="chlog-hd"><h2 id="chlog-t">Changelog</h2><button type="button" data-x aria-label="Close">✕</button></div>
+    ${a.update_available?`<p class="muted" style="margin:10px 0 0">v${esc(a.latest)} is available; its notes are on <a href="${esc(a.release_url)}" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>`:''}
+    <div class="chlog-body"><p>Loading…</p></div></div>`;
+  document.body.appendChild(w); w.focus(); const body=w.querySelector('.chlog-body'), close=()=>w.remove();
+  w.onclick=e=>{ if(e.target===w||e.target.closest('[data-x]')) close(); };
+  w.onkeydown=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } };
+  try{ const r=await fetch('api/changelog',{headers:authHdr()}), d=await r.json(); if(!r.ok) throw 0;
+    body.innerHTML=d.text?mdLite(d.text,d.version):`<p>This install has no changelog file. See the <a href="${esc(a.release_url||'https://github.com/DrMinken/Arkhimedes/releases')}" target="_blank" rel="noopener noreferrer">releases on GitHub</a>.</p>`; }
+  catch{ body.innerHTML='<p class="lost">Could not load the changelog.</p>'; } }
 function aUpdates(){ const {app_release:a,servers,details}=AS.data, can=aCan('updates'), last=a.last;
   const status=a.error?`Could not check for releases: ${a.error}`:a.checking?'Checking for updates…':
     a.update_available?`Update available: v${a.latest}`:a.latest?'Up to date':'No release check result yet';
   const running=last&&last.state==='running'&&Date.now()/1000-last.t<900;
   const checkBtn=`<button data-a="appcheck" ${can&&!a.checking?'':'disabled'}>Check for updates</button>`;
   const lastMsg=last?`<p class="${last.state==='ok'?'tame':last.state==='running'?'':'lost'}">${running?'⏳ ':''}${esc(last.msg||last.state)} · ${ago(last.t)}</p>`:'';
-  return `<div class="card"><h2>Arkhimedes version</h2><p>Installed v${esc(a.current)} · ${esc(status)} · <a href="${esc(a.release_url)}" target="_blank" rel="noopener noreferrer">release notes</a></p>
+  return `<div class="card"><h2>Arkhimedes version</h2><p>Installed v${esc(a.current)} · ${esc(status)} · <button type="button" class="lnk" data-a="changelog">changelog</button></p>
     ${a.unavailable?`<p class="muted">Updating from here is not available: ${esc(a.unavailable)}.</p>${a.update_available?'':checkBtn}`:`<div class="ks-bar" style="margin:0;padding:0;border:0;flex-wrap:wrap">
       ${a.update_available?`<button class="pri" data-a="appup" ${can&&!running?'':'disabled'}>Install v${esc(a.latest)}</button>`:checkBtn}
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-a="appauto" ${a.auto?'checked':''} ${can?'':'disabled'}>Install new stable releases automatically</label></div>
@@ -2098,6 +2126,7 @@ function userDrawer(name){ const me=AS.data.me||{}, u=(AS.data.users||[]).find(x
 async function adminClick(e){ const at=e.target.closest('[data-at]'); if(at){ e.preventDefault(); AS.tab=at.dataset.at; document.querySelectorAll('.atabs [data-at]').forEach(b=>b.classList.toggle('on',b.dataset.at===AS.tab)); adminAlerts(); adminBody(); adminLoad(); return; }
   const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a, i=b.dataset.i; e.preventDefault();
   if(a==='lock'){ await logout(); clearTimeout(AS.timer); AS.data=null; const m=document.getElementById('main'); m.innerHTML='<div class="card alock"><h2>Logged out</h2><button class="pri" id="alogin">Log in again</button></div>'; document.getElementById('alogin').onclick=()=>{ m.innerHTML=''; adminTab(m); }; return; }
+  if(a==='changelog') return changelogDialog();
   if(a==='undo'){ AS.draft=null; return adminBody(); }
   if(a==='undotabs'){ AS.tabs=null; AS.pub=null; return adminBody(); }
   if(a==='tcopy'){ const u=b.dataset.u; return navigator.clipboard?.writeText(u).then(()=>aMsg('Link copied ✓'),()=>prompt('Copy this link:',u))??prompt('Copy this link:',u); }

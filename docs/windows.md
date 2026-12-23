@@ -32,7 +32,7 @@ git clone https://github.com/DrMinken/Arkhimedes.git C:\Arkhimedes
 
 ## 3. Create the config files
 
-Make a random key (your site's own password, see [The key](../README.md#the-key)):
+Make a random key (your site's own password, see [The key](configuration.md#the-key)):
 
 ```powershell
 py -c "import secrets; print(secrets.token_urlsafe(24))"
