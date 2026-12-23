@@ -4,6 +4,22 @@ All notable changes to Arkhimedes, newest first. Install a new release from **Ad
 run `git pull` and `./install.sh --yes`; your settings and history are kept. The
 [LivePositions plugin](docs/plugin.md) only needs reinstalling when a release says so.
 
+## 1.7.3 – 2026-12-23
+
+### New
+
+- **Changelog on the Admin page.** Click **changelog** on the Arkhimedes card in Admin → Updates to
+  read every release, newest first, without leaving Arkhimedes. The installed version is marked.
+- **One changelog for every release.** `CHANGELOG.md` now covers every version back to 1.1.0, and
+  the GitHub release pages are filled in from it automatically.
+
+### Improved
+
+- **README.** A clearer front page: highlights with screenshots, one install path, and features
+  grouped so they are easier to scan.
+- **Configuration docs.** Every `server.json` and agent setting is now in
+  [docs/configuration.md](docs/configuration.md).
+
 ## 1.7.2 – 2026-12-20
 
 ### Improved
